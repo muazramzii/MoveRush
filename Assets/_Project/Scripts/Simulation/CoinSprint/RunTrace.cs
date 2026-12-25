@@ -82,5 +82,35 @@ namespace MoveRush.Simulation.CoinSprint
 
             return builder.ToString();
         }
+
+        /// <summary>Reads the text form and checks it against the trace limits.</summary>
+        /// <param name="text">Text from <see cref="Encode"/>, possibly damaged.</param>
+        /// <param name="trace">The trace, or null.</param>
+        /// <returns>False when the text is not a valid trace.</returns>
+        public static bool TryDecode(string text, out RunTrace trace)
+        {
+            trace = new RunTrace();
+            string[] parts = string.IsNullOrEmpty(text) ? Array.Empty<string>() : text.Split(',');
+            foreach (string part in parts)
+            {
+                int colon = part.IndexOf(':');
+                bool valid = colon > 0
+                             && TryParse(part.Substring(0, colon), out int tick)
+                             && TryParse(part.Substring(colon + 1), out int command)
+                             && trace.TryAdd(tick, (RunCommand)command);
+                if (!valid)
+                {
+                    trace = null;
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        private static bool TryParse(string text, out int value)
+        {
+            return int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out value);
+        }
     }
 }

@@ -7,6 +7,10 @@ on:
       - server/**
       - scripts/**
       - compose.yaml
+      - Assets/_Project/Scripts/Network/**
+      - Assets/_Project/Scripts/Simulation/**
+      - Assets/_Project/Tests/Network/**
+      - tools/SimulationTests/**
       - .env.example
       - .github/workflows/compose-smoke.yml
   pull_request:
@@ -25,12 +29,24 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 8.0.x
+      - name: Build the game client
+        run: dotnet build tools/SimulationTests
       - name: Start the stack
         run: |
           sh scripts/server.sh init
           sh scripts/server.sh up
-      - name: Play one ranked run
-        run: sh scripts/server.sh smoke --full
+      # Both wait out the 120 second clock of the server, so they run side by side.
+      - name: Play one ranked run from a script and one with the game client
+        env:
+          MOVERUSH_TEST_SERVER: http://127.0.0.1:8420
+        run: |
+          sh scripts/server.sh smoke --full & script=$!
+          dotnet test tools/SimulationTests --no-build --filter TestCategory=LiveServer \
+            --logger "console;verbosity=normal" -- RunConfiguration.TreatNoTestsAsError=true
+          wait "$script"
       - name: Restart without losing the database
         run: |
           before=$(docker compose exec -T db psql -U moverush -Atc 'SELECT id, seed FROM challenges')

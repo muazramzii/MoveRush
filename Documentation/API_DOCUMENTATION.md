@@ -88,3 +88,39 @@ previous board can still change for up to 30 minutes. Old boards stay available 
 
 Pass `next_cursor` back as `cursor`. Board pages are cut by rank, so an entry can appear twice or be
 missed if ranks change between two requests.
+
+## Game client
+
+`MoveRush.Network` is the client. It has no engine reference, so the same code runs in Unity and
+against a real server in CI. It is not connected to a screen yet.
+
+| Part | Does |
+| --- | --- |
+| `HttpClientTransport` | One request, with a timeout and a size limit. No redirects, no cookies |
+| `ApiChannel` | Turns answers into objects or an `ApiException`. Repeats reading, never changes |
+| `AuthSession` | Signs in and out. All callers share one token renewal |
+| `RankedRunService`, `SubmissionOutbox` | Ticket, then a waiting list that survives restarts |
+| `LeaderboardService` | Boards, with the last known page marked as old while offline |
+
+What the game can do about a failure follows from `ApiException.Kind`. `Code` is the key for the
+translated message.
+
+- **Decisions and accidents are kept apart.** Only an error in the shape above is a decision. A hotel
+  sign-in page that answers 403 does not cost a player their run.
+- **Runs are sent until the server decides.** Pauses grow from 2 to 60 seconds, and to 10 minutes
+  after the ticket has ended. The server returns the stored result if only its answer got lost.
+  After a day without contact a run is given up. At most 20 wait.
+- **Runs wait for their player.** Someone else who signs in on the same computer does not send them.
+- **The server's count replaces the one on the screen.** Until then the screen must say "provisional".
+- **Logs** hold method, path, time and error code. `ApiCallRecord` has no field for anything else.
+
+Tokens stay in memory, so players sign in again after a restart. The waiting list is a plain file.
+It holds the ticket of the run, which is worthless without the account and ends after 30 minutes.
+
+To test against a running server:
+
+```sh
+MOVERUSH_TEST_SERVER=http://127.0.0.1:8420 dotnet test tools/SimulationTests --filter TestCategory=LiveServer
+```
+
+This creates accounts, plays one run of two minutes, and removes the accounts again.
