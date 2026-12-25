@@ -19,15 +19,18 @@
   <ItemGroup>
     <Compile Include="$(ProjectAssets)/Scripts/Simulation/**/*.cs" LinkBase="Simulation" />
     <Compile Include="$(ProjectAssets)/Scripts/Motion/**/*.cs" LinkBase="Motion" />
+    <Compile Include="$(ProjectAssets)/Scripts/Network/**/*.cs" LinkBase="Network" />
     <Compile Include="$(ProjectAssets)/Scripts/Core/GameState.cs" LinkBase="Core" />
     <Compile Include="$(ProjectAssets)/Scripts/Core/GameStateTransitions.cs" LinkBase="Core" />
     <Compile Include="$(ProjectAssets)/Tests/Simulation/**/*.cs" LinkBase="Tests" />
     <Compile Include="$(ProjectAssets)/Tests/Motion/**/*.cs" LinkBase="Tests/Motion" />
+    <Compile Include="$(ProjectAssets)/Tests/Network/**/*.cs" LinkBase="Tests/Network" />
     <Compile Include="$(ProjectAssets)/Tests/EditMode/GameStateTransitionsTests.cs" LinkBase="Tests" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
     <PackageReference Include="NUnit" Version="3.14.0" />
     <PackageReference Include="NUnit3TestAdapter" Version="4.6.0" />
   </ItemGroup>
