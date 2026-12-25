@@ -2,18 +2,19 @@
 
 How body movement becomes game input, and what is proven about it.
 
-> **State on 26 December 2026.** The recognition rules and the way from the calibration to the run
-> exist and are tested with drawn poses. There is no camera access and no pose model in the project
-> yet, and no real person has been recorded or tested. Nothing here is a statement about real
-> accuracy.
+> **State on 26 December 2026.** The recognition rules, the way from the calibration to the run and the
+> reading of the pose model exist. They are tested with drawn poses, and with a drawn figure that the
+> real networks looked at outside Unity. There is no camera access, the networks do not run inside
+> Unity yet, and no real person has played. Nothing here is a statement about real accuracy.
 
 ## Path of a movement
 
 ```mermaid
 flowchart LR
-    CAM[Camera] -.not built.-> MODEL[Pose model]
-    MODEL -.not built.-> VIEW[CameraView]
-    VIEW --> FRAME[PoseFrame]
+    CAM[Camera] -.not built.-> NET[BlazePose networks]
+    TRACK[PoseTracker] -.where to look next.-> NET
+    NET -.not built.-> TRACK
+    TRACK --> FRAME[PoseFrame]
     FRAME --> FLOW[MotionFlow]
     FLOW --> CAL[Calibrator]
     FLOW --> INT[MotionInterpreter]
@@ -28,15 +29,40 @@ flowchart LR
 
 `PosePoint.X` grows towards the **player's** right and Y grows upwards, in picture heights.
 `CameraView` is the only place that knows about mirroring and rotation. A mirrored preview must not
-change it. The calibration refuses a picture in which the right shoulder is on the left, because
-both lanes would be swapped.
+change it.
+
+The model names left and right by the look of a body. In a mirrored picture it calls the right arm the
+left one, so `PoseReader` swaps the names back when `CameraView` says that the picture is mirrored. A
+mirrored camera that nobody declared cannot be found by the calibration: both lanes are swapped, and
+the player notices it in practice. The camera screen needs a switch for that. "Sides swapped" in the
+calibration only means that somebody shows their back.
+
+## Reading the pose model
+
+BlazePose consists of two networks. `PoseTracker` does not run them. It says which one is next and on
+which part of the picture, so a slow network can work in the background.
+
+1. The **detector** looks at the whole picture. `PersonFinder` takes the largest sure person, because
+   the player stands closest. It is needed again only when the player was lost.
+2. The **landmark network** looks at the area around the player and returns 39 points. `PoseReader` takes
+   the shoulders, hips, knees and ankles. Two further points say where to look in the next picture.
+
+For the code that will feed the networks:
+
+- Average the pixels when the picture is made smaller, for example with mip maps. Without that, the
+  detector gave a distant player 0.015 instead of at least 0.7, and nobody was found.
+- Use the separate presence value to notice that the player left. The shoulders of an empty room still
+  had a visibility of 1.0.
+- Feet below the picture are reported inside it, with a confidence of up to 0.77. Visible ones had 0.87
+  and more. The calibration therefore asks for 0.8.
 
 ## Calibration
 
 The player stands still for two seconds, with at least 24 good poses. Moving, or a gap of more than
-0.3 seconds, starts it again, and `Issue` says what to change. The result holds medians, not the
-single poses. All later measures are divided by the player's torso length, so size and distance do
-not matter. No height or distance in centimetres is estimated.
+0.3 seconds, starts it again, and `Issue` says what to change. The advice stays until the poses were
+good for a moment, so that it can be read. The result holds medians, not the single poses. All later
+measures are divided by the player's torso length, so size and distance do not matter. No height or
+distance in centimetres is estimated.
 
 ## Gestures
 
@@ -45,7 +71,7 @@ not matter. No height or distance in centimetres is estimated.
 | Lane | Shoulders 0.35 torso lengths to a side, by leaning or stepping | Holding it, returning, swaying |
 | Jump | Hips and both feet rising in two poses in a row | Marching, standing up, one wrong pose, slow rise |
 | Crouch | Hips and shoulders 0.35 lower for 0.1 s | Bowing, bending before a jump, landing |
-| Pace | Legs taking turns | Shaking one leg, bouncing, more than 330 steps a minute |
+| Pace | Legs taking turns, 0.06 apart | Leaning, shaking one leg, bouncing, more than 330 steps a minute |
 
 - One pose reports one gesture at most: jump before crouch before lane.
 - Pace starts with the first step at 40% and reaches 100% at 150 steps a minute. More brings nothing.
@@ -89,21 +115,41 @@ the pose model and the display, which will add to it.
 
 | Camera rate | Lean | Jump, after the feet leave | Crouch | First pace |
 | --- | --- | --- | --- | --- |
-| 15 | 152 ms | 152 ms | 285 ms | 122 ms |
-| 24 | 142 ms | 118 ms | 268 ms | 97 ms |
-| 30 | 137 ms | 104 ms | 267 ms | 100 ms |
-| 60 | 128 ms | 80 ms | 243 ms | 85 ms |
+| 15 | 152 ms | 152 ms | 285 ms | 74 ms |
+| 24 | 142 ms | 118 ms | 268 ms | 68 ms |
+| 30 | 137 ms | 104 ms | 267 ms | 70 ms |
+| 60 | 128 ms | 80 ms | 243 ms | 56 ms |
 
 With point errors up to 8% of the torso length (standard deviation), 180 of 180 gestures were
-recognised while marching, with no extra one, and 60 minutes of marching gave no false gesture. At
-12% about half was missed and 12 of 60 calibrations did not finish. Drawn movements are cleaner than
-people, so these numbers only show that the rules do what they are meant to do.
+recognised while marching, with no extra one, and 60 minutes of marching gave no false gesture. At 12%
+the calibration refused 12 of 60 players and recognised everything from the others. At 16% it refused 33,
+and false gestures began. Drawn movements are cleaner than people, so these numbers only show that the
+rules do what they are meant to do.
+
+## Measured with the real networks
+
+[PoseCheck](../tools/PoseCheck/README.md) draws a figure, shows it to both networks and compares the
+result with the drawn joints. At 30 pictures a second:
+
+- All gestures of the ten scenarios were recognised and none was added. Leaning and jumping were
+  reported on the same picture as with the drawn joints, crouching one picture later.
+- The networks show less than half of a small step. With the old threshold of 0.12 the pace was 0.29
+  instead of 0.74 for a camera on its side. With 0.06, and more while leaning, it is 0.73. The largest
+  remaining loss is 0.74 instead of 0.83, while somebody walks past behind the player.
+- Shoulders, hips and knees were off by up to 0.06 torso lengths and ankles by up to 0.19, but steadily:
+  noise in the picture moved them by 0.013 at most.
+- Players were found when they filled at least 31% of the height from shoulders to feet. The calibration
+  asks for 35%.
+- On an Intel i5-11400H with four threads and ONNX Runtime, the detector took 7 ms and the landmark
+  network 12 ms (median). Unity uses another runtime, so its time still has to be measured.
+
+One published sample photo of a person was tried as well. It shows a yoga pose upside down. The joints
+were found, but left and right legs were swapped compared with the picture's own overlay.
 
 ## Still to do
 
 1. Camera access with permission, device choice and release of the camera when it is not needed.
-2. The pose model behind an interface. BlazePose through Unity's Inference Engine is chosen but not
-   proven ([D14](DECISIONS.md)).
+2. Running the two networks inside Unity and measuring the delay ([D14](DECISIONS.md)).
 3. Connection to `IInputProvider`, and screens for the stages.
 4. At least 20 repetitions of each gesture by several consenting people, with misses and false
    triggers counted, and the thresholds adjusted to the result.
