@@ -34,5 +34,12 @@ Licence acceptance and sign-in belong to the owner and cannot be automated.
 
 ## Next action
 
+The last merged work is listed in [CHANGELOG.md](../CHANGELOG.md), open problems in
+[KNOWN_ISSUES.md](KNOWN_ISSUES.md).
+
 With the editor: import, run both setup tools, fix what the real compiler reports, commit scenes,
-prefabs, config assets and `.meta` files, then add the PlayMode smoke test.
+prefabs, config assets and `.meta` files, then add the PlayMode smoke test. After that Gate B:
+camera access, BlazePose ([D14](DECISIONS.md)) and screens for the stages of `MotionFlow`.
+
+Not written because there is nothing true to say yet: art, audio, interface, camera and TV setup,
+performance, installation and release documents.
