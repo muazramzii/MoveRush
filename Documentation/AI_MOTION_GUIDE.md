@@ -48,26 +48,27 @@ not matter. No height or distance in centimetres is estimated.
 - Pace starts with the first step at 40% and reaches 100% at 150 steps a minute. More brings nothing.
 - The middle follows slow drift, but only while the player stands upright in the middle.
 - Without visible legs only lanes and nothing risky is reported.
-- After half a second without a body everything stops. Control returns after a quiet neutral stance.
+- After half a second without a body everything stops. Control returns when the player stands upright
+  and still for 0.4 seconds, up to 0.6 torso lengths beside the old spot, which becomes the middle.
 
 `MotionSettings` holds every threshold. `Gentle` needs 20% less movement and `Firm` 25% more.
 
 ## Measured with drawn poses
 
-Time from the start of the drawn movement to the report, 40 runs each. This leaves out the camera,
+Median time from the start of the drawn movement to the report, 40 runs each. This leaves out the camera,
 the pose model and the display, which will add to it.
 
 | Camera rate | Lean | Jump, after the feet leave | Crouch | First pace |
 | --- | --- | --- | --- | --- |
-| 15 | 152 ms | 156 ms | 282 ms | 122 ms |
-| 24 | 143 ms | 118 ms | 267 ms | 108 ms |
-| 30 | 137 ms | 104 ms | 267 ms | 96 ms |
-| 60 | 126 ms | 78 ms | 244 ms | 89 ms |
+| 15 | 152 ms | 152 ms | 285 ms | 122 ms |
+| 24 | 142 ms | 118 ms | 268 ms | 97 ms |
+| 30 | 137 ms | 104 ms | 267 ms | 100 ms |
+| 60 | 128 ms | 80 ms | 243 ms | 85 ms |
 
-With point errors up to 4% of the torso length (standard deviation), 180 of 180 gestures were
-recognised while marching, with no extra one, and 60 minutes of marching gave no false gesture. From
-6% on the calibration never finished, so the player would be told that they move. Drawn movements
-are cleaner than people, so these numbers only show that the rules do what they are meant to do.
+With point errors up to 8% of the torso length (standard deviation), 180 of 180 gestures were
+recognised while marching, with no extra one, and 60 minutes of marching gave no false gesture. At
+12% about half was missed and 12 of 60 calibrations did not finish. Drawn movements are cleaner than
+people, so these numbers only show that the rules do what they are meant to do.
 
 ## Still to do
 
