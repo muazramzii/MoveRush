@@ -4,7 +4,7 @@ import uuid
 from dataclasses import dataclass
 from datetime import datetime
 
-from sqlalchemy import Select, Subquery, func, select
+from sqlalchemy import CTE, Select, func, select
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
@@ -70,7 +70,8 @@ def best_run(db: Session, board: Board, player_id: uuid.UUID) -> uuid.UUID | Non
     )
 
 
-def _ranked(board: Board) -> Subquery:
+def _ranked(board: Board) -> CTE:
+    """A common table expression, so a query that reads it several times still ranks once."""
     query = (
         select(
             RunResult.player_id,
@@ -109,7 +110,7 @@ def _ranked(board: Board) -> Subquery:
 
     best = query.subquery()
     order = (best.c.coins.desc(), best.c.cleared.desc(), best.c.accepted_at, best.c.player_id)
-    return select(func.row_number().over(order_by=order).label("rank"), best).subquery()
+    return select(func.row_number().over(order_by=order).label("rank"), best).cte("ranked")
 
 
 def _entries(db: Session, query: Select[tuple[object, ...]]) -> list[Entry]:
