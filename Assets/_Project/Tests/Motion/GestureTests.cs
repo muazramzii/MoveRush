@@ -189,6 +189,24 @@ namespace MoveRush.Tests.Motion
             Assert.That(session.Gestures, Is.EqualTo(new[] { Right, Jump, Crouch }));
         }
 
+        [TestCase(0f, 1)]
+        [TestCase(0.09f, 0)]
+        public void PeopleWhoSwayNeedLargerMovements(float sway, int expected)
+        {
+            var player = new SyntheticPlayer { Lean = SyntheticPlayer.Pulse(1, 0.4, 0.42f) };
+            BodyBaseline measured = MotionSession.Calibrate(player);
+            var baseline = new BodyBaseline(measured.Posture, sway, measured.HeightSway);
+            Assert.That(new MotionSession(player, baseline).Until(3).Seen.Count, Is.EqualTo(expected));
+        }
+
+        [TestCase(0.01f, 0.35f)]
+        [TestCase(0.08f, 0.4f)]
+        [TestCase(0.5f, 0.49f)]
+        public void ThresholdsFollowTheSwayWithinBounds(float sway, float expected)
+        {
+            Assert.That(MotionSettings.AboveSway(0.35f, sway), Is.EqualTo(expected).Within(1e-5f));
+        }
+
         [Test]
         public void SizeInThePictureDoesNotMatter([Values(0.6f, 0.8f, 1.1f)] float scale)
         {

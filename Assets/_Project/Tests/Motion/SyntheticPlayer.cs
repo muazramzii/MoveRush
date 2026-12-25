@@ -18,7 +18,12 @@ namespace MoveRush.Tests.Motion
         private const float KneeHeight = -0.19f;
         private const float FootHeight = -0.4f;
 
-        private readonly Random random = new Random(1234);
+        private readonly Random random;
+
+        public SyntheticPlayer(int seed = 1234)
+        {
+            random = new Random(seed);
+        }
 
         public Func<double, float> Lean { get; set; } = _ => 0f;
 
