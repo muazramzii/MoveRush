@@ -112,7 +112,7 @@ def client(engine: Engine, settings: Settings, clock: FakeClock) -> Iterator[Tes
     with TestClient(create_app(settings, clock)) as client:
         yield client
     with engine.begin() as connection:
-        connection.execute(text("TRUNCATE players CASCADE"))
+        connection.execute(text("TRUNCATE players, seasons CASCADE"))
 
 
 @pytest.fixture
