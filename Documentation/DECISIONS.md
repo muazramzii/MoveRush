@@ -1,0 +1,23 @@
+# Decisions
+
+## D1 — Editor pin moves to 6000.0.58f2
+
+6000.0.32f1 ships a runtime affected by CVE-2025-59489 and builds made with it stay vulnerable.
+6000.0.58f2 is the first fixed release on the same LTS branch, so package compatibility risk is
+lowest. No assets exist yet, so there is nothing to migrate. Any later 6000.0 patch is acceptable.
+
+## D2 — Rules live in an engine-free assembly
+
+`MoveRush.Simulation` sets `noEngineReferences`. Scoring, spacing and the competitive run must behave
+identically in the client and on the server and must be testable without a Unity licence. Unity
+compiles the same files; `tools/SimulationTests` links them, it does not copy them.
+
+## D3 — Score uses the best combo of the run
+
+A run normally ends on a hit, and a hit resets the live combo. Weighting the live combo meant the
+bonus always vanished at the moment it mattered. Reference value: 412 coins, 2840 m, best combo 18
+gives 10,700. Distance is floored; the total saturates at the 32-bit limit.
+
+## D4 — Unity metadata is not written by hand
+
+`.meta` files and GUIDs are left to the editor. The first import must commit them in one change.
