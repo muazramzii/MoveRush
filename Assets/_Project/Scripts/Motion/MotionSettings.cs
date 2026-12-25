@@ -28,6 +28,12 @@ namespace MoveRush.Motion
         /// <summary>Least confidence for knees and ankles.</summary>
         public float legConfidence = 0.4f;
 
+        /// <summary>
+        /// Least confidence for the ankles while the player is measured. Feet below the picture are
+        /// still reported inside it, only with less confidence, and would spoil the pace.
+        /// </summary>
+        public float calibrationFeet = 0.8f;
+
         /// <summary>Missing upper body that long means that the player is gone.</summary>
         public float lostAfter = 0.5f;
 

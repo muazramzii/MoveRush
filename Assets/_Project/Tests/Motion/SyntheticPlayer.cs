@@ -46,6 +46,9 @@ namespace MoveRush.Tests.Motion
 
         public Func<double, bool> LegsHidden { get; set; } = _ => false;
 
+        /// <summary>How sure the pose model is about knees and ankles.</summary>
+        public float LegConfidence { get; set; } = 0.9f;
+
         /// <summary>Error of each point as a share of the picture height.</summary>
         public float Noise { get; set; } = 0.003f;
 
@@ -122,7 +125,7 @@ namespace MoveRush.Tests.Motion
             float lean = Lean(time);
             float hips = hopHips + bounce - squat;
             float upper = Hidden(time) ? 0.1f : 0.95f;
-            float legs = Hidden(time) || LegsHidden(time) ? 0.1f : 0.9f;
+            float legs = Hidden(time) || LegsHidden(time) ? 0.1f : LegConfidence;
 
             Put(frame, BodyPoint.LeftShoulder, -0.09f, HipHeight + Torso, walk + lean, hips - Bow(time), upper);
             Put(frame, BodyPoint.RightShoulder, 0.09f, HipHeight + Torso, walk + lean, hips - Bow(time), upper);

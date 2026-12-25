@@ -122,7 +122,8 @@ namespace MoveRush.Motion
                 return CalibrationIssue.BodyNotVisible;
             }
 
-            if (!TrackingMonitor.CanSeeLegs(frame, settings))
+            if (!TrackingMonitor.CanSeeLegs(frame, settings)
+                || frame.Confidence(BodyPoint.LeftAnkle, BodyPoint.RightAnkle) < settings.calibrationFeet)
             {
                 return CalibrationIssue.LegsNotVisible;
             }
