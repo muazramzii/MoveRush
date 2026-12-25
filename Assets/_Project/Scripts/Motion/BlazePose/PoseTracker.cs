@@ -3,23 +3,26 @@ using System;
 namespace MoveRush.Motion.BlazePose
 {
     /// <summary>
-    /// Decides which network looks at which part of the picture. The search of the whole picture
-    /// only runs until somebody is found. After that the second network follows this body and does
-    /// not care about people behind it. Somebody who walks past in front can still take it over.
-    /// Whoever runs the networks may do so at any speed: this class only says what comes next and
-    /// takes the answers.
+    /// Decides which network looks at which part of the picture. The detector searches the whole
+    /// picture until somebody is found. After that the second network follows this body, and the
+    /// detector looks for other people beside it. Whoever runs the networks may do so at any speed:
+    /// this class only says what comes next and takes the answers.
     /// </summary>
     public sealed class PoseTracker
     {
         private const float LeastPresence = 0.5f;
 
         private readonly CameraView view;
+        private readonly PlayerGuard guard;
+        private PictureArea body;
+        private bool isFollowing;
 
         /// <summary>Starts with a search.</summary>
         /// <param name="view">How the camera delivers its picture.</param>
         public PoseTracker(CameraView view)
         {
             this.view = view;
+            guard = new PlayerGuard(view);
             Reset();
         }
 
@@ -29,27 +32,54 @@ namespace MoveRush.Motion.BlazePose
         /// <summary>Part of the picture that the next network needs.</summary>
         public PictureArea Area { get; private set; }
 
-        /// <summary>Forgets the player and searches the whole picture.</summary>
+        /// <summary>
+        /// True while somebody stands or walks in front of the player. There are no poses then, and
+        /// the screen should ask for a free view.
+        /// </summary>
+        public bool IsCovered => guard.IsCovered;
+
+        /// <summary>
+        /// Forgets the player and searches the whole picture. Right before a new calibration.
+        /// </summary>
         public void Reset()
         {
-            IsSearching = true;
-            Area = PictureArea.Whole(view);
+            guard.Forget();
+            Search();
         }
 
         /// <summary>Takes the answer of the detector.</summary>
         /// <param name="boxes">Its first output.</param>
         /// <param name="scores">Its second output.</param>
+        /// <param name="time">Time of the picture.</param>
         /// <returns>
-        /// True when somebody was found. The other network can then look at the same picture.
+        /// True when the other network has to look at the same picture. False when there is no pose in
+        /// this picture.
         /// </returns>
-        public bool TakePlaces(float[] boxes, float[] scores)
+        public bool TakePlaces(float[] boxes, float[] scores, double time)
         {
             if (!IsSearching)
             {
                 throw new InvalidOperationException("The body points are next, not the detector.");
             }
 
-            if (!PersonFinder.TryFind(boxes, scores, Area, out PictureArea body))
+            bool isSomebody = PersonFinder.TryFind(boxes, scores, Area, out PictureArea found);
+            if (isFollowing)
+            {
+                guard.Look(isSomebody ? found : (PictureArea?)null, body, time);
+                if (guard.IsCovered)
+                {
+                    // The followed body may already be the wrong one.
+                    body = guard.Place;
+                    Area = guard.Beside(body);
+                    return false;
+                }
+            }
+            else if (isSomebody)
+            {
+                body = found;
+                isFollowing = true;
+            }
+            else
             {
                 return false;
             }
@@ -65,9 +95,10 @@ namespace MoveRush.Motion.BlazePose
         /// Its second output, from 0 to 1. Without a person the points still look certain, so only
         /// this number tells that nobody is there.
         /// </param>
-        /// <param name="frame">Receives the pose, except for its time.</param>
+        /// <param name="time">Time of the picture.</param>
+        /// <param name="frame">Receives the pose with its time.</param>
         /// <returns>False when the player is gone. The next picture is searched again.</returns>
-        public bool TakePoints(float[] points, float presence, PoseFrame frame)
+        public bool TakePoints(float[] points, float presence, double time, PoseFrame frame)
         {
             if (IsSearching)
             {
@@ -82,13 +113,25 @@ namespace MoveRush.Motion.BlazePose
             PictureArea next = PoseReader.Follow(points, Area);
             if (!(presence >= LeastPresence) || !next.IsUsable)
             {
-                Reset();
+                Search();
                 return false;
             }
 
             PoseReader.Read(points, Area, view, frame);
-            Area = next;
+            frame.Time = time;
+            body = next;
+            guard.Follow(body, time);
+            Area = guard.Beside(body);
+            IsSearching = true;
             return true;
+        }
+
+        // The place of the player stays known, so that nobody else is taken for them.
+        private void Search()
+        {
+            isFollowing = false;
+            IsSearching = true;
+            Area = PictureArea.Whole(view);
         }
     }
 }

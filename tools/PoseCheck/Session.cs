@@ -53,7 +53,8 @@ namespace MoveRush.Tools.PoseCheck
         /// <summary>What it would see with perfect ones.</summary>
         public Track Drawn { get; }
 
-        public int Searches { get; private set; }
+        /// <summary>Pictures without a pose, because somebody was in the way.</summary>
+        public int Covered { get; private set; }
 
         public int Pictures => index;
 
@@ -66,7 +67,6 @@ namespace MoveRush.Tools.PoseCheck
                 Draw();
                 if (Look())
                 {
-                    found.Time = Now;
                     Seen.Add(found, Now, Delay);
                     Compare();
                 }
@@ -99,43 +99,56 @@ namespace MoveRush.Tools.PoseCheck
         {
             if (tracker.IsSearching)
             {
-                Searches++;
                 networks.Find(tracker.Area);
-                if (!tracker.TakePlaces(networks.Boxes, networks.Scores))
+                if (!tracker.TakePlaces(networks.Boxes, networks.Scores, Now))
                 {
+                    Covered += tracker.IsCovered ? 1 : 0;
                     return false;
                 }
             }
 
             networks.Locate(tracker.Area);
-            return tracker.TakePoints(networks.Points, networks.Presence[0], found);
+            return tracker.TakePoints(networks.Points, networks.Presence[0], Now, found);
         }
 
         private void Draw()
         {
+            // Whoever is painted later covers the others.
             var figures = new List<float>();
-            if (Stranger != null)
+            bool isBehind = Stranger != null && Stranger.Scale < player.Scale;
+            if (isBehind)
             {
-                Stranger.Noise = 0f;
-                Stranger.Pose(Now, drawn);
-                Add(figures, Stranger);
+                AddStranger(figures);
             }
 
             player.Pose(Now, drawn);
             if (!player.Hidden(Now))
             {
-                Add(figures, player);
+                Add(figures, player, drawn);
+            }
+
+            if (Stranger != null && !isBehind)
+            {
+                AddStranger(figures);
             }
 
             networks.Tell("draw", figures.ToArray());
         }
 
-        private void Add(List<float> figures, SyntheticPlayer figure)
+        private void AddStranger(List<float> figures)
+        {
+            var pose = new PoseFrame();
+            Stranger.Noise = 0f;
+            Stranger.Pose(Now, pose);
+            Add(figures, Stranger, pose);
+        }
+
+        private void Add(List<float> figures, SyntheticPlayer figure, PoseFrame pose)
         {
             figures.Add(SyntheticPlayer.Torso * figure.Scale * height);
             for (int i = 0; i < PoseFrame.PointCount; i++)
             {
-                PosePoint point = drawn[(BodyPoint)i];
+                PosePoint point = pose[(BodyPoint)i];
                 figures.Add((width / 2f) - (point.X * height));
                 figures.Add((0.5f - point.Y) * height);
             }

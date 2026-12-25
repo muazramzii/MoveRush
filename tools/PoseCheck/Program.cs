@@ -37,7 +37,7 @@ namespace MoveRush.Tools.PoseCheck
                 networks.Save(arguments[4]);
             }
 
-            Console.WriteLine($"{(passed ? "PASSED" : "FAILED")} {name}: {session.Pictures} pictures, searched in {session.Searches}");
+            Console.WriteLine($"{(passed ? "PASSED" : "FAILED")} {name}: {session.Pictures} pictures, covered in {session.Covered}");
             Console.WriteLine("  stages    " + string.Join(" ", session.Seen.Stages));
             Console.WriteLine("  gestures  " + Describe(session.Seen.Gestures));
             Console.WriteLine("  perfect   " + Describe(session.Drawn.Gestures));
