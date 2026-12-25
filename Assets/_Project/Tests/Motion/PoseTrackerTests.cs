@@ -115,7 +115,7 @@ namespace MoveRush.Tests.Motion
             LookBeside(tracker, 0.03);
             tracker.TakePoints(Centred(), 0f, 0.03, frame);
 
-            var other = new PictureArea(player.CenterX + 500f, player.CenterY, player.Size * 1.1f, 0f);
+            var other = new PictureArea(player.CenterX + 500f, player.CenterY, player.Size, 0f);
             (float[] boxes, float[] scores) = DetectorAnswer.With(tracker.Area, other);
             Assert.That(tracker.TakePlaces(boxes, scores, 0.06), Is.True);
             Assert.That(tracker.Area.CenterX, Is.EqualTo(other.CenterX).Within(1f));

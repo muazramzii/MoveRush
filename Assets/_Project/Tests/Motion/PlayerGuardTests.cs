@@ -50,12 +50,15 @@ namespace MoveRush.Tests.Motion
         [Test]
         public void SingleSightingIsAMistake()
         {
+            // Two looks, one of them on the side of the other person.
             PlayerGuard guard = Watching();
-            LookAround(guard, Person(1f, 1f), Picture);
+            LookAround(guard, Person(1f, 1f), 2 * Picture);
             Assert.That(guard.IsCovered, Is.False);
             LookAround(guard, null, 0.5);
-            LookAround(guard, Person(1f, 1f), Picture);
+            LookAround(guard, Person(1f, 1f), 2 * Picture);
             Assert.That(guard.IsCovered, Is.False, "The first sighting is too long ago.");
+            LookAround(guard, Person(1f, 1f), 2 * Picture);
+            Assert.That(guard.IsCovered, Is.True);
         }
 
         [Test]
@@ -87,10 +90,26 @@ namespace MoveRush.Tests.Motion
         }
 
         [Test]
+        public void SomebodyWhoComesBackIsWaitedForAgain()
+        {
+            PlayerGuard guard = Watching();
+            LookAround(guard, Person(1f, 1.2f), 0.3);
+            LookAround(guard, Person(1.8f, 1.2f), 0.1);
+            LookAround(guard, Person(1f, 1.2f), 0.1);
+            double lastNear = now;
+            while (guard.IsCovered && now < 9)
+            {
+                LookAround(guard, null, Picture);
+            }
+
+            Assert.That(now - lastNear, Is.EqualTo(2.5).Within(0.1));
+        }
+
+        [Test]
         public void PersonAtThePlaceIsThePlayerAgain()
         {
             PlayerGuard guard = Watching();
-            PictureArea walker = Person(1.8f, 1.2f);
+            PictureArea walker = Person(1.8f, 1f);
             for (int i = 0; i < 8; i++)
             {
                 guard.Follow(walker, now);
@@ -99,6 +118,20 @@ namespace MoveRush.Tests.Motion
 
             Assert.That(guard.IsCovered, Is.True);
             Assert.That(guard.Place.CenterX, Is.EqualTo(640f).Within(1f));
+        }
+
+        [Test]
+        public void PersonAwayFromThePlaceDoesNotStopAPlayerWhoMoved()
+        {
+            PlayerGuard guard = Watching();
+            PictureArea moved = Person(1.8f, 1f);
+            for (int i = 0; i < 15; i++)
+            {
+                guard.Follow(moved, now);
+                LookAround(guard, Person(-1f, 1f), Picture, moved);
+            }
+
+            Assert.That(guard.IsCovered, Is.False);
         }
 
         [Test]
@@ -155,6 +188,17 @@ namespace MoveRush.Tests.Motion
             }
 
             Assert.That(now, Is.EqualTo(2.5).Within(0.15));
+        }
+
+        [Test]
+        public void SomebodySeenEarlierDoesNotShortenTheWait()
+        {
+            PlayerGuard guard = Watching();
+            LookAround(guard, Person(2f, 1f), 0.2);
+            guard.Follow(Player, now);
+            Assert.That(guard.Follow(Person(0.35f, 1.12f), now + Picture), Is.False);
+            LookAround(guard, null, 2);
+            Assert.That(guard.IsCovered, Is.True);
         }
 
         [TestCase(30, 0.35f, 1.03f, Description = "Jump aside")]
