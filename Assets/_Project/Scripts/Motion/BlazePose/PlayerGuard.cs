@@ -29,7 +29,8 @@ namespace MoveRush.Motion.BlazePose
         private const float AtPlace = 0.5f;
         private const float Away = 1f;
 
-        // Nobody appears out of nothing, so a single sighting is a mistake of the detector.
+        // Nobody appears out of nothing, so a single sighting is a mistake of the detector. Each side
+        // is looked at in every second picture, which takes at least 5 pictures a second.
         private const double SightingMemory = 0.4;
 
         // Long enough that the game takes the player for lost and starts again with a countdown.
