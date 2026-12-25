@@ -1,0 +1,43 @@
+[project]
+name = "moverush-server"
+version = "0.1.0"
+description = "Ranked runs, leaderboards and progression for MoveRush"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "alembic",
+    "argon2-cffi",
+    "fastapi",
+    "psycopg[binary]",
+    "pydantic-settings",
+    "pyjwt",
+    "sqlalchemy>=2",
+    "tzdata",
+    "uvicorn",
+]
+
+[project.optional-dependencies]
+dev = ["httpx2", "mypy", "pip-audit", "pytest", "ruff"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "S", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S105", "S106"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+files = ["app", "tests"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+filterwarnings = ["error"]
