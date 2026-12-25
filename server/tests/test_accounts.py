@@ -102,6 +102,17 @@ def test_sign_out_revokes_both_tokens(account: Account) -> None:
     assert refresh(account.client, account.tokens["refresh_token"]).status_code == 401
 
 
+def test_expired_sessions_are_cleared_at_sign_in(
+    account: Account, engine: Engine, clock: FakeClock
+) -> None:
+    clock.advance(days=31)
+    body = {"username": account.username, "password": PASSWORD}
+    assert account.client.post("/api/v1/auth/login", json=body).status_code == 200
+    with engine.connect() as connection:
+        assert connection.scalar(text("SELECT count(*) FROM auth_sessions")) == 1
+        assert connection.scalar(text("SELECT count(*) FROM refresh_tokens")) == 1
+
+
 def test_forged_tokens_are_refused(account: Account, clock: FakeClock) -> None:
     good = jwt.decode(account.tokens["access_token"], options={"verify_signature": False})
 

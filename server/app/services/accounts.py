@@ -4,7 +4,7 @@ import uuid
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -105,6 +105,10 @@ def name_conflict(error: IntegrityError) -> ApiError:
 def _open_session(
     db: Session, settings: Settings, now: datetime, player_id: uuid.UUID
 ) -> TokenPair:
+    # Old devices leave rows behind. Clearing them here keeps the table small without a scheduler.
+    db.execute(
+        delete(AuthSession).where(AuthSession.player_id == player_id, AuthSession.expires_at <= now)
+    )
     session = AuthSession(
         player_id=player_id,
         created_at=now,
