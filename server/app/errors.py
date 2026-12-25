@@ -1,12 +1,13 @@
 """One error shape for every failure, with a code the client can translate."""
 
 import logging
+import traceback
 from typing import Any
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from sqlalchemy.exc import OperationalError
+from sqlalchemy.exc import DBAPIError, OperationalError
 from starlette.exceptions import HTTPException
 
 logger = logging.getLogger("moverush.api")
@@ -77,3 +78,19 @@ def install_error_handlers(app: FastAPI) -> None:
             "The service is temporarily unavailable.",
             headers={"Retry-After": "5"},
         )
+
+    @app.exception_handler(DBAPIError)
+    def _unexpected(request: Request, error: DBAPIError) -> JSONResponse:
+        # PostgreSQL repeats the refused row in its message, so only the kind and place are logged.
+        diagnosis = getattr(error.orig, "diag", None)
+        logger.error(
+            "unexpected database error",
+            extra={
+                "request_id": getattr(request.state, "request_id", None),
+                "error_type": type(error.orig).__name__,
+                "constraint": getattr(diagnosis, "constraint_name", None),
+                "column": getattr(diagnosis, "column_name", None),
+                "trace": traceback.format_tb(error.__traceback__),
+            },
+        )
+        return error_response(request, 500, "internal_error", "Something went wrong.")

@@ -1,5 +1,9 @@
 """Health, migrations and behaviour that is the same for every endpoint."""
 
+import io
+import logging
+
+import pytest
 from alembic import command
 from alembic.autogenerate import compare_metadata
 from alembic.migration import MigrationContext
@@ -10,7 +14,9 @@ import app.models  # noqa: F401
 from app.config import Settings
 from app.db import Base
 from app.main import create_app
-from tests.conftest import Account, FakeClock, alembic_config
+from app.middleware import JsonFormatter
+from app.services import accounts
+from tests.conftest import PASSWORD, Account, FakeClock, alembic_config
 
 
 def test_health(client: TestClient) -> None:
@@ -31,6 +37,27 @@ def test_lost_database_is_reported_without_details(settings: Settings, clock: Fa
     assert response.status_code == 503
     assert response.json()["error"]["code"] == "service_unavailable"
     assert "hidden-value" not in response.text and "127.0.0.1" not in response.text
+
+
+def test_unexpected_database_errors_do_not_log_values(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """PostgreSQL answers a refused row with its content, here a username beside a password hash."""
+    logger = logging.getLogger("moverush")
+    output = io.StringIO()
+    handler = logging.StreamHandler(output)
+    handler.setFormatter(JsonFormatter())
+    monkeypatch.setattr(logger, "handlers", [handler])
+    monkeypatch.setattr(accounts, "hash_password", lambda _: None)
+
+    body = {"username": "secret_runner", "password": PASSWORD, "display_name": "Hidden Name"}
+    response = client.post("/api/v1/auth/register", json=body)
+
+    assert (response.status_code, response.json()["error"]["code"]) == (500, "internal_error")
+    assert "NotNullViolation" in output.getvalue()
+    assert "accounts.py" in output.getvalue()
+    assert "secret_runner" not in output.getvalue()
+    assert "Hidden Name" not in output.getvalue()
 
 
 def test_unknown_paths_use_the_error_shape(client: TestClient) -> None:

@@ -26,6 +26,8 @@ def build_engine(url: str) -> Engine:
         pool_pre_ping=True,
         pool_size=10,
         max_overflow=10,
+        # Keeps names and password hashes out of error messages, which end up in logs.
+        hide_parameters=True,
         connect_args={
             "connect_timeout": 5,
             "options": "-c timezone=UTC -c statement_timeout=10000",
