@@ -29,6 +29,8 @@ opened in the Unity editor. Each entry links the pull request with the details.
   rose ([#4](https://github.com/muazramzii/MoveRush/pull/4)).
 - Small steps did not count, feet below the picture were accepted by the calibration, and its advice
   flickered ([#18](https://github.com/muazramzii/MoveRush/pull/18)).
+- Somebody who walked past in front of the player changed lanes for them
+  ([#20](https://github.com/muazramzii/MoveRush/pull/20)).
 
 ### Security
 
