@@ -24,7 +24,7 @@ function New-Secret {
 
 function Invoke-Compose {
     & docker compose @args
-    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    if ($LASTEXITCODE -ne 0) { throw "docker compose $($args[0]) failed with exit code $LASTEXITCODE." }
 }
 
 switch ($Command) {
@@ -61,10 +61,17 @@ switch ($Command) {
     }
     'restore' {
         if ($Rest.Count -ne 1 -or -not (Test-Path $Rest[0])) { throw 'Give the backup file to restore.' }
-        Invoke-Compose stop api
         Invoke-Compose cp $Rest[0] db:/tmp/moverush.dump
-        Invoke-Compose exec -T db pg_restore -U moverush -d moverush --clean --if-exists --single-transaction /tmp/moverush.dump
-        Invoke-Compose exec -T db rm /tmp/moverush.dump
-        Invoke-Compose up -d --wait
+        try {
+            # Refuse an unreadable file before anything stops. The load runs in one transaction, so
+            # after a failure the old data is still there and the API can come back.
+            Invoke-Compose exec -T db pg_restore --list -f /dev/null /tmp/moverush.dump
+            Invoke-Compose stop api
+            Invoke-Compose exec -T db pg_restore -U moverush -d moverush --clean --if-exists --single-transaction /tmp/moverush.dump
+        }
+        finally {
+            & docker compose exec -T db rm -f /tmp/moverush.dump
+            & docker compose up -d --wait
+        }
     }
 }

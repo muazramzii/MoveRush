@@ -40,6 +40,11 @@ jobs:
           test -n "$before" && test "$before" = "$after"
       - name: Back up and restore
         run: sh scripts/server.sh restore "$(sh scripts/server.sh backup)"
+      - name: Refuse a broken backup and keep running
+        run: |
+          echo broken > /tmp/broken.dump
+          if sh scripts/server.sh restore /tmp/broken.dump; then exit 1; fi
+          sh scripts/server.sh smoke
       - name: Logs
         if: failure()
         run: docker compose logs
