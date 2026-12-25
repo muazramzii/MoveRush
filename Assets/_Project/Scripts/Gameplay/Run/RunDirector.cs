@@ -156,7 +156,7 @@ namespace MoveRush.Gameplay.Run
         /// <param name="current">State that was entered.</param>
         private void OnStateChanged(GameState previous, GameState current)
         {
-            if (current == GameState.Gameplay)
+            if (GameStateTransitions.StartsNewRun(previous, current))
             {
                 BeginRun();
             }

@@ -72,5 +72,16 @@ namespace MoveRush.Tests
             CollectionAssert.Contains(GameStateTransitions.GetTargets(GameState.Gameplay), GameState.Paused);
             CollectionAssert.Contains(GameStateTransitions.GetTargets(GameState.Gameplay), GameState.GameOver);
         }
+
+        /// <summary>Resuming used to reset the run, throwing away its coins and distance.</summary>
+        [Test]
+        [TestCase(GameState.Loading, GameState.Gameplay, true)]
+        [TestCase(GameState.GameOver, GameState.Gameplay, true)]
+        [TestCase(GameState.Paused, GameState.Gameplay, false)]
+        [TestCase(GameState.Gameplay, GameState.Paused, false)]
+        public void StartsNewRun_IsFalseWhenResuming(GameState from, GameState to, bool expected)
+        {
+            Assert.AreEqual(expected, GameStateTransitions.StartsNewRun(from, to));
+        }
     }
 }
