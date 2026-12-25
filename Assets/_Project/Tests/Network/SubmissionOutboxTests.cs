@@ -271,6 +271,21 @@ namespace MoveRush.Tests.Network
         }
 
         [Test]
+        public async Task RunThatFinishesMeanwhileIsSentToo()
+        {
+            SubmissionOutbox outbox = Open();
+            outbox.Add(Run("a"));
+            var answer = new TaskCompletionSource<HttpReply>();
+            game.Server.Reply(_ => answer.Task).Reply(200, Accepted("b"));
+            Task first = outbox.SendDueAsync(default);
+            outbox.Add(Run("b"));
+            Task second = outbox.SendDueAsync(default);
+            answer.SetResult(new HttpReply(200, Accepted("a")));
+            await Task.WhenAll(first, second);
+            Assert.That(outbox.Runs, Is.Empty);
+        }
+
+        [Test]
         public async Task ForgottenRunsAreGivenUp()
         {
             SubmissionOutbox outbox = Open();

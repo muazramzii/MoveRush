@@ -118,14 +118,19 @@ namespace MoveRush.Network.Runs
         private async Task SendAllDueAsync(CancellationToken cancel)
         {
             DropForgotten();
-            foreach (WaitingRun run in runs.Where(run => run.NextAttempt <= time.Now).ToList())
+
+            // The list and the sign-in can change while an answer is on its way, so both are read
+            // again for every run.
+            bool goesOn = true;
+            while (goesOn && FindDue() is WaitingRun run)
             {
-                // The list and the sign-in can change while an answer is on its way.
-                if (IsMine(run) && runs.Contains(run) && !await TrySendAsync(run, cancel))
-                {
-                    return;
-                }
+                goesOn = await TrySendAsync(run, cancel);
             }
+        }
+
+        private WaitingRun FindDue()
+        {
+            return runs.Find(run => IsMine(run) && run.NextAttempt <= time.Now);
         }
 
         // Returns false when trying the next run makes no sense either.
