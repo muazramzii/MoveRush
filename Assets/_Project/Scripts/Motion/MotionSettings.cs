@@ -3,14 +3,21 @@ using System;
 namespace MoveRush.Motion
 {
     /// <summary>
-    /// Every threshold of the motion control. Lengths are in torso lengths of the player and times
-    /// in seconds. The fields are public so that a configuration asset can hold and show them.
+    /// What can be tuned about the motion control. Lengths are in torso lengths of the player and
+    /// times in seconds. The fields are public so that a configuration asset can hold and show them.
+    /// Limits that follow from how a body or a picture works stay in the class that uses them.
     /// </summary>
     [Serializable]
     public sealed class MotionSettings
     {
         /// <summary>Raised when a changed default would make old results incomparable.</summary>
         public const int Version = 1;
+
+        /// <summary>Time that the player stands still for the calibration.</summary>
+        public float calibrationTime = 2f;
+
+        /// <summary>Least number of good poses for the calibration.</summary>
+        public int calibrationPoses = 24;
 
         /// <summary>Least confidence for shoulders and hips.</summary>
         public float torsoConfidence = 0.5f;

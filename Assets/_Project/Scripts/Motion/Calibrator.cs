@@ -9,14 +9,13 @@ namespace MoveRush.Motion
     /// </summary>
     public sealed class Calibrator
     {
-        private const double Duration = 2.0;
-        private const int LeastSamples = 24;
         private const double LongestGap = 0.3;
         private const float Tallest = 0.78f;
         private const float Shortest = 0.35f;
         private const float WidestOffset = 0.3f;
         private const float NarrowestShoulders = 0.35f;
         private const float StillRadius = 0.15f;
+        private const int Group = 8;
 
         // Scales the median deviation to a standard deviation for normally spread values.
         private const float DeviationScale = 1.4826f;
@@ -79,12 +78,7 @@ namespace MoveRush.Motion
             }
 
             BodyPosture posture = BodyPosture.Of(frame);
-            if (samples.Count > 0 && !gap && HasMoved(posture))
-            {
-                Issue = CalibrationIssue.Moving;
-                Discard();
-            }
-            else if (gap)
+            if (gap)
             {
                 Discard();
             }
@@ -96,9 +90,19 @@ namespace MoveRush.Motion
 
             lastAt = frame.Time;
             samples.Add(posture);
+            if (HasMoved())
+            {
+                Issue = CalibrationIssue.Moving;
+                Discard();
+                return;
+            }
+
             double seconds = frame.Time - startedAt;
             Progress = (float)Math.Min(
-                1.0, Math.Min(seconds / Duration, (double)samples.Count / LeastSamples));
+                1.0,
+                Math.Min(
+                    seconds / settings.calibrationTime,
+                    (double)samples.Count / settings.calibrationPoses));
             if (Progress >= 1f)
             {
                 Finish();
@@ -151,15 +155,32 @@ namespace MoveRush.Motion
                 : CalibrationIssue.None;
         }
 
-        private bool HasMoved(in BodyPosture posture)
+        // Compares the first few poses with the latest few. Single poses differ by the errors of the
+        // model, and those would look like movement when the player is far away.
+        private bool HasMoved()
         {
-            BodyPosture first = samples[0];
-            float radius = StillRadius * first.Torso;
-            return Math.Abs(posture.HipX - first.HipX) > radius
-                || Math.Abs(posture.HipY - first.HipY) > radius
-                || Math.Abs(posture.ShoulderX - first.ShoulderX) > radius
-                || Math.Abs(posture.LeftFoot - first.LeftFoot) > radius
-                || Math.Abs(posture.RightFoot - first.RightFoot) > radius;
+            if (samples.Count < Group * 2)
+            {
+                return false;
+            }
+
+            float radius = StillRadius * samples[0].Torso;
+            return Shift(sample => sample.HipX) > radius
+                || Shift(sample => sample.HipY) > radius
+                || Shift(sample => sample.ShoulderX) > radius
+                || Shift(sample => sample.LeftFoot) > radius
+                || Shift(sample => sample.RightFoot) > radius;
+        }
+
+        private float Shift(Func<BodyPosture, float> measure)
+        {
+            float sum = 0f;
+            for (int i = 0; i < Group; i++)
+            {
+                sum += measure(samples[samples.Count - 1 - i]) - measure(samples[i]);
+            }
+
+            return Math.Abs(sum / Group);
         }
 
         private void Finish()

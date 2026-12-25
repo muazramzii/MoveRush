@@ -25,11 +25,31 @@ namespace MoveRush.Tests.Motion
         }
 
         [Test]
+        public void UnsteadyModelIsNotMistakenForMovement([Values(15, 30, 60)] double rate)
+        {
+            Assert.That(Run(new SyntheticPlayer { Noise = 0.02f }, 2.5, rate).IsComplete, Is.True);
+        }
+
+        [Test]
+        public void SlowWalkingIsNoStance()
+        {
+            var player = new SyntheticPlayer { Walk = time => (float)(time * 0.15) };
+            Assert.That(Run(player, 6).IsComplete, Is.False);
+        }
+
+        [Test]
         public void MovingStartsAgain()
         {
             var player = new SyntheticPlayer { Walk = SyntheticPlayer.Pulse(1.5, 9, 0.5f) };
             Assert.That(Run(player, 2.5).IsComplete, Is.False);
             Assert.That(Run(player, 4.5).IsComplete, Is.True);
+        }
+
+        [Test]
+        public void LeaningStartsAgain()
+        {
+            var player = new SyntheticPlayer { Lean = SyntheticPlayer.Pulse(1.5, 9, 0.4f) };
+            Assert.That(Run(player, 2.5).IsComplete, Is.False);
         }
 
         [Test]
