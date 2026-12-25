@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace MoveRush.Simulation.CoinSprint
@@ -21,14 +22,21 @@ namespace MoveRush.Simulation.CoinSprint
     /// <summary>One row of hazards across the track.</summary>
     public sealed class CourseRow
     {
+        internal CourseRow(int distanceMm, int guideLane, HazardKind[] hazards)
+        {
+            DistanceMm = distanceMm;
+            GuideLane = guideLane;
+            Hazards = Array.AsReadOnly(hazards);
+        }
+
         /// <summary>Hazard per lane.</summary>
-        public HazardKind[] Hazards { get; } = new HazardKind[CoinSprintRules.LaneCount];
+        public IReadOnlyList<HazardKind> Hazards { get; }
 
         /// <summary>Position of the row.</summary>
-        public int DistanceMm { get; internal set; }
+        public int DistanceMm { get; }
 
         /// <summary>Lane of the route that is guaranteed to be passable.</summary>
-        public int GuideLane { get; internal set; }
+        public int GuideLane { get; }
     }
 
     /// <summary>One coin.</summary>
@@ -154,24 +162,24 @@ namespace MoveRush.Simulation.CoinSprint
 
         private void AddRow(ref SeededRandom random, int distance, int guide, HazardKind action)
         {
-            CourseRow row = new CourseRow { DistanceMm = distance, GuideLane = guide };
+            HazardKind[] hazards = new HazardKind[CoinSprintRules.LaneCount];
 
             for (int lane = 0; lane < CoinSprintRules.LaneCount; lane++)
             {
                 if (lane == guide)
                 {
-                    row.Hazards[lane] = action;
+                    hazards[lane] = action;
                     continue;
                 }
 
                 int roll = random.Next(100);
-                row.Hazards[lane] = roll < 50 ? HazardKind.Block
+                hazards[lane] = roll < 50 ? HazardKind.Block
                     : roll < 65 ? HazardKind.Low
                     : roll < 80 ? HazardKind.High
                     : HazardKind.None;
             }
 
-            rows.Add(row);
+            rows.Add(new CourseRow(distance, guide, hazards));
 
             if (action == HazardKind.Low)
             {
