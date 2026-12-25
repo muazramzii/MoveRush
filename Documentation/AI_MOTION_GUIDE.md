@@ -71,9 +71,11 @@ distance in centimetres is estimated.
 | Lane | Shoulders 0.35 torso lengths to a side, by leaning or stepping | Holding it, returning, swaying |
 | Jump | Hips and both feet rising in two poses in a row | Marching, standing up, one wrong pose, slow rise |
 | Crouch | Hips and shoulders 0.35 lower for 0.1 s | Bowing, bending before a jump, landing |
-| Pace | Legs taking turns, 0.06 apart | Leaning, shaking one leg, bouncing, more than 330 steps a minute |
+| Pace | Legs taking turns | Leaning, shaking one leg, bouncing, more than 330 steps a minute |
 
 - One pose reports one gesture at most: jump before crouch before lane.
+- Legs count as apart from 0.06 torso lengths. If the points shook during the calibration, this rises up
+  to 0.12, which happens at point errors above 2.4%. Small steps are then lost.
 - Pace starts with the first step at 40% and reaches 100% at 150 steps a minute. More brings nothing.
 - The middle follows slow drift, but only while the player stands upright in the middle.
 - Without visible legs only lanes and nothing risky is reported.
