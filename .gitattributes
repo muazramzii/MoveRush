@@ -26,3 +26,8 @@
 *.otf binary
 *.dll binary
 *.unitypackage binary
+
+# Read by Linux tools, also on a Windows checkout.
+*.sh         text eol=lf
+Dockerfile   text eol=lf
+.env.example text eol=lf

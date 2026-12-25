@@ -49,3 +49,12 @@ crashlytics-build.properties
 tools/**/bin/
 tools/**/obj/
 tools/**/TestResults/
+
+# Backend: secrets, database dumps and Python caches
+.env
+backups/
+server/.venv/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
