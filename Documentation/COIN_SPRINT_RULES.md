@@ -31,6 +31,18 @@ The ranked mode. Everyone runs the same course for 120 seconds; the coins collec
 
 The arcade score (`coins x 10 + whole metres x 2 + best combo x 50`) is shown but never ranks.
 
+## Pauses
+
+The clock stops while the game is paused or the player is out of the picture. A run stops counting
+for the board, but can be played to the end, when
+
+- all pauses together take more than 60 seconds; time in which the computer hangs is a pause too,
+- the player changes between body and keyboard after the start,
+- the trace is full.
+
+The game applies these limits, the server does not know about pauses. It only refuses a run that
+ends before 120 seconds or after 30 minutes.
+
 ## Replay
 
 A run is stored as `tick:command` pairs: left, right, jump, slide, pace start and pace stop. A trace

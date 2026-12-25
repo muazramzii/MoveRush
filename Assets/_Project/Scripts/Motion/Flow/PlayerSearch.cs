@@ -1,0 +1,68 @@
+using System;
+
+namespace MoveRush.Motion.Flow
+{
+    /// <summary>Finds the player and measures their stance, and says how far that is.</summary>
+    public sealed class PlayerSearch
+    {
+        private readonly MotionSettings settings;
+        private readonly Calibrator calibrator;
+        private double lastPose = double.NegativeInfinity;
+
+        /// <summary>Starts without a player.</summary>
+        /// <param name="settings">Thresholds and times.</param>
+        public PlayerSearch(MotionSettings settings)
+        {
+            this.settings = settings;
+            calibrator = new Calibrator(settings);
+        }
+
+        /// <summary>Searching, positioning or calibrating.</summary>
+        public MotionStage Stage { get; private set; } = MotionStage.Searching;
+
+        /// <summary>What the player has to change.</summary>
+        public CalibrationIssue Issue => calibrator.Issue;
+
+        /// <summary>Share of the measurement that is done, from zero to one.</summary>
+        public float Progress => calibrator.Progress;
+
+        /// <summary>The measured stance, or null before the end.</summary>
+        public BodyBaseline? Baseline => calibrator.IsComplete ? calibrator.Baseline : null;
+
+        /// <summary>Starts from the beginning.</summary>
+        public void Restart()
+        {
+            calibrator.Restart();
+            Stage = MotionStage.Searching;
+        }
+
+        /// <summary>Adds a pose. The same picture a second time is not a new pose.</summary>
+        /// <param name="frame">Pose of the player.</param>
+        public void Add(PoseFrame frame)
+        {
+            if (frame.Time <= lastPose)
+            {
+                return;
+            }
+
+            lastPose = frame.Time;
+            calibrator.Add(frame);
+            Stage = calibrator.Issue switch
+            {
+                CalibrationIssue.None => MotionStage.Calibrating,
+                CalibrationIssue.BodyNotVisible => MotionStage.Searching,
+                _ => MotionStage.Positioning
+            };
+        }
+
+        /// <summary>Notices that no pose arrives any more.</summary>
+        /// <param name="now">Current time.</param>
+        public void Advance(double now)
+        {
+            if (Stage != MotionStage.Searching && now - lastPose >= settings.lostAfter)
+            {
+                Restart();
+            }
+        }
+    }
+}

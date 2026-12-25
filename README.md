@@ -17,7 +17,7 @@ controller. Run, feel the beat, own the leaderboard.
 | Engine-free rules in `MoveRush.Simulation` | Yes | Tests run in CI |
 | Ranked backend: accounts, weekly challenge, replay check, leaderboards ([API](Documentation/API_DOCUMENTATION.md)) | Yes | Tested against PostgreSQL and as a running Docker stack |
 | Online client: sign-in, ranked runs, waiting list for lost connections, leaderboards | Yes | Tested in CI, also against the running server. No screen uses it yet |
-| Recognition of leaning, jumping, crouching and marching ([guide](Documentation/AI_MOTION_GUIDE.md)) | Rules only | Tested with drawn poses in CI. No camera or pose model yet |
+| Recognition of leaning, jumping, crouching and marching, from calibration to run ([guide](Documentation/AI_MOTION_GUIDE.md)) | Rules only | Tested with drawn poses in CI. No camera or pose model yet |
 | Webcam connection, original art, audio, production interface | No | — |
 
 ## Foundation

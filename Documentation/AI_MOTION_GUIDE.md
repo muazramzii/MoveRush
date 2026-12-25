@@ -2,9 +2,10 @@
 
 How body movement becomes game input, and what is proven about it.
 
-> **State on 25 December 2026.** The recognition rules exist and are tested with drawn poses. There
-> is no camera access and no pose model in the project yet, and no real person has been recorded or
-> tested. Nothing here is a statement about real accuracy.
+> **State on 26 December 2026.** The recognition rules and the way from the calibration to the run
+> exist and are tested with drawn poses. There is no camera access and no pose model in the project
+> yet, and no real person has been recorded or tested. Nothing here is a statement about real
+> accuracy.
 
 ## Path of a movement
 
@@ -13,10 +14,12 @@ flowchart LR
     CAM[Camera] -.not built.-> MODEL[Pose model]
     MODEL -.not built.-> VIEW[CameraView]
     VIEW --> FRAME[PoseFrame]
-    FRAME --> CAL[Calibrator]
-    FRAME --> INT[MotionInterpreter]
+    FRAME --> FLOW[MotionFlow]
+    FLOW --> CAL[Calibrator]
+    FLOW --> INT[MotionInterpreter]
     CAL --> INT
-    INT -.not built.-> INPUT[IInputProvider]
+    FLOW --> RUN[CoinSprintSession]
+    FLOW -.not built.-> INPUT[IInputProvider]
 ```
 
 `MoveRush.Motion` has no engine reference, so the same code runs in Unity and in CI.
@@ -53,6 +56,32 @@ not matter. No height or distance in centimetres is estimated.
 
 `MotionSettings` holds every threshold. `Gentle` needs 20% less movement and `Firm` 25% more.
 
+## From the camera to the run
+
+`MotionFlow` knows the stage, and screens only have to show it.
+
+| Stage | Goes on when |
+| --- | --- |
+| No camera | Pictures arrive |
+| Searching, positioning, calibrating | The player was measured |
+| Practice | Every movement was shown, or the player skips it |
+| Ready | The game starts a run |
+| Countdown, 3 s | The time is over and the player stands neutral |
+| Running | The run ends, the player disappears, or somebody pauses |
+| Lost, returning | The player stands neutral again. Then a new countdown starts |
+| Paused | The player ends the pause. Then a new countdown starts |
+
+- Gestures leave the flow only while running. Practice, countdown and pauses control nothing, and
+  nothing is delivered later.
+- Nobody has to stop jogging for the countdown. Whoever does not stand still is judged by the
+  average of a second. Drawn players with a bounce of up to 0.2 torso lengths started on time in
+  320 of 320 tries. After a loss they were back within 4.4 seconds, countdown included, unless the
+  upper body swung by 0.2 to each side. Then they have to stand still for a moment.
+- A camera that stops sending pictures counts as a lost player after half a second.
+- Whoever comes back to a different place, or replaces the camera, is measured again. The run waits.
+- The calibration is not stored. It takes two seconds, and a camera that was moved in the meantime
+  would make an old one wrong.
+
 ## Measured with drawn poses
 
 Median time from the start of the drawn movement to the report, 40 runs each. This leaves out the camera,
@@ -74,7 +103,7 @@ people, so these numbers only show that the rules do what they are meant to do.
 
 1. Camera access with permission, device choice and release of the camera when it is not needed.
 2. A pose model behind an interface, after checking its licence, Windows support and packaging.
-3. Connection to `IInputProvider`, a practice screen, and pausing on lost tracking.
+3. Connection to `IInputProvider`, and screens for the stages.
 4. At least 20 repetitions of each gesture by several consenting people, with misses and false
    triggers counted, and the thresholds adjusted to the result.
 5. A low-impact alternative to jumping.

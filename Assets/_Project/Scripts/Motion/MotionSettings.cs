@@ -19,6 +19,9 @@ namespace MoveRush.Motion
         /// <summary>Least number of good poses for the calibration.</summary>
         public int calibrationPoses = 24;
 
+        /// <summary>Time to get ready before a run starts or goes on.</summary>
+        public float countdown = 3f;
+
         /// <summary>Least confidence for shoulders and hips.</summary>
         public float torsoConfidence = 0.5f;
 
@@ -36,6 +39,9 @@ namespace MoveRush.Motion
 
         /// <summary>Quiet standing needed before control starts or returns.</summary>
         public float neutralHold = 0.4f;
+
+        /// <summary>Time over which a jogging player is averaged instead. Two steps should fit in.</summary>
+        public float neutralAverage = 1f;
 
         /// <summary>Not finding the calibrated stance for this long asks for a new calibration.</summary>
         public float neutralPatience = 5f;
