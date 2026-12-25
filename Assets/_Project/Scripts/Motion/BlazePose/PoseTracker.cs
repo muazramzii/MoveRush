@@ -96,7 +96,7 @@ namespace MoveRush.Motion.BlazePose
         /// this number tells that nobody is there.
         /// </param>
         /// <param name="time">Time of the picture.</param>
-        /// <param name="frame">Receives the pose with its time.</param>
+        /// <param name="frame">Receives the pose with its time, but only when there is one.</param>
         /// <returns>False when the player is gone or somebody else covers them.</returns>
         public bool TakePoints(float[] points, float presence, double time, PoseFrame frame)
         {
@@ -117,9 +117,13 @@ namespace MoveRush.Motion.BlazePose
                 return false;
             }
 
-            PoseReader.Read(points, Area, view, frame);
-            frame.Time = time;
             bool isPlayer = guard.Follow(next, time);
+            if (isPlayer)
+            {
+                PoseReader.Read(points, Area, view, frame);
+                frame.Time = time;
+            }
+
             body = isPlayer ? next : guard.Place;
             Area = guard.Beside(body);
             IsSearching = true;

@@ -164,7 +164,6 @@ namespace MoveRush.Motion.BlazePose
 
         private void Settle(in PictureArea body, double time, double seconds)
         {
-
             if (Distance(body) <= Away)
             {
                 awaySince = double.NaN;
