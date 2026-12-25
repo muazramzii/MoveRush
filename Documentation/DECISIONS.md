@@ -71,3 +71,10 @@ reflection breaks when unused code is stripped.
 Windows can protect a refresh token for the current user, but that needs platform code which has to
 be tested in a real build. Until then a restart means signing in again. Runs that wait for
 submission survive it.
+
+## D13 — The calibration is not stored
+
+The plan asks for a transient calibration in one place and for a stored profile in another. It stays
+in memory. Measuring takes two seconds, while a camera or a player that moved in the meantime would
+make a stored one wrong without anybody noticing. Camera choice and sensitivity are settings and can
+be stored.

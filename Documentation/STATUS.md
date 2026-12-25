@@ -8,9 +8,9 @@ Live handoff. Update it with every pull request. States: **Verified** (evidence 
 | Gate | State | Evidence or blocker |
 | --- | --- | --- |
 | A — Working build | **Blocked** | No Unity Editor or licence on the development machine |
-| B — Motion slice | Recognition rules verified with drawn poses, rest not started | [AI_MOTION_GUIDE.md](AI_MOTION_GUIDE.md): 133 tests in `rules-ci`. No camera access, no pose model, no test with a person |
+| B — Motion slice | Recognition and the way from calibration to run verified with drawn poses, rest not started | [AI_MOTION_GUIDE.md](AI_MOTION_GUIDE.md): 157 tests in `rules-ci`. Drawn movements played a whole Coin Sprint, and a replay counted the same coins. No camera access, no pose model, no test with a person |
 | C — Original game experience | Not started | Needs the editor; Blender is not installed |
-| D — Audio and competition rules | Rules verified, rest not started | [COIN_SPRINT_RULES.md](COIN_SPRINT_RULES.md): 1,000 courses proven reachable and 40 stored runs, both in `rules-ci`. Not connected to the scene, no audio |
+| D — Audio and competition rules | Rules verified, rest not started | [COIN_SPRINT_RULES.md](COIN_SPRINT_RULES.md): 1,000 courses proven reachable and 40 stored runs, both in `rules-ci`. Real time, pauses and trace recording are tested too. Not connected to the scene, no audio |
 | E — Backend, online, Docker | Server and client verified against each other, not connected to a screen | 149 server tests against PostgreSQL and 110 client tests. The client played a ranked run against the Docker stack, with a lost connection in between, and both sides counted the same coins; `smoke --full`, restart, backup and restore run on Docker. No public server. [API](API_DOCUMENTATION.md), [Docker](DOCKER_DEPLOYMENT.md), [security](SECURITY_REPORT.md) |
 | F — Release candidate | Not started | Depends on A to E |
 | G — Expansion | Not started | After F |
