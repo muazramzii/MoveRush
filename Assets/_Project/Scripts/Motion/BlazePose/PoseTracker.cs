@@ -3,10 +3,11 @@ using System;
 namespace MoveRush.Motion.BlazePose
 {
     /// <summary>
-    /// Decides which network looks at which part of the picture. The slower search of the whole
-    /// picture only runs until somebody is found. After that the second network follows this body,
-    /// which also keeps it on the same person. Whoever runs the networks may do so at any speed:
-    /// this class only says what comes next and takes the answers.
+    /// Decides which network looks at which part of the picture. The search of the whole picture
+    /// only runs until somebody is found. After that the second network follows this body and does
+    /// not care about people behind it. Somebody who walks past in front can still take it over.
+    /// Whoever runs the networks may do so at any speed: this class only says what comes next and
+    /// takes the answers.
     /// </summary>
     public sealed class PoseTracker
     {
