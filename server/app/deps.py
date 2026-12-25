@@ -42,6 +42,7 @@ class Identity:
 def current_identity(
     db: SessionDep,
     settings: SettingsDep,
+    limiter: LimiterDep,
     now: NowDep,
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)],
 ) -> Identity:
@@ -68,6 +69,7 @@ def current_identity(
     )
     if player is None:
         raise denied
+    limiter.check(f"account:{player.id}", settings.account_requests_per_minute)
     return Identity(player, claims.session_id)
 
 

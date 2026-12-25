@@ -26,6 +26,7 @@ class Settings(BaseSettings):
 
     auth_attempts_per_minute: int = Field(default=10, ge=1)
     run_starts_per_minute: int = Field(default=6, ge=1)
+    account_requests_per_minute: int = Field(default=120, ge=1)
     public_reads_per_minute: int = Field(default=120, ge=1)
     expose_docs: bool = False
 

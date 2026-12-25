@@ -60,6 +60,13 @@ def test_unexpected_database_errors_do_not_log_values(
     assert "Hidden Name" not in output.getvalue()
 
 
+def test_one_account_cannot_flood_the_service(settings: Settings, account: Account) -> None:
+    limited = settings.model_copy(update={"account_requests_per_minute": 3})
+    with TestClient(create_app(limited, account.clock)) as client:
+        statuses = [client.get("/api/v1/me", headers=account.headers).status_code for _ in range(4)]
+    assert statuses == [200, 200, 200, 429]
+
+
 def test_unknown_paths_use_the_error_shape(client: TestClient) -> None:
     response = client.get("/api/v1/nothing")
     error = response.json()["error"]

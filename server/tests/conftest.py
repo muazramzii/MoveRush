@@ -113,6 +113,7 @@ def settings(database_url: str) -> Settings:
         jwt_keys=f"a:{KEY_A}",
         auth_attempts_per_minute=1000,
         run_starts_per_minute=1000,
+        account_requests_per_minute=1000,
     )
 
 
