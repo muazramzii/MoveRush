@@ -33,6 +33,9 @@ passed.
 | `whole-way` | Calibration, every movement in practice, a run, leaving the picture and coming back |
 | `marching` | 40 seconds of marching without any gesture |
 | `stranger` | The same, while somebody walks past behind the player |
+| `in-front` | Somebody walks past in front. They may not control the game, and after a countdown every gesture works again |
+| `in-front-slow` | The same with a slow person |
+| `in-the-way` | The same with somebody who stops in front of the player for five seconds |
 | `normal`, `noisy`, `far` | Each gesture once while marching: usual picture, strong noise, distant player |
 | `mirrored`, `on-its-side` | The same with a mirrored picture and with a camera turned by 90 degrees |
 | `standing` | Each gesture once without marching. Nothing may count as a step |
