@@ -58,3 +58,16 @@ The pose model only delivers points. What counts as a jump is decided in `MoveRu
 knows neither Unity nor the model. The model can be replaced without changing how the game feels,
 and the rules are tested without a camera. All lengths are relative to the player's torso, because a
 single camera cannot measure real distances.
+
+## D11 — The network client uses HttpClient and no engine code
+
+`UnityWebRequest` needs the editor to be tested. With `HttpClient` the client runs against the real
+server in CI today. This fits the Windows build. A browser build would need another transport, and
+only that one class. JSON is read with Unity's own Newtonsoft package, field by field, because
+reflection breaks when unused code is stripped.
+
+## D12 — Tokens are not stored yet
+
+Windows can protect a refresh token for the current user, but that needs platform code which has to
+be tested in a real build. Until then a restart means signing in again. Runs that wait for
+submission survive it.

@@ -24,6 +24,8 @@ be treated as friendly competition, not as proof.
 | Names or password hashes in error logs | Unexpected database errors are logged without values |
 | One account flooding the service | 120 requests a minute per account |
 | Double rewards | Unique ledger key; five parallel claims pay once |
+| Passwords or tokens over an open line | The client refuses http except on the same computer, and follows no redirects |
+| Names that change the screen | The client removes tags and control characters from other players' names |
 | Forgotten protection on a new endpoint | A test calls every endpoint without a token |
 
 `security` in CI scans the full history for secrets, the locked packages for known vulnerabilities
