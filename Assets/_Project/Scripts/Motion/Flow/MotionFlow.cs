@@ -220,8 +220,14 @@ namespace MoveRush.Motion.Flow
             }
 
             interpreter = new MotionInterpreter(settings, baseline);
-            MotionStage next = practice.IsOver ? MotionStage.Ready : MotionStage.Practice;
-            Enter(IsInRun ? MotionStage.Returning : next);
+            if (IsInRun)
+            {
+                Enter(paused ? MotionStage.Paused : MotionStage.Returning);
+            }
+            else
+            {
+                Enter(practice.IsOver ? MotionStage.Ready : MotionStage.Practice);
+            }
         }
 
         private void Follow(double now)

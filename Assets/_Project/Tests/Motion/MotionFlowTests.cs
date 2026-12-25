@@ -334,9 +334,12 @@ namespace MoveRush.Tests.Motion
             session.Flow.SetCamera(CameraStatus.Missing);
             session.Until(pause + 7);
             Assert.That(session.Flow.Stage, Is.EqualTo(MotionStage.NoCamera));
+            session.Stages.Clear();
             session.Flow.SetCamera(CameraStatus.Working);
             session.Until(pause + 14);
-            Assert.That(session.Flow.Stage, Is.EqualTo(MotionStage.Paused));
+            Assert.That(
+                session.Stages,
+                Is.EqualTo(new[] { MotionStage.Searching, MotionStage.Calibrating, MotionStage.Paused }));
             session.Flow.Resume();
             session.Until(pause + 19);
             Assert.That(session.Flow.Stage, Is.EqualTo(MotionStage.Running));
