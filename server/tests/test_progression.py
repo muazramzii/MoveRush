@@ -1,11 +1,12 @@
 import threading
+from collections.abc import Callable
 from typing import Any
 
 import pytest
-from sqlalchemy import Engine
+from sqlalchemy import Engine, inspect, text
 
 from app.services.progression import level_for
-from tests.conftest import Account, FakeClock
+from tests.conftest import PASSWORD, Account, FakeClock
 from tests.golden import GUIDED, RUNS
 from tests.ranked import finish, play, start, submission, use_seed
 
@@ -131,3 +132,41 @@ def test_only_owned_items_fit_and_only_in_their_slot(account: Account) -> None:
     assert equip("outfit", "trail_spark").status_code == 409
     assert equip("trail", None).status_code == 200
     assert worn() == set()
+
+
+def test_export_contains_the_player_and_no_secrets(
+    account: Account, new_account: Callable[..., Account], engine: Engine, clock: FakeClock
+) -> None:
+    other = new_account("Somebody")
+    play(engine, clock, account, STORED)
+    response = account.get("/me/data")
+    data = response.json()
+    assert data["player"]["id"] == account.player_id
+    assert data["run_results"][0]["coins"] == STORED.coins
+    assert data["local_credentials"][0]["username"] == account.username
+    assert "hash" not in response.text and "argon2" not in response.text
+    assert other.player_id not in response.text
+
+
+def test_deleting_an_account_leaves_nothing(
+    account: Account, engine: Engine, clock: FakeClock
+) -> None:
+    play(engine, clock, account, STORED)
+
+    def delete(password: str) -> int:
+        response = account.client.request(
+            "DELETE", "/api/v1/me/data", headers=account.headers, json={"password": password}
+        )
+        return int(response.status_code)
+
+    assert delete("wrong-password") == 403
+    assert account.get("/me").status_code == 200
+    assert delete(PASSWORD) == 204
+    assert account.get("/me").status_code == 401
+
+    with engine.connect() as connection:
+        for table in inspect(engine).get_table_names():
+            names = {column["name"] for column in inspect(engine).get_columns(table)}
+            if "player_id" in names or table in {"players", "refresh_tokens"}:
+                count = connection.scalar(text(f"SELECT count(*) FROM {table}"))  # noqa: S608
+                assert count == 0, table
