@@ -13,12 +13,16 @@ namespace MoveRush.Tests.Simulation
     /// </summary>
     public class GoldenRunTests
     {
+        private static string Header => "# Coin Sprint ruleset " + CoinSprintRules.Version;
+
         [Test]
         public void StoredRuns_AreReproducedExactly()
         {
             int checkedRuns = 0;
+            string[] stored = File.ReadAllLines(FixturePath());
+            Assert.AreEqual(Header, stored[0], "A new ruleset version needs new stored runs.");
 
-            foreach (string line in File.ReadAllLines(FixturePath()))
+            foreach (string line in stored)
             {
                 if (line.Length == 0 || line[0] == '#')
                 {
@@ -41,7 +45,7 @@ namespace MoveRush.Tests.Simulation
         {
             List<string> lines = new List<string>
             {
-                "# Coin Sprint ruleset " + CoinSprintRules.Version,
+                Header,
                 "# seed|course digest|coins|distance mm|cleared|hits|best combo|trace"
             };
 
