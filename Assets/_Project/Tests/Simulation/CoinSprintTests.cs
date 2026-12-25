@@ -33,6 +33,22 @@ namespace MoveRush.Tests.Simulation
             }
         }
 
+        /// <summary>
+        /// A camera player answers late. The route has to survive 200 ms of detection delay on top of
+        /// the decision; coins right after a lane change may be missed, a hit may not happen.
+        /// </summary>
+        [Test]
+        [TestCase(5)]
+        [TestCase(10)]
+        public void EveryCourse_SurvivesDetectionDelay(int delayTicks)
+        {
+            for (uint seed = 0; seed < SeedsToCheck; seed++)
+            {
+                CoinSprintRun run = CoursePilot.Guided(new CoinSprintCourse(seed), out _, delayTicks);
+                Assert.AreEqual(0, run.Hits, $"Seed {seed} forced a hit at {delayTicks} ticks of delay.");
+            }
+        }
+
         [Test]
         public void EveryCourse_RespectsTheSpacingAndActionLimits()
         {

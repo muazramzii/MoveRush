@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using MoveRush.Simulation.CoinSprint;
 
 namespace MoveRush.Tests.Simulation
@@ -7,8 +8,12 @@ namespace MoveRush.Tests.Simulation
     internal static class CoursePilot
     {
         /// <summary>Follows the coins and answers every hazard on the guided route.</summary>
-        public static CoinSprintRun Guided(CoinSprintCourse course, out RunTrace trace)
+        /// <param name="course">Course to play.</param>
+        /// <param name="trace">Commands that were sent.</param>
+        /// <param name="delayTicks">Ticks between deciding and the command arriving, as with a camera.</param>
+        public static CoinSprintRun Guided(CoinSprintCourse course, out RunTrace trace, int delayTicks = 0)
         {
+            Queue<KeyValuePair<int, RunCommand>> pending = new Queue<KeyValuePair<int, RunCommand>>();
             trace = new RunTrace();
             CoinSprintRun run = new CoinSprintRun(course);
             Send(run, trace, RunCommand.PaceStart);
@@ -29,29 +34,37 @@ namespace MoveRush.Tests.Simulation
 
                 bool coinFirst = course.Coins[coin].DistanceMm <= course.Rows[row].DistanceMm;
                 int wanted = coinFirst ? course.Coins[coin].Lane : course.Rows[row].GuideLane;
-                if (wanted != run.TargetLane)
+                if (pending.Count == 0 && wanted != run.TargetLane)
                 {
-                    Send(run, trace, wanted < run.TargetLane ? RunCommand.Left : RunCommand.Right);
+                    Decide(wanted < run.TargetLane ? RunCommand.Left : RunCommand.Right);
                 }
 
                 CourseRow next = course.Rows[row];
                 HazardKind hazard = next.Hazards[next.GuideLane];
                 int ticksAway = (next.DistanceMm - run.DistanceMm) / CoinSprintRules.SpeedAt(run.DistanceMm);
                 bool inReach = next.DistanceMm > run.DistanceMm && ticksAway <= CoinSprintRules.JumpTicks / 2
-                               && !run.IsAirborne && !run.IsSliding;
+                               && pending.Count == 0 && !run.IsAirborne && !run.IsSliding;
                 if (inReach && hazard == HazardKind.Low)
                 {
-                    Send(run, trace, RunCommand.Jump);
+                    Decide(RunCommand.Jump);
                 }
                 else if (inReach && hazard == HazardKind.High)
                 {
-                    Send(run, trace, RunCommand.Slide);
+                    Decide(RunCommand.Slide);
+                }
+
+                while (pending.Count > 0 && pending.Peek().Key <= run.Tick)
+                {
+                    Send(run, trace, pending.Dequeue().Value);
                 }
 
                 run.Step();
             }
 
             return run;
+
+            void Decide(RunCommand command) =>
+                pending.Enqueue(new KeyValuePair<int, RunCommand>(run.Tick + delayTicks, command));
         }
 
         /// <summary>Presses buttons at random, including commands the rules must ignore.</summary>
