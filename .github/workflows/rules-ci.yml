@@ -26,6 +26,8 @@ jobs:
       - name: Test
         working-directory: tools/SimulationTests
         run: dotnet test --logger "trx;LogFileName=simulation.trx"
+      - name: Build the pose check
+        run: dotnet build tools/PoseCheck
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
