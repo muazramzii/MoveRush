@@ -68,6 +68,12 @@ namespace MoveRush.Gameplay.Difficulty
         }
 
         /// <inheritdoc />
+        public float GetPlannedSpeed(float distance)
+        {
+            return difficultyConfig != null ? difficultyConfig.GetTargetSpeed(distance) : CurrentSpeed;
+        }
+
+        /// <inheritdoc />
         public void OnRunReset()
         {
             Distance = 0f;

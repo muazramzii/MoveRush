@@ -86,7 +86,7 @@ namespace MoveRush.Gameplay.Obstacles
             }
 
             TrackConfig track = configProvider.Track;
-            float speed = difficulty?.CurrentSpeed ?? 0f;
+            float speed = difficulty?.GetPlannedSpeed(tileRunDistance + tile.Length) ?? 0f;
             float spacing = ObstacleRowPlanner.GetSpacing(
                 track.TileLength, GetRowsPerTile(), runnerConfig.MinObstacleGap, speed, runnerConfig.MinReactionSeconds);
 
