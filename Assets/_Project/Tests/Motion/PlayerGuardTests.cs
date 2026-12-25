@@ -138,6 +138,43 @@ namespace MoveRush.Tests.Motion
             Assert.That(guard.Place.CenterX, Is.EqualTo(before).Within(0.2f * Torso));
         }
 
+        [TestCase(30)]
+        [TestCase(15)]
+        [TestCase(10)]
+        public void PointsThatJumpToSomebodyLargerAreNotThePlayer(int rate)
+        {
+            PlayerGuard guard = Watching();
+            Assert.That(guard.Follow(Person(0.35f, 1.12f), 1.0 / rate), Is.False);
+            Assert.That(guard.IsCovered, Is.True);
+            Assert.That(guard.Place, Is.EqualTo(Player));
+
+            now = 1.0 / rate;
+            while (guard.IsCovered && now < 9)
+            {
+                LookAround(guard, null, Picture);
+            }
+
+            Assert.That(now, Is.EqualTo(2.5).Within(0.15));
+        }
+
+        [TestCase(30, 0.35f, 1.03f, Description = "Jump aside")]
+        [TestCase(10, 0.8f, 1.065f, Description = "Jump aside, seen by a slow camera")]
+        [TestCase(30, 0.1f, 1.06f, Description = "Rising from a crouch")]
+        [TestCase(30, 0.35f, 0.9f, Description = "Leaning")]
+        public void StrongMovementsAreStillThePlayer(int rate, float aside, float size)
+        {
+            PlayerGuard guard = Watching();
+            Assert.That(guard.Follow(Person(aside, size), 1.0 / rate), Is.True);
+            Assert.That(guard.IsCovered, Is.False);
+        }
+
+        [Test]
+        public void PlayerWhoWasLostMayComeBackLarger()
+        {
+            PlayerGuard guard = Watching();
+            Assert.That(guard.Follow(Person(0.5f, 1.2f), 0.6), Is.True);
+        }
+
         [Test]
         public void ForgettingThePlayerEndsTheWait()
         {

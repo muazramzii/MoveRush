@@ -72,6 +72,8 @@ namespace MoveRush.Tools.PoseCheck
                     return InFront(networks, 1.2f, time => (time - 9) * 2.5);
                 case "in-front-slow":
                     return InFront(networks, 1f, time => (time - 11) * 0.7);
+                case "in-front-close":
+                    return InFront(networks, 1.6f, time => (time - 10) * 1.5);
                 case "in-the-way":
                     return InFront(networks, 1.2f, time => Math.Min((time - 9) * 2.5, Math.Max(0, (time - 14) * 2.5)));
                 case "normal":

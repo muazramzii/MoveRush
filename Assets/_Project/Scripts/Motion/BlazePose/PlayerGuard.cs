@@ -38,6 +38,13 @@ namespace MoveRush.Motion.BlazePose
         // For somebody who disappeared in front of the player and was not seen leaving.
         private const double Patience = 2.5;
 
+        // The detector overlooks somebody so close that they do not fit into the picture. The points
+        // then jump aside and the body grows at once. A player who jumps aside grows less than this.
+        private const float Leap = 0.2f;
+        private const double Growth = 0.02;
+        private const double GrowthPerSecond = 0.7;
+        private const double LongestStep = 0.2;
+
         // The place follows slow wandering, but not a person who walks.
         private const double PlaceTime = 4.0;
         private const double MovedAfter = 2.0;
@@ -48,6 +55,7 @@ namespace MoveRush.Motion.BlazePose
         private int side;
         private double lastNear;
         private bool leftAgain;
+        private PictureArea last;
         private double lastFollowed;
         private double awaySince;
 
@@ -127,17 +135,31 @@ namespace MoveRush.Motion.BlazePose
         /// <summary>Takes the area around the body after each pose.</summary>
         /// <param name="body">Area around the body that is followed.</param>
         /// <param name="time">Time of the picture.</param>
-        public void Follow(in PictureArea body, double time)
+        /// <returns>False when the points have just jumped to somebody else.</returns>
+        public bool Follow(in PictureArea body, double time)
         {
             double seconds = time - lastFollowed;
+            PictureArea before = last;
+            last = body;
             lastFollowed = time;
             if (Place.Size <= 0f)
             {
                 Place = body;
-                return;
+                return true;
+            }
+
+            if (seconds <= LongestStep
+                && Math.Abs(Across(body, before)) >= Leap * Torso * before.Size
+                && body.Size >= before.Size * (1.0 + Growth + (GrowthPerSecond * seconds)))
+            {
+                IsCovered = true;
+                leftAgain = false;
+                lastNear = time;
+                return false;
             }
 
             Settle(body, time, seconds);
+            return true;
         }
 
         private void Settle(in PictureArea body, double time, double seconds)

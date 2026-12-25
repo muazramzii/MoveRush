@@ -130,6 +130,28 @@ namespace MoveRush.Tests.Motion
         }
 
         [Test]
+        public void PoseOfSomebodyLargerWhoTookOverIsNotReported()
+        {
+            PoseTracker tracker = Following();
+            PictureArea player = tracker.Area;
+            tracker.TakePoints(Centred(), 1f, 0, frame);
+            LookBeside(tracker, 0.03);
+            float[] points = Centred();
+            Put(points, 33, 149f, 128f);
+            Put(points, 34, 149f, 13f);
+            Assert.That(tracker.TakePoints(points, 1f, 0.03, frame), Is.False);
+            Assert.That(tracker.IsCovered, Is.True);
+            Assert.That(tracker.IsSearching, Is.True);
+            for (double time = 0.06; tracker.IsCovered && time < 9; time += 0.03)
+            {
+                LookBeside(tracker, time);
+            }
+
+            Assert.That(tracker.Area.CenterX, Is.EqualTo(player.CenterX).Within(1f));
+            Assert.That(tracker.Area.Size, Is.EqualTo(player.Size).Within(1f));
+        }
+
+        [Test]
         public void ResetForgetsWhoWasInTheWay()
         {
             PoseTracker tracker = Following();
