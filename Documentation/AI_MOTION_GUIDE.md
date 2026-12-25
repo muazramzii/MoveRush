@@ -66,11 +66,11 @@ back in view: 0.6 seconds after the other person was seen leaving, or after 2.5 
 that. `PoseTracker.IsCovered` tells the screen to ask for a free view.
 
 The player is whoever is found at the player's place. Nobody is recognised, so somebody of similar size
-who stays in front is taken for the player after these 2.5 seconds and the countdown. Whoever runs the networks has to call `PoseTracker.Reset` before a new
-calibration. Otherwise the old place still counts.
+who stays in front is taken for the player after these 2.5 seconds and the countdown.
 
-For the code that will feed the networks:
+### For the code that will feed the networks
 
+- Call `PoseTracker.Reset` before a new calibration. Otherwise the old place still counts.
 - Average the pixels when the picture is made smaller, for example with mip maps. Without that, the
   detector gave a distant player 0.015 instead of at least 0.7, and nobody was found.
 - Use the separate presence value to notice that the player left. The shoulders of an empty room still
