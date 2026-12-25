@@ -10,7 +10,7 @@ Live handoff. Update it with every pull request. States: **Verified** (evidence 
 | A — Working build | **Blocked** | No Unity Editor or licence on the development machine |
 | B — Motion slice | Not started | The webcam exists; the runtime needs the editor from Gate A |
 | C — Original game experience | Not started | Needs the editor; Blender is not installed |
-| D — Audio and competition rules | Not started | |
+| D — Audio and competition rules | Rules verified, rest not started | [COIN_SPRINT_RULES.md](COIN_SPRINT_RULES.md): 1,000 courses proven reachable and 40 stored runs, both in `rules-ci`. Not connected to the scene, no audio |
 | E — Backend, online, Docker | Not started | Docker is available |
 | F — Release candidate | Not started | Depends on A to E |
 | G — Expansion | Not started | After F |

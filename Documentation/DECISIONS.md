@@ -21,3 +21,14 @@ gives 10,700. Distance is floored; the total saturates at the 32-bit limit.
 ## D4 — Unity metadata is not written by hand
 
 `.meta` files and GUIDs are left to the editor. The first import must commit them in one change.
+
+## D5 — Coin Sprint uses integers and its own generator
+
+Floating point and engine random numbers can differ between runtimes, and a one-tick difference
+changes the coins. The ruleset therefore counts in ticks and millimetres and uses SplitMix64 with a
+separate stream per row. Details are in [COIN_SPRINT_RULES.md](COIN_SPRINT_RULES.md).
+
+## D6 — A hit in Coin Sprint costs time, not the run
+
+Ending a ranked run on the first hit would turn the board into a survival contest and punish one
+camera misread with the whole attempt. A fixed stumble keeps the 120 seconds comparable.
