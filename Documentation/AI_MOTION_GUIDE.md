@@ -59,12 +59,14 @@ trusted. They cannot when
 - the points jump aside by 0.2 torso lengths and the body grows by more than 2% plus 0.7 times the time
   between the pictures. The detector does not see people who are too close to fit into the picture.
 
+This was tried down to 10 pictures a second. Below 5 nobody can be seen twice in time.
+
 There are no poses then. The flow takes the player for lost and goes on with a countdown when they are
 back in view: 0.6 seconds after the other person was seen leaving, or after 2.5 seconds if nobody saw
 that. `PoseTracker.IsCovered` tells the screen to ask for a free view.
 
 The player is whoever is found at the player's place. Nobody is recognised, so somebody of similar size
-who takes that place is followed. Whoever runs the networks has to call `PoseTracker.Reset` before a new
+who stays in front is taken for the player after these 2.5 seconds and the countdown. Whoever runs the networks has to call `PoseTracker.Reset` before a new
 calibration. Otherwise the old place still counts.
 
 For the code that will feed the networks:
@@ -153,7 +155,7 @@ rules do what they are meant to do.
 [PoseCheck](../tools/PoseCheck/README.md) draws a figure, shows it to both networks and compares the
 result with the drawn joints. At 30 pictures a second:
 
-- All gestures of the ten scenarios were recognised and none was added. Leaning and jumping were
+- All gestures of the fourteen scenarios were recognised and none was added. Leaning and jumping were
   reported on the same picture as with the drawn joints, crouching one picture later.
 - The networks show less than half of a small step. With the old threshold of 0.12 the pace was 0.29
   instead of 0.74 for a camera on its side. With 0.06, and more while leaning, it is 0.73. The largest
@@ -163,12 +165,19 @@ result with the drawn joints. At 30 pictures a second:
 - Players were found when they filled at least 31% of the height from shoulders to feet. The calibration
   asks for 35%.
 - On an Intel i5-11400H with four threads and ONNX Runtime, the detector took 7 ms and the landmark
-  network 12 ms (median). Unity uses another runtime, so its time still has to be measured.
+  network 12 ms (median). Every picture needs both. Unity uses another runtime, so its time still has to
+  be measured.
 
-**Somebody in front of the player takes over.** In three further tries a second figure walked slowly
-past in front. Each time the points jumped to it, and the game reported a Left and a Right that nobody
-asked for. The player was found again only after the figure had left the picture
-([issue 19](https://github.com/muazramzii/MoveRush/issues/19)).
+**Somebody in front of the player.** Without `PlayerGuard` the points jumped to a second figure in every
+try, and the game reported movements that nobody made. With it, 29 further tries gave no false gesture
+and the run went on after a countdown. The limits were not chosen with these tries. They covered figures
+of 0.8 to 2.4 times the player's size at 0.8 to 3.5 torso lengths a second, both directions, mirrored
+and turned cameras, a distant player, and 30, 15 and 10 pictures a second. What still fails:
+
+| Figure in front | What happens |
+| --- | --- |
+| At least 2.5 times as large as the player | It hides the feet before it is noticed. In three of four tries the game reported a jump |
+| Up to 1.2 times as large, stays in front | 6 seconds after it came, the run went on with it as the player |
 
 One published sample photo of a person was tried as well. It shows a yoga pose upside down. The joints
 were found, but left and right legs were swapped compared with the picture's own overlay.
