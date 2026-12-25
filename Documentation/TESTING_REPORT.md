@@ -8,8 +8,8 @@ person. The runs: [rules-ci](https://github.com/muazramzii/MoveRush/actions/runs
 | Suite | Tests | Result | Runs in |
 | --- | --- | --- | --- |
 | Motion | 241 | Passed | `rules-ci` |
-| Real pose networks with a drawn figure ([PoseCheck](../tools/PoseCheck/README.md)) | 14 scenarios | Passed | By hand |
-| The same with a second figure in front, up to 2.4 times as large as the player | 29 tries | Passed | By hand |
+| Real pose networks with a drawn figure ([PoseCheck](../tools/PoseCheck/README.md)) | 15 scenarios | Passed | By hand |
+| The same with a second figure in front, 0.6 to 2.4 times as large as the player | 42 tries | Passed | By hand |
 | The same, 2.5 to 3 times as large | 4 tries | **3 failed** ([known issue](KNOWN_ISSUES.md)) | By hand |
 | Network client | 107 | Passed | `rules-ci` |
 | Network client against the running server | 3 | Passed | `compose-smoke` |

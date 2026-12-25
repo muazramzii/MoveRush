@@ -155,7 +155,7 @@ rules do what they are meant to do.
 [PoseCheck](../tools/PoseCheck/README.md) draws a figure, shows it to both networks and compares the
 result with the drawn joints. At 30 pictures a second:
 
-- All gestures of the fourteen scenarios were recognised and none was added. Leaning and jumping were
+- All gestures of the fifteen scenarios were recognised and none was added. Leaning and jumping were
   reported on the same picture as with the drawn joints, crouching one picture later.
 - The networks show less than half of a small step. With the old threshold of 0.12 the pace was 0.29
   instead of 0.74 for a camera on its side. With 0.06, and more while leaning, it is 0.73. The largest
@@ -169,15 +169,17 @@ result with the drawn joints. At 30 pictures a second:
   be measured.
 
 **Somebody in front of the player.** Without `PlayerGuard` the points jumped to a second figure in every
-try, and the game reported movements that nobody made. With it, 29 further tries gave no false gesture
-and the run went on after a countdown. The limits were not chosen with these tries. They covered figures
-of 0.8 to 2.4 times the player's size at 0.8 to 3.5 torso lengths a second, both directions, mirrored
-and turned cameras, a distant player, and 30, 15 and 10 pictures a second. What still fails:
+try, and the game reported movements that nobody made. With it, 42 further tries gave no false gesture.
+The run waited and went on after a countdown. Somebody small, up to 0.8 times the player's size, mostly
+did not hide enough to stop it. The limits were not chosen with these tries. They covered figures of 0.6
+to 2.4 times the player's size at 0.8 to 3.5 torso lengths a second, both directions, mirrored and
+turned cameras, a distant player, and 30, 15 and 10 pictures a second. What still goes wrong:
 
-| Figure in front | What happens |
+| Second figure | What happens |
 | --- | --- |
-| At least 2.5 times as large as the player | It hides the feet before it is noticed. In three of four tries the game reported a jump |
+| In front, at least 2.5 times as large as the player | It hides the feet before it is noticed. In three of four tries the game reported a jump |
 | Up to 1.2 times as large, stays in front | 6 seconds after it came, the run went on with it as the player |
+| Behind, at least 0.9 times as large | The run stops although nobody is in the way |
 
 One published sample photo of a person was tried as well. It shows a yoga pose upside down. The joints
 were found, but left and right legs were swapped compared with the picture's own overlay.
