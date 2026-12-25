@@ -3,6 +3,7 @@
     "rootNamespace": "MoveRush.Tests.Motion",
     "references": [
         "MoveRush.Motion",
+        "MoveRush.Simulation",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],
