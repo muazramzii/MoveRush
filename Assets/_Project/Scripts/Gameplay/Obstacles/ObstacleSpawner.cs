@@ -6,6 +6,7 @@ using MoveRush.Gameplay.Config;
 using MoveRush.Gameplay.Pooling;
 using MoveRush.Gameplay.Run;
 using MoveRush.Gameplay.World;
+using MoveRush.Simulation;
 using UnityEngine;
 
 namespace MoveRush.Gameplay.Obstacles
@@ -27,14 +28,15 @@ namespace MoveRush.Gameplay.Obstacles
         [Tooltip("Density and fairness tuning.")]
         [SerializeField] private RunnerConfig runnerConfig;
 
+        private readonly ObstacleRowPlanner planner = new ObstacleRowPlanner();
         private readonly List<int> laneBag = new List<int>(4);
         private readonly List<ObstacleDefinition> unlocked = new List<ObstacleDefinition>(8);
         private IConfigProvider configProvider;
         private IPoolService poolService;
         private IDifficultyService difficulty;
 
-        /// <inheritdoc />
-        public int RunOrder => 5;
+        /// <summary>Resets before the world generator, which populates the opening tiles in its own reset.</summary>
+        public int RunOrder => -5;
 
         /// <summary>Resolves services and prewarms one pool per obstacle prefab.</summary>
         private void Start()
@@ -62,6 +64,10 @@ namespace MoveRush.Gameplay.Obstacles
         /// <inheritdoc />
         public void OnRunReset()
         {
+            if (runnerConfig != null)
+            {
+                planner.Reset(runnerConfig.SafeStartDistance);
+            }
         }
 
         /// <inheritdoc />
@@ -79,52 +85,42 @@ namespace MoveRush.Gameplay.Obstacles
                 return;
             }
 
-            if (tileRunDistance + tile.Length <= runnerConfig.SafeStartDistance)
+            TrackConfig track = configProvider.Track;
+            float speed = difficulty?.CurrentSpeed ?? 0f;
+            float spacing = ObstacleRowPlanner.GetSpacing(
+                track.TileLength, GetRowsPerTile(), runnerConfig.MinObstacleGap, speed, runnerConfig.MinReactionSeconds);
+
+            if (float.IsPositiveInfinity(spacing))
             {
                 return;
             }
 
-            const float margin = 2f;
-            float usable = Mathf.Max(0f, tile.Length - margin * 2f);
-            int rowCapacity = Mathf.FloorToInt(usable / runnerConfig.MinObstacleGap);
-            int rows = Mathf.Clamp(GetRowCount(), 0, Mathf.Max(0, rowCapacity));
-
-            if (rows <= 0)
+            while (planner.TryGetRow(tileRunDistance, tile.Length, out float offset))
             {
-                return;
-            }
-
-            float step = usable / rows;
-
-            for (int row = 0; row < rows; row++)
-            {
-                float offset = margin + step * row + Random.Range(0f, step * 0.35f);
-                if (tileRunDistance + offset >= runnerConfig.SafeStartDistance)
-                {
-                    SpawnRow(tile, tile.StartZ + offset);
-                }
+                float rowLength = SpawnRow(tile, tile.StartZ + offset);
+                planner.Advance(spacing * Random.Range(1f, 1f + runnerConfig.RowSpacingJitter), rowLength);
             }
         }
 
-        /// <summary>Scales the number of rows with the current difficulty tier.</summary>
-        /// <returns>Number of rows to place on one tile.</returns>
-        private int GetRowCount()
+        /// <summary>Scales the density target with the current difficulty.</summary>
+        /// <returns>Average number of rows wanted per tile.</returns>
+        private float GetRowsPerTile()
         {
             float intensity = difficulty?.NormalizedIntensity ?? 0f;
-            float rows = Mathf.Lerp(runnerConfig.MinRowsPerTile, runnerConfig.MaxRowsPerTile, intensity);
-            return Mathf.RoundToInt(rows);
+            return Mathf.Lerp(runnerConfig.MinRowsPerTile, runnerConfig.MaxRowsPerTile, intensity);
         }
 
         /// <summary>Blocks a random subset of lanes at one position, always leaving a way through.</summary>
         /// <param name="tile">Tile being populated.</param>
         /// <param name="z">World Z of the row.</param>
-        private void SpawnRow(RoadTile tile, float z)
+        /// <returns>Length of the longest obstacle placed, in metres.</returns>
+        private float SpawnRow(RoadTile tile, float z)
         {
             TrackConfig track = configProvider.Track;
             int laneCount = track.LaneCount;
             if (laneCount <= 0)
             {
-                return;
+                return 0f;
             }
 
             int maxBlocked = Mathf.Max(1, laneCount - runnerConfig.MinFreeLanes);
@@ -135,13 +131,16 @@ namespace MoveRush.Gameplay.Obstacles
 
             if (unlocked.Count == 0)
             {
-                return;
+                return 0f;
             }
 
+            float longest = 0f;
             for (int i = 0; i < blocked && i < laneBag.Count; i++)
             {
-                SpawnOne(tile, track, laneBag[i], z);
+                longest = Mathf.Max(longest, SpawnOne(tile, track, laneBag[i], z));
             }
+
+            return longest;
         }
 
         /// <summary>Rents one obstacle, places it and reserves the road it covers.</summary>
@@ -149,18 +148,19 @@ namespace MoveRush.Gameplay.Obstacles
         /// <param name="track">Track geometry.</param>
         /// <param name="lane">Lane to block.</param>
         /// <param name="z">World Z of the row.</param>
-        private void SpawnOne(RoadTile tile, TrackConfig track, int lane, float z)
+        /// <returns>Length of the obstacle, or zero when nothing was placed.</returns>
+        private float SpawnOne(RoadTile tile, TrackConfig track, int lane, float z)
         {
             ObstacleDefinition definition = PickWeighted();
             if (definition?.Prefab == null)
             {
-                return;
+                return 0f;
             }
 
             ObstacleBase obstacle = poolService?.Rent(definition.Prefab);
             if (obstacle == null)
             {
-                return;
+                return 0f;
             }
 
             obstacle.transform.SetParent(tile.ContentRoot, false);
@@ -170,6 +170,7 @@ namespace MoveRush.Gameplay.Obstacles
             float half = obstacle.LengthMeters * 0.5f;
             tile.AddContent(obstacle);
             tile.ReserveLane(lane, z - half - 1.5f, z + half + 1.5f);
+            return obstacle.LengthMeters;
         }
 
         /// <summary>Rebuilds the list of obstacles unlocked at the current tier.</summary>
