@@ -64,7 +64,8 @@ back in view: 0.6 seconds after the other person was seen leaving, or after 2.5 
 that. `PoseTracker.IsCovered` tells the screen to ask for a free view.
 
 The player is whoever is found at the player's place. Nobody is recognised, so somebody of similar size
-who takes that place is followed. A new calibration forgets the place.
+who takes that place is followed. Whoever runs the networks has to call `PoseTracker.Reset` before a new
+calibration. Otherwise the old place still counts.
 
 For the code that will feed the networks:
 
