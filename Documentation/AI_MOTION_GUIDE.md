@@ -43,9 +43,28 @@ BlazePose consists of two networks. `PoseTracker` does not run them. It says whi
 which part of the picture, so a slow network can work in the background.
 
 1. The **detector** looks at the whole picture. `PersonFinder` takes the largest sure person, because
-   the player stands closest. It is needed again only when the player was lost.
+   the player stands closest.
 2. The **landmark network** looks at the area around the player and returns 39 points. `PoseReader` takes
    the shoulders, hips, knees and ankles. Two further points say where to look in the next picture.
+3. From then on both networks run for every picture. The detector looks beside the player, left and
+   right in turn, for people who are about to walk in front.
+
+### Somebody in front of the player
+
+The landmark network follows whoever is in front, so `PlayerGuard` decides whether its points can be
+trusted. They cannot when
+
+- the detector sees somebody at least 0.85 times as large as the player within 1.4 torso lengths, twice
+  within 0.4 seconds, or
+- the points jump aside by 0.2 torso lengths and the body grows by more than 2% plus 0.7 times the time
+  between the pictures. The detector does not see people who are too close to fit into the picture.
+
+There are no poses then. The flow takes the player for lost and goes on with a countdown when they are
+back in view: 0.6 seconds after the other person was seen leaving, or after 2.5 seconds if nobody saw
+that. `PoseTracker.IsCovered` tells the screen to ask for a free view.
+
+The player is whoever is found at the player's place. Nobody is recognised, so somebody of similar size
+who takes that place is followed. A new calibration forgets the place.
 
 For the code that will feed the networks:
 
