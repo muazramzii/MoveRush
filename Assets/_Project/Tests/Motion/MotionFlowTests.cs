@@ -116,6 +116,45 @@ namespace MoveRush.Tests.Motion
         }
 
         [Test]
+        public void JoggingPlayerGetsIntoTheRunAndBack(
+            [Values(90f, 120f, 150f)] float stepsPerMinute, [Values(0.05f, 0.15f)] float bounce)
+        {
+            var player = new SyntheticPlayer { Noise = 0.008f };
+            var session = new FlowSession(player);
+            session.Flow.SetCamera(CameraStatus.Working);
+            session.Until(MotionStage.Practice);
+            session.Flow.EndPractice();
+            session.UntilReady();
+            double start = session.Now;
+            player.March(start + 0.2, start + 60, stepsPerMinute, 0.3f, bounce);
+            session.Flow.StartRun(start);
+            session.Until(start + 3.2);
+            Assert.That(session.Flow.Stage, Is.EqualTo(MotionStage.Running));
+            player.Hidden = time => time > start + 8 && time < start + 10;
+            session.Until(start + 9);
+            Assert.That(session.Flow.Stage, Is.EqualTo(MotionStage.Lost));
+            session.Until(start + 15);
+            Assert.That(session.Flow.Stage, Is.EqualTo(MotionStage.Running));
+            Assert.That(session.Stages, Does.Not.Contain(MotionStage.Positioning));
+            Assert.That(session.Gestures, Is.Empty);
+        }
+
+        [Test]
+        public void HeldLeanOrCrouchIsNoJogging([Values(0.25f, -0.25f)] float lean, [Values(0f, 0.25f)] float squat)
+        {
+            var player = new SyntheticPlayer();
+            FlowSession session = new FlowSession(player).Start();
+            double pause = session.Now;
+            player.Lean = SyntheticPlayer.Pulse(pause, 6, lean);
+            player.Squat = SyntheticPlayer.Pulse(pause, 6, squat);
+            session.Flow.Pause();
+            session.Until(pause + 1);
+            session.Flow.Resume();
+            session.Until(pause + 5);
+            Assert.That(session.Flow.Stage, Is.EqualTo(MotionStage.Returning));
+        }
+
+        [Test]
         public void LostPlayerStopsTheRunAndComesBackThroughACountdown()
         {
             var player = new SyntheticPlayer();

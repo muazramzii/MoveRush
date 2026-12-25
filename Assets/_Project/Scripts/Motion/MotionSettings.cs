@@ -40,6 +40,9 @@ namespace MoveRush.Motion
         /// <summary>Quiet standing needed before control starts or returns.</summary>
         public float neutralHold = 0.4f;
 
+        /// <summary>Time over which a jogging player is averaged instead. Two steps should fit in.</summary>
+        public float neutralAverage = 1f;
+
         /// <summary>Not finding the calibrated stance for this long asks for a new calibration.</summary>
         public float neutralPatience = 5f;
 
