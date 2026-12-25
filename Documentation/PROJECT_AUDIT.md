@@ -39,7 +39,7 @@ are correct, because the stubs were written from knowledge of that API and not f
 | 2 | Score used the live combo, which the fatal hit had just reset | The combo bonus never reached the final score | Fixed |
 | 3 | Row count was capped by `floor(16 m / 9 m) = 1` per tile | Density never rose with difficulty | Fixed |
 | 4 | Editor pinned to 6000.0.32f1 | Affected by [CVE-2025-59489](https://unity.com/security/sept-2025-01) | Pin moved to 6000.0.58f2, unopened |
-| 5 | Spawners use the global `UnityEngine.Random` | Runs cannot be reproduced, so they cannot be ranked | Open |
+| 5 | Spawners use the global `UnityEngine.Random` | Runs cannot be reproduced, so they cannot be ranked | Rules exist in `MoveRush.Simulation`; the scene spawners still need to use them |
 | 6 | Only one free lane per row is guaranteed, not a reachable path between rows | A row can demand a two-lane move | Open |
 | 7 | Obstacles test for a hit only when the trigger is entered | Landing or standing up inside a hazard is not punished | Open |
 | 8 | README reported unrun phases as done | Misleading status | Fixed |
