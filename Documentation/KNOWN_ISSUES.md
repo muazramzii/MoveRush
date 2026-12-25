@@ -16,6 +16,7 @@
 | Arcade runs use Unity's random numbers | They cannot be repeated or ranked |
 | Thresholds for movements were tested with drawn poses and a drawn figure only | They will need tuning with people |
 | Drawn poses are recognised reliably up to 8% point error; at 12% every fifth calibration is refused, at 16% every second | A poor camera or bad light may not be playable |
+| Somebody who walks past in front of the player takes over the game until they leave the picture | Wrong lane changes ([issue 19](https://github.com/muazramzii/MoveRush/issues/19)) |
 | A mirrored camera that is not declared as mirrored swaps left and right | The camera screen needs a switch ([guide](AI_MOTION_GUIDE.md#directions)) |
 | Feet exactly at the lower edge of the picture change between "good" and "not visible" | The advice alternates every one to two seconds until the player steps back |
 | Players sign in again after every restart | Tokens are not stored yet ([D12](DECISIONS.md)) |

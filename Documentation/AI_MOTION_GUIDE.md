@@ -145,6 +145,11 @@ result with the drawn joints. At 30 pictures a second:
 - On an Intel i5-11400H with four threads and ONNX Runtime, the detector took 7 ms and the landmark
   network 12 ms (median). Unity uses another runtime, so its time still has to be measured.
 
+**Somebody in front of the player takes over.** In three further tries a second figure walked slowly
+past in front. Each time the points jumped to it, and the game reported a Left and a Right that nobody
+asked for. The player was found again only after the figure had left the picture
+([issue 19](https://github.com/muazramzii/MoveRush/issues/19)).
+
 One published sample photo of a person was tried as well. It shows a yoga pose upside down. The joints
 were found, but left and right legs were swapped compared with the picture's own overlay.
 
