@@ -37,6 +37,25 @@ namespace MoveRush.Tests.Motion
         }
 
         [Test]
+        public void SmallStepsCount()
+        {
+            // The real network reports about 40% of a drawn step, and some people barely lift their feet.
+            var player = new SyntheticPlayer();
+            player.March(0, 12, 120, 0.1f, 0.02f);
+            MotionSession session = new MotionSession(player).Until(12);
+            Assert.That(session.Interpreter.StepsPerMinute, Is.EqualTo(120f).Within(12f));
+            Assert.That(session.Paces.Where(item => item.Time > 3).Min(item => item.Pace), Is.GreaterThan(0.6f));
+        }
+
+        [Test]
+        public void ShakyPosesAreNoSteps([Values(0.003f, 0.01f)] float noise)
+        {
+            var player = new SyntheticPlayer { Noise = noise };
+            MotionSession session = new MotionSession(player).Until(60);
+            Assert.That(session.Paces.Max(item => item.Pace), Is.Zero);
+        }
+
+        [Test]
         public void StoppingEndsThePaceSoon()
         {
             var player = new SyntheticPlayer();

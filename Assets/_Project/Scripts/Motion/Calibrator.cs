@@ -198,11 +198,13 @@ namespace MoveRush.Motion
                 Median(sample => sample.LeftFoot),
                 Median(sample => sample.RightFoot));
 
+            float legLead = Median(sample => sample.LeftLeg - sample.RightLeg);
             float scale = DeviationScale / posture.Torso;
             Baseline = new BodyBaseline(
                 posture,
                 Median(sample => Math.Abs(sample.ShoulderX - shoulderX)) * scale,
-                Median(sample => Math.Abs(sample.HipY - hipY)) * scale);
+                Median(sample => Math.Abs(sample.HipY - hipY)) * scale,
+                Median(sample => Math.Abs(sample.LeftLeg - sample.RightLeg - legLead)) * scale);
             IsComplete = true;
             // The single measurements are not needed any more and are not kept.
             samples.Clear();

@@ -45,7 +45,7 @@ namespace MoveRush.Motion
             lanes = new LaneDetector(settings, baseline.SideSway);
             jumps = new JumpDetector(settings, baseline.HeightSway);
             crouches = new CrouchDetector(settings, baseline.HeightSway);
-            march = new MarchDetector(settings);
+            march = new MarchDetector(settings, baseline.LegSway);
             side = NewFilter();
             lean = NewFilter();
             rise = NewFilter();

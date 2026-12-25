@@ -82,8 +82,11 @@ namespace MoveRush.Motion
         /// <summary>The body has to stay low that long, so that bending before a jump is no slide.</summary>
         public float crouchHold = 0.1f;
 
-        /// <summary>Lead of one leg over the other that counts as a step.</summary>
-        public float stepLead = 0.12f;
+        /// <summary>
+        /// Lead of one leg over the other that counts as a step. The pose model shows less than half
+        /// of a small step.
+        /// </summary>
+        public float stepLead = 0.06f;
 
         /// <summary>Steps that follow faster than this are shaking, not marching.</summary>
         public float shortestStep = 0.18f;
@@ -148,7 +151,8 @@ namespace MoveRush.Motion
         /// </summary>
         /// <param name="threshold">Threshold of the preset.</param>
         /// <param name="sway">Natural movement found during the calibration.</param>
-        public static float AboveSway(float threshold, float sway) =>
-            Math.Min(Math.Max(threshold, sway * 5f), threshold * 1.4f);
+        /// <param name="most">Largest allowed increase.</param>
+        public static float AboveSway(float threshold, float sway, float most = 1.4f) =>
+            Math.Min(Math.Max(threshold, sway * 5f), threshold * most);
     }
 }
