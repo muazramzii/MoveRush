@@ -1,12 +1,15 @@
 # Testing report
 
-State on 26 December 2026, commit `405215c`. Nothing here was tested in Unity, with a camera or with a
-person. The runs: [rules-ci](https://github.com/muazramzii/MoveRush/actions/runs/51812605588), [backend-ci](https://github.com/muazramzii/MoveRush/actions/runs/51812605597),
-[compose-smoke](https://github.com/muazramzii/MoveRush/actions/runs/51812605661), [security](https://github.com/muazramzii/MoveRush/actions/runs/51812605617).
+State on 26 December 2026, commit `2e96b83`. Nothing here was tested in Unity, with a camera or with a
+person. The runs: [rules-ci](https://github.com/muazramzii/MoveRush/actions/runs/51856883071), [backend-ci](https://github.com/muazramzii/MoveRush/actions/runs/51856883127),
+[security](https://github.com/muazramzii/MoveRush/actions/runs/51856883062). The Docker stack did not change since its last run at `405215c`:
+[compose-smoke](https://github.com/muazramzii/MoveRush/actions/runs/51812605661).
 
 | Suite | Tests | Result | Runs in |
 | --- | --- | --- | --- |
-| Motion | 173 | Passed | `rules-ci` |
+| Motion | 208 | Passed | `rules-ci` |
+| Real pose networks with a drawn figure ([PoseCheck](../tools/PoseCheck/README.md)) | 10 scenarios | Passed | By hand |
+| The same with a second figure in front of the player | 3 tries | **Failed** ([issue 19](https://github.com/muazramzii/MoveRush/issues/19)) | By hand |
 | Network client | 107 | Passed | `rules-ci` |
 | Network client against the running server | 3 | Passed | `compose-smoke` |
 | Coin Sprint, score and game states | 95 | Passed | `rules-ci` |
@@ -36,8 +39,12 @@ new tests or to the removal of code that did nothing.
 | Motion | 22 |
 | Network client | 27 |
 | Way from the camera to the run | 33 |
+| Reading the pose model, steps and advice | 29 |
 
 ## What the numbers do not say
 
 Movements in the motion tests are drawn, and people are less tidy. The delays in
 [AI_MOTION_GUIDE.md](AI_MOTION_GUIDE.md) leave out the camera, the pose model and the display.
+
+The pose networks saw a drawn figure in a drawn room. It has one body shape, one set of clothes and even
+light. `rules-ci` builds PoseCheck but does not run it, because the models are not in the repository.

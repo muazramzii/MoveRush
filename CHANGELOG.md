@@ -20,11 +20,15 @@ opened in the Unity editor. Each entry links the pull request with the details.
   ([#12](https://github.com/muazramzii/MoveRush/pull/12)).
 - The way from the camera to a run, with practice, countdown and recovery, and a real-time Coin Sprint
   that records its trace ([#14](https://github.com/muazramzii/MoveRush/pull/14)).
+- Reading the output of the BlazePose networks, and a tool that checks it with a drawn figure
+  ([#18](https://github.com/muazramzii/MoveRush/pull/18)).
 
 ### Fixed
 
 - Resuming a paused run reset it, the combo bonus never reached the score, and obstacle density never
   rose ([#4](https://github.com/muazramzii/MoveRush/pull/4)).
+- Small steps did not count, feet below the picture were accepted by the calibration, and its advice
+  flickered ([#18](https://github.com/muazramzii/MoveRush/pull/18)).
 
 ### Security
 
