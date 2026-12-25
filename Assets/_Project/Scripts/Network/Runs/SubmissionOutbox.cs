@@ -117,8 +117,6 @@ namespace MoveRush.Network.Runs
 
         private async Task SendAllDueAsync(CancellationToken cancel)
         {
-            DropForgotten();
-
             // The list and the sign-in can change while an answer is on its way, so both are read
             // again for every run.
             bool goesOn = true;
@@ -126,6 +124,9 @@ namespace MoveRush.Network.Runs
             {
                 goesOn = await TrySendAsync(run, cancel);
             }
+
+            // Last, because the clock of the computer can jump by years when it gets online.
+            DropForgotten();
         }
 
         private WaitingRun FindDue()

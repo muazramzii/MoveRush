@@ -286,6 +286,28 @@ namespace MoveRush.Tests.Network
         }
 
         [Test]
+        public async Task JumpingClockDoesNotThrowRunsAway()
+        {
+            SubmissionOutbox outbox = Open();
+            outbox.Add(Run("a"));
+            game.Time.Pass(game.Settings.keepRunsFor * 300);
+            game.Server.Reply(200, ScriptedServer.TokenAnswer(2)).Reply(200, Accepted("a"));
+            await outbox.SendDueAsync(default);
+            Assert.That(verdicts.Single().Kind, Is.EqualTo(VerdictKind.Accepted));
+        }
+
+        [Test]
+        public async Task OldRunIsGivenUpAfterItsLastAttempt()
+        {
+            SubmissionOutbox outbox = Open();
+            outbox.Add(Run("a"));
+            game.Time.Pass(game.Settings.keepRunsFor + 1);
+            game.Server.Reply(200, ScriptedServer.TokenAnswer(2)).Fail();
+            await outbox.SendDueAsync(default);
+            Assert.That(verdicts.Single().Code, Is.EqualTo("never_reached_server"));
+        }
+
+        [Test]
         public async Task ForgottenRunsAreGivenUp()
         {
             SubmissionOutbox outbox = Open();
