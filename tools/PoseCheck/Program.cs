@@ -37,7 +37,7 @@ namespace MoveRush.Tools.PoseCheck
                 networks.Save(arguments[4]);
             }
 
-            Console.WriteLine($"{(passed ? "PASSED" : "FAILED")} {name}: {session.Pictures} pictures, searched in {session.Searches}");
+            Console.WriteLine($"{(passed ? "PASSED" : "FAILED")} {name}: {session.Pictures} pictures, covered in {session.Covered}");
             Console.WriteLine("  stages    " + string.Join(" ", session.Seen.Stages));
             Console.WriteLine("  gestures  " + Describe(session.Seen.Gestures));
             Console.WriteLine("  perfect   " + Describe(session.Drawn.Gestures));
@@ -68,6 +68,16 @@ namespace MoveRush.Tools.PoseCheck
                         Scale = 0.75f,
                         Walk = time => (float)(((time * 0.35) % 6) - 3)
                     });
+                case "in-front":
+                    return InFront(networks, 1.2f, time => (time - 9) * 2.5);
+                case "in-front-slow":
+                    return InFront(networks, 1f, time => (time - 11) * 0.7);
+                case "in-front-close":
+                    return InFront(networks, 1.6f, time => (time - 10) * 1.5);
+                case "in-front-child":
+                    return InFront(networks, 0.7f, time => (time - 10) * 1.5, stops: false);
+                case "in-the-way":
+                    return InFront(networks, 1.2f, time => Math.Min((time - 9) * 2.5, Math.Max(0, (time - 14) * 2.5)));
                 case "normal":
                     return EachGesture(networks, new SyntheticPlayer(), NormalNoise);
                 case "mirrored":
@@ -127,9 +137,36 @@ namespace MoveRush.Tools.PoseCheck
         {
             var player = new SyntheticPlayer();
             player.March(3, 100, 130, 0.35f, 0.06f);
-            var session = new Session(networks, player, NormalNoise) { Stranger = stranger };
+            var session = new Session(networks, player, NormalNoise)
+            {
+                Stranger = stranger,
+                IsStrangerBehind = true
+            };
             return (session, StartWithoutPractice(session, 45)
                 && Reported(session, Array.Empty<MotionGesture>())
+                && session.Seen.Flow.Stage == MotionStage.Running);
+        }
+
+        // Somebody walks past in front. The player only marches, and shows every gesture after that.
+        private static (Session, bool) InFront(
+            NetworkProcess networks, float scale, Func<double, double> walk, bool stops = true)
+        {
+            var player = new SyntheticPlayer();
+            player.March(3, 100, 120, 0.35f, 0.04f);
+            player.Lean = Sum(SyntheticPlayer.Pulse(23, 0.3, 0.6f), SyntheticPlayer.Pulse(24.5, 0.3, -0.6f));
+            player.Hop = Jumps(26.5);
+            player.Squat = SyntheticPlayer.Pulse(28.5, 0.4, 0.6f);
+            var stranger = new SyntheticPlayer { Scale = scale, Walk = time => (float)walk(time) };
+            if (scale < 1f)
+            {
+                // The feet of somebody small are still a little below those of the player.
+                stranger.Hop = _ => (-0.9f, -0.9f);
+            }
+
+            var session = new Session(networks, player, NormalNoise) { Stranger = stranger };
+            return (session, StartWithoutPractice(session, 30)
+                && Performed(session, EachOnce)
+                && session.Seen.Stages.Contains(MotionStage.Lost) == stops
                 && session.Seen.Flow.Stage == MotionStage.Running);
         }
 
@@ -162,8 +199,11 @@ namespace MoveRush.Tools.PoseCheck
             return session.Seen.Flow.StartRun(session.Now);
         }
 
+        private static bool Performed(Session session, IEnumerable<MotionGesture> expected) =>
+            session.Seen.Gestures.Select(entry => entry.Gesture).SequenceEqual(expected);
+
         private static bool Reported(Session session, IEnumerable<MotionGesture> expected) =>
-            session.Seen.Gestures.Select(entry => entry.Gesture).SequenceEqual(expected)
+            Performed(session, expected)
             && session.Seen.Paces.Count > 0
             && Math.Abs(session.Seen.Paces.Average() - session.Drawn.Paces.Average()) <= PaceTolerance;
 
