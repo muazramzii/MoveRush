@@ -3,6 +3,7 @@
     "rootNamespace": "MoveRush.Gameplay",
     "references": [
         "MoveRush.Core",
+        "MoveRush.Simulation",
         "Unity.TextMeshPro",
         "UnityEngine.UI"
     ],

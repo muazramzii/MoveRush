@@ -130,7 +130,7 @@ namespace MoveRush.Gameplay.Score
         /// <summary>Recomputes the total and raises the change notifications once per new value.</summary>
         private void Recalculate()
         {
-            Score = scoreConfig.CalculateScore(Coins, Distance, Combo);
+            Score = scoreConfig.CalculateScore(Coins, Distance, BestCombo);
 
             if (Score == lastPublishedScore)
             {
