@@ -1,0 +1,36 @@
+# Security
+
+State on 25 December 2026. This is a self-assessment with automated tests, not an external audit.
+
+## What ranked results do and do not prove
+
+The server replays the player's commands on the course it issued, so a client cannot claim coins it
+did not collect. It **cannot** prove that a person moved in front of a camera. A program that sends
+perfect commands gets a perfect score, and the division is what the client says it is. Boards should
+be treated as friendly competition, not as proof.
+
+## Tested
+
+| Threat | Protection |
+| --- | --- |
+| Invented totals | Unknown fields are refused; `client_coins` never becomes a result |
+| Submitting twice, also in parallel | Row lock and primary key; six parallel requests give one result |
+| Someone else's run or ticket | 404 for the wrong player, 403 for the wrong ticket |
+| Finishing before 120 seconds or after expiry | Checked against server time |
+| Oversized or malformed traces | Size, count, order and value limits |
+| Forged, expired or unsigned tokens | Fixed algorithm, issuer, audience and key identifier |
+| Stolen refresh token | Single use; reuse ends the session |
+| Guessing passwords | Argon2id, attempts limited per address, same answer for unknown users |
+| Double rewards | Unique ledger key; five parallel claims pay once |
+| Forgotten protection on a new endpoint | A test calls every endpoint without a token |
+
+`security` in CI scans the full history for secrets, the locked packages for known vulnerabilities
+and the image for serious findings that have a fix.
+
+## Known limits
+
+- Rate limits are per process and per address. They slow abuse down; they do not stop a botnet.
+- Accounts have no recovery path.
+- Display names are checked for characters and reserved words, not for insults. There is no report
+  function yet.
+- Transport security depends on the reverse proxy, which does not exist yet.

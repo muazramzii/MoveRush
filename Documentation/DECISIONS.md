@@ -32,3 +32,22 @@ separate stream per row. Details are in [COIN_SPRINT_RULES.md](COIN_SPRINT_RULES
 
 Ending a ranked run on the first hit would turn the board into a survival contest and punish one
 camera misread with the whole attempt. A fixed stumble keeps the 120 seconds comparable.
+
+## D7 — Local accounts instead of a hosted identity provider
+
+No provider credentials exist for this project, and the stack has to run without a cloud account.
+Accounts therefore use a username, Argon2id and rotating tokens, and collect no email address. The
+player table stores a provider-prefixed subject, so a hosted provider can replace this later. Only
+one of the two may be active at a time.
+
+## D8 — The server recounts, and stores no events
+
+The client sends commands, the server replays them. Storing only a digest keeps repeated
+submissions recognisable and avoids holding a movement log of every player. The cost is that an old
+result cannot be recounted after a rule change, which is acceptable because results stay with their
+ruleset version.
+
+## D9 — Payouts are capped per day, ranking is not
+
+Five runs a day earn coins and experience. Further runs still count for the board. The mission for
+three days accepts any three days of the week. Both avoid rewarding exhaustion or punishing rest.

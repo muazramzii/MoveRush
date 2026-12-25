@@ -15,6 +15,7 @@ controller. Run, feel the beat, own the leaderboard.
 | Foundation: state machine, boot flow, JSON save, config assets | Yes | Type-checked against API stubs only |
 | Keyboard runner: lanes, jump, slide, coins, obstacles, pooling, camera ([PHASE2.md](PHASE2.md)) | Yes | Type-checked against API stubs only |
 | Engine-free rules in `MoveRush.Simulation` | Yes | Tests run in CI |
+| Ranked backend: accounts, weekly challenge, replay check, leaderboards ([API](Documentation/API_DOCUMENTATION.md)) | Yes | Tested against PostgreSQL and as a running Docker stack. The game does not connect to it yet |
 | Webcam control, original art, audio, production interface | No | — |
 
 ## Foundation
@@ -60,6 +61,19 @@ Expected console output on a clean run:
 [MoveRush] GameManager: Splash -> Loading.
 [MoveRush] GameManager: Loading -> MainMenu.
 ```
+
+---
+
+## Local backend
+
+Optional; the game is meant to work without it. With Docker installed:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/server.ps1 init
+powershell -ExecutionPolicy Bypass -File scripts/server.ps1 up
+```
+
+See [Documentation/DOCKER_DEPLOYMENT.md](Documentation/DOCKER_DEPLOYMENT.md).
 
 ---
 
