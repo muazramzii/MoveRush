@@ -71,7 +71,7 @@ namespace MoveRush.Gameplay.Config
         [SerializeField, Range(1, 2)] private int minFreeLanes = 1;
 
         [Tooltip("Instances prewarmed per obstacle prefab. Covers the worst case of every live tile carrying full rows.")]
-        [SerializeField, Range(2, 32)] private int obstaclePrewarmCount = 14;
+        [SerializeField, Range(2, 48)] private int obstaclePrewarmCount = 28;
 
         [Header("Effects")]
         [Tooltip("Instances prewarmed per effect prefab.")]
