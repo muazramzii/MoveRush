@@ -32,11 +32,26 @@ namespace MoveRush.Motion
                 throw new ArgumentOutOfRangeException(nameof(clockwiseRotation));
             }
 
+            Width = width;
+            Height = height;
+            Mirrored = mirrored;
             quarterTurns = clockwiseRotation / 90;
             aspect = quarterTurns % 2 == 0 ? (float)width / height : (float)height / width;
             // Someone who faces a camera has their right hand on the left of a normal picture.
             side = mirrored ? 1f : -1f;
         }
+
+        /// <summary>Width of the delivered picture in pixels.</summary>
+        public int Width { get; }
+
+        /// <summary>Height of the delivered picture in pixels.</summary>
+        public int Height { get; }
+
+        /// <summary>Clockwise turn that makes the picture upright, in degrees.</summary>
+        public int ClockwiseRotation => quarterTurns * 90;
+
+        /// <summary>True when the picture data itself is already mirrored.</summary>
+        public bool Mirrored { get; }
 
         /// <summary>Converts one point.</summary>
         /// <param name="u">Position from the left edge of the delivered picture, 0 to 1.</param>
