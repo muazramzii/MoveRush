@@ -79,6 +79,23 @@ namespace MoveRush.Tests.Motion
         }
 
         [Test]
+        public void RunCannotStartWithoutThePlayer()
+        {
+            var player = new SyntheticPlayer();
+            var session = new FlowSession(player);
+            session.Flow.SetCamera(CameraStatus.Working);
+            session.Until(MotionStage.Practice);
+            session.Flow.EndPractice();
+            session.UntilReady();
+            double gone = session.Now;
+            player.Hidden = time => time > gone && time < gone + 3;
+            session.Until(gone + 2);
+            Assert.That(session.Flow.CanStart, Is.False);
+            session.Until(gone + 5);
+            Assert.That(session.Flow.CanStart, Is.True);
+        }
+
+        [Test]
         public void MovementsDuringTheCountdownDoNothing()
         {
             var player = new SyntheticPlayer();

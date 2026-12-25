@@ -18,7 +18,10 @@ namespace MoveRush.Motion.Flow
         /// <summary>The player tries the movements without a run.</summary>
         Practice = 4,
 
-        /// <summary>A run can start.</summary>
+        /// <summary>
+        /// The player was measured. Whether they stand ready right now is said by
+        /// <c>MotionFlow.CanStart</c>, which turns false when they walk away.
+        /// </summary>
         Ready = 5,
 
         /// <summary>A run starts or goes on in a moment.</summary>
