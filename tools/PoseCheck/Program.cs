@@ -23,6 +23,12 @@ namespace MoveRush.Tools.PoseCheck
 
         private static int Main(string[] arguments)
         {
+            if (arguments.Length < 4)
+            {
+                Console.Error.WriteLine("Usage: PoseCheck python networks.py models scenario [picture.png]");
+                return 2;
+            }
+
             string name = arguments[3];
             using var networks = new NetworkProcess(arguments[0], arguments[1], arguments[2]);
             (Session session, bool passed) = Play(name, networks);
