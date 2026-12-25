@@ -16,7 +16,8 @@ controller. Run, feel the beat, own the leaderboard.
 | Keyboard runner: lanes, jump, slide, coins, obstacles, pooling, camera ([PHASE2.md](PHASE2.md)) | Yes | Type-checked against API stubs only |
 | Engine-free rules in `MoveRush.Simulation` | Yes | Tests run in CI |
 | Ranked backend: accounts, weekly challenge, replay check, leaderboards ([API](Documentation/API_DOCUMENTATION.md)) | Yes | Tested against PostgreSQL and as a running Docker stack. The game does not connect to it yet |
-| Webcam control, original art, audio, production interface | No | — |
+| Recognition of leaning, jumping, crouching and marching ([guide](Documentation/AI_MOTION_GUIDE.md)) | Rules only | Tested with drawn poses in CI. No camera or pose model yet |
+| Webcam connection, original art, audio, production interface | No | — |
 
 ## Foundation
 

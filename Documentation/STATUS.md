@@ -8,7 +8,7 @@ Live handoff. Update it with every pull request. States: **Verified** (evidence 
 | Gate | State | Evidence or blocker |
 | --- | --- | --- |
 | A — Working build | **Blocked** | No Unity Editor or licence on the development machine |
-| B — Motion slice | Not started | The webcam exists; the runtime needs the editor from Gate A |
+| B — Motion slice | Recognition rules verified with drawn poses, rest not started | [AI_MOTION_GUIDE.md](AI_MOTION_GUIDE.md): 116 tests in `rules-ci`. No camera access, no pose model, no test with a person |
 | C — Original game experience | Not started | Needs the editor; Blender is not installed |
 | D — Audio and competition rules | Rules verified, rest not started | [COIN_SPRINT_RULES.md](COIN_SPRINT_RULES.md): 1,000 courses proven reachable and 40 stored runs, both in `rules-ci`. Not connected to the scene, no audio |
 | E — Backend, online, Docker | Server verified locally, game client not started | 149 tests against PostgreSQL; `smoke --full`, restart, backup and restore run on Docker. No public server. [API](API_DOCUMENTATION.md), [Docker](DOCKER_DEPLOYMENT.md), [security](SECURITY_REPORT.md) |
