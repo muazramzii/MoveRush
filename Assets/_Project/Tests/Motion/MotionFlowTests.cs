@@ -248,11 +248,12 @@ namespace MoveRush.Tests.Motion
             var flow = new MotionFlow(new MotionSettings());
             var stages = new System.Collections.Generic.List<MotionStage>();
             var frame = new PoseFrame();
-            new SyntheticPlayer().Pose(0, frame);
+            var player = new SyntheticPlayer();
             flow.SetCamera(CameraStatus.Working);
             flow.StageChanged += stages.Add;
             for (int i = 0; i < 90; i++)
             {
+                player.Pose(Math.Min(i / 30.0, 1.0), frame);
                 flow.Process(frame, i / 30.0);
                 flow.Advance(i / 30.0);
             }
@@ -384,6 +385,41 @@ namespace MoveRush.Tests.Motion
             session.Until(gone + 10);
             Assert.That(session.Flow.Stage, Is.EqualTo(MotionStage.Ready));
             Assert.That(session.Flow.CanStart, Is.True);
+        }
+
+        [Test]
+        public void OneBadPoseGivesNoAdvice()
+        {
+            var player = new SyntheticPlayer { LegsHidden = time => Math.Abs(time - 1) < 0.02 };
+            var session = new FlowSession(player);
+            session.Flow.SetCamera(CameraStatus.Working);
+            session.Until(MotionStage.Practice);
+            Assert.That(session.Stages, Is.EqualTo(
+                new[] { MotionStage.Searching, MotionStage.Calibrating, MotionStage.Practice }));
+        }
+
+        [Test]
+        public void CameraThatFreezesAtOnceLeavesNoProgress()
+        {
+            var session = new FlowSession(new SyntheticPlayer());
+            session.Flow.SetCamera(CameraStatus.Working);
+            session.Until(0.2);
+            Assert.That(session.Flow.Search.Progress, Is.GreaterThan(0f));
+            session.IsFrozen = true;
+            session.Until(1);
+            Assert.That(session.Flow.Search.Progress, Is.Zero);
+        }
+
+        [Test]
+        public void AdviceDoesNotFlicker()
+        {
+            // Feet at the edge of the picture are seen again and again for a moment.
+            var player = new SyntheticPlayer { LegsHidden = time => time % 0.5 > 0.15 };
+            var session = new FlowSession(player);
+            session.Flow.SetCamera(CameraStatus.Working);
+            session.Until(5);
+            Assert.That(session.Stages, Is.EqualTo(new[] { MotionStage.Searching, MotionStage.Positioning }));
+            Assert.That(session.Flow.Search.Issue, Is.EqualTo(CalibrationIssue.LegsNotVisible));
         }
     }
 }

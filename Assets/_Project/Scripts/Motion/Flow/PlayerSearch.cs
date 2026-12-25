@@ -8,6 +8,7 @@ namespace MoveRush.Motion.Flow
         private readonly MotionSettings settings;
         private readonly Calibrator calibrator;
         private double lastPose = double.NegativeInfinity;
+        private double goodSince = double.NaN;
 
         /// <summary>Starts without a player.</summary>
         /// <param name="settings">Thresholds and times.</param>
@@ -20,8 +21,11 @@ namespace MoveRush.Motion.Flow
         /// <summary>Searching, positioning or calibrating.</summary>
         public MotionStage Stage { get; private set; } = MotionStage.Searching;
 
-        /// <summary>What the player has to change.</summary>
-        public CalibrationIssue Issue => calibrator.Issue;
+        /// <summary>
+        /// What the player has to change. It stays until the poses are good for a moment, so that the
+        /// advice can be read.
+        /// </summary>
+        public CalibrationIssue Issue { get; private set; } = CalibrationIssue.BodyNotVisible;
 
         /// <summary>Share of the measurement that is done, from zero to one.</summary>
         public float Progress => calibrator.Progress;
@@ -33,6 +37,8 @@ namespace MoveRush.Motion.Flow
         public void Restart()
         {
             calibrator.Restart();
+            goodSince = double.NaN;
+            Issue = calibrator.Issue;
             Stage = MotionStage.Searching;
         }
 
@@ -47,7 +53,8 @@ namespace MoveRush.Motion.Flow
 
             lastPose = frame.Time;
             calibrator.Add(frame);
-            Stage = calibrator.Issue switch
+            Advise(frame.Time);
+            Stage = Issue switch
             {
                 CalibrationIssue.None => MotionStage.Calibrating,
                 CalibrationIssue.BodyNotVisible => MotionStage.Searching,
@@ -59,9 +66,28 @@ namespace MoveRush.Motion.Flow
         /// <param name="now">Current time.</param>
         public void Advance(double now)
         {
-            if (Stage != MotionStage.Searching && now - lastPose >= settings.lostAfter)
+            bool started = Stage != MotionStage.Searching || Progress > 0f;
+            if (started && now - lastPose >= settings.lostAfter)
             {
                 Restart();
+            }
+        }
+
+        private void Advise(double time)
+        {
+            if (calibrator.Issue == CalibrationIssue.None)
+            {
+                goodSince = double.IsNaN(goodSince) ? time : goodSince;
+                if (time - goodSince >= settings.foundAfter)
+                {
+                    Issue = CalibrationIssue.None;
+                }
+            }
+            else if (calibrator.Progress <= 0f)
+            {
+                // A single bad pose does not stop the measurement and needs no advice.
+                goodSince = double.NaN;
+                Issue = calibrator.Issue;
             }
         }
     }

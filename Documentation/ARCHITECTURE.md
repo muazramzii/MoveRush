@@ -29,7 +29,7 @@ flowchart BT
 | `Gameplay` | Track, coins, obstacles, score, difficulty, pooling |
 | `Player` | Character movement, keyboard input, camera |
 | `Simulation` | Score formula, Coin Sprint course, rules, trace and real-time session |
-| `Motion` | Poses to gestures, calibration, the way from the camera to the run |
+| `Motion` | Output of the pose model to poses, poses to gestures, calibration, the way from the camera to the run |
 | `Network` | Connection, sign-in, waiting list, leaderboards |
 
 `Gameplay` and `Player` do not know each other; they meet through interfaces and events in `Core`.

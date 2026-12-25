@@ -25,8 +25,9 @@ namespace MoveRush.Motion
         TurnedAway = 6,
 
         /// <summary>
-        /// The right shoulder is on the left. The player shows their back, or the picture is
-        /// mirrored without the camera view knowing it, which would swap both lanes.
+        /// The right shoulder is on the left, so the player shows their back. This does not find a
+        /// mirrored picture that the camera view does not know about, because the pose model names
+        /// the sides by their look.
         /// </summary>
         SidesSwapped = 7,
 

@@ -36,3 +36,9 @@ PostgreSQL runs from its official image under the PostgreSQL License.
 ## Tests only
 
 NUnit (MIT), NUnit3TestAdapter (MIT) and Microsoft.NET.Test.Sdk (MIT).
+
+`tools/PoseCheck` uses the BlazePose models from
+[Unity's page on Hugging Face](https://huggingface.co/unity/inference-engine-blaze-pose) (Apache-2.0),
+ONNX Runtime (MIT), NumPy (BSD-3-Clause, small parts under other licences) and Pillow (MIT-CMU).
+Whoever runs it installs them. None of them is part of the repository or the game.
+`RecordedAnswer.cs` holds numbers that the models returned for a drawn figure.

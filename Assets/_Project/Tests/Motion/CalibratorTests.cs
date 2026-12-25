@@ -72,6 +72,14 @@ namespace MoveRush.Tests.Motion
         }
 
         [Test]
+        public void FeetBelowThePictureAreNotMeasured()
+        {
+            // The model guesses such feet inside the picture, with a confidence of up to 0.77.
+            Assert.That(IssueOf(new SyntheticPlayer { LegConfidence = 0.77f }), Is.EqualTo(CalibrationIssue.LegsNotVisible));
+            Assert.That(Run(new SyntheticPlayer { LegConfidence = 0.87f }, 2.2).IsComplete, Is.True);
+        }
+
+        [Test]
         public void OneWrongPoseDoesNotStartAgain()
         {
             var player = new SyntheticPlayer { Hidden = time => Math.Abs(time - 1) < 0.02 };

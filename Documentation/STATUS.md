@@ -8,7 +8,7 @@ Live handoff. Update it with every pull request. States: **Verified** (evidence 
 | Gate | State | Evidence or blocker |
 | --- | --- | --- |
 | A — Working build | **Blocked** | No Unity Editor or licence on the development machine |
-| B — Motion slice | Recognition and the way from calibration to run verified with drawn poses, rest not started | [AI_MOTION_GUIDE.md](AI_MOTION_GUIDE.md): 173 tests in `rules-ci`. Drawn movements played a whole Coin Sprint, and a replay counted the same coins. No camera access, no pose model, no test with a person |
+| B — Motion slice | Recognition and the way from calibration to run verified with drawn poses, reading the pose model verified with a drawn figure, rest not started | [AI_MOTION_GUIDE.md](AI_MOTION_GUIDE.md): 208 tests in `rules-ci`, and ten scenarios with the real networks outside Unity. Drawn movements played a whole Coin Sprint, and a replay counted the same coins. A person in front of the player still takes over ([issue 19](https://github.com/muazramzii/MoveRush/issues/19)). No camera access, networks not run in Unity, no test with a person |
 | C — Original game experience | Not started | Needs the editor; Blender is not installed |
 | D — Audio and competition rules | Rules verified, rest not started | [COIN_SPRINT_RULES.md](COIN_SPRINT_RULES.md): 1,000 courses proven reachable and 40 stored runs, both in `rules-ci`. Real time, pauses and trace recording are tested too. Not connected to the scene, no audio |
 | E — Backend, online, Docker | Server and client verified against each other, not connected to a screen | 149 server tests against PostgreSQL and 110 client tests. The client played a ranked run against the Docker stack, with a lost connection in between, and both sides counted the same coins; `smoke --full`, restart, backup and restore run on Docker. No public server. [API](API_DOCUMENTATION.md), [Docker](DOCKER_DEPLOYMENT.md), [security](SECURITY_REPORT.md) |
@@ -39,7 +39,10 @@ The last merged work is listed in [CHANGELOG.md](../CHANGELOG.md), open problems
 
 With the editor: import, run both setup tools, fix what the real compiler reports, commit scenes,
 prefabs, config assets and `.meta` files, then add the PlayMode smoke test. After that Gate B:
-camera access, BlazePose ([D14](DECISIONS.md)) and screens for the stages of `MotionFlow`.
+camera access, running the BlazePose networks for `PoseTracker` ([D14](DECISIONS.md)) and screens for the
+stages of `MotionFlow`.
+
+Without the editor: [issue 19](https://github.com/muazramzii/MoveRush/issues/19).
 
 Not written because there is nothing true to say yet: art, audio, interface, camera and TV setup,
 performance, installation and release documents.

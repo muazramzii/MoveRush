@@ -45,7 +45,7 @@ namespace MoveRush.Motion
             lanes = new LaneDetector(settings, baseline.SideSway);
             jumps = new JumpDetector(settings, baseline.HeightSway);
             crouches = new CrouchDetector(settings, baseline.HeightSway);
-            march = new MarchDetector(settings);
+            march = new MarchDetector(settings, baseline.LegSway);
             side = NewFilter();
             lean = NewFilter();
             rise = NewFilter();
@@ -159,7 +159,7 @@ namespace MoveRush.Motion
 
             if (legs)
             {
-                march.Update(body.LegLead, frame.Time, seconds);
+                march.Update(body.LegLead, body.Lean, frame.Time, seconds);
                 if (!crouches.IsHeld && jumps.Update(body, rise.Speed, frame.Time))
                 {
                     crouches.Interrupt();

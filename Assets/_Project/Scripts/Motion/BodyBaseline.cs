@@ -7,11 +7,13 @@ namespace MoveRush.Motion
         /// <param name="posture">Typical posture while standing.</param>
         /// <param name="sideSway">Natural sideways movement, in torso lengths.</param>
         /// <param name="heightSway">Natural up and down movement, in torso lengths.</param>
-        public BodyBaseline(BodyPosture posture, float sideSway, float heightSway)
+        /// <param name="legSway">Natural difference between the legs, in torso lengths.</param>
+        public BodyBaseline(BodyPosture posture, float sideSway, float heightSway, float legSway)
         {
             Posture = posture;
             SideSway = sideSway;
             HeightSway = heightSway;
+            LegSway = legSway;
         }
 
         /// <summary>Typical posture while standing.</summary>
@@ -22,5 +24,10 @@ namespace MoveRush.Motion
 
         /// <summary>Natural up and down movement, in torso lengths.</summary>
         public float HeightSway { get; }
+
+        /// <summary>
+        /// Natural difference between the legs, in torso lengths. Mostly errors of the pose model.
+        /// </summary>
+        public float LegSway { get; }
     }
 }

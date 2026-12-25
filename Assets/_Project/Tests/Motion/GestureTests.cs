@@ -218,7 +218,7 @@ namespace MoveRush.Tests.Motion
         {
             var player = new SyntheticPlayer { Lean = SyntheticPlayer.Pulse(1, 0.4, 0.42f) };
             BodyBaseline measured = MotionSession.Calibrate(player);
-            var baseline = new BodyBaseline(measured.Posture, sway, measured.HeightSway);
+            var baseline = new BodyBaseline(measured.Posture, sway, measured.HeightSway, measured.LegSway);
             Assert.That(new MotionSession(player, baseline).Until(3).Seen.Count, Is.EqualTo(expected));
         }
 

@@ -11,7 +11,11 @@ namespace MoveRush.Motion.Detection
     {
         private const float RhythmMemory = 0.4f;
 
+        // Small steps are worth counting, so only errors of the pose model raise the threshold.
+        private const float HighestLead = 2f;
+
         private readonly MotionSettings settings;
+        private readonly float lead;
         private int leadingLeg;
         private double lastChange;
         private double lastLifted;
@@ -20,9 +24,11 @@ namespace MoveRush.Motion.Detection
 
         /// <summary>Creates the detector.</summary>
         /// <param name="settings">Thresholds.</param>
-        public MarchDetector(MotionSettings settings)
+        /// <param name="sway">Natural difference between the legs from the calibration.</param>
+        public MarchDetector(MotionSettings settings, float sway)
         {
             this.settings = settings;
+            lead = MotionSettings.AboveSway(settings.stepLead, sway, HighestLead);
             Reset();
         }
 
@@ -47,11 +53,13 @@ namespace MoveRush.Motion.Detection
 
         /// <summary>Evaluates one pose.</summary>
         /// <param name="legLead">How much higher the left leg is than the right one.</param>
+        /// <param name="lean">How far the shoulders are beside the hips.</param>
         /// <param name="time">Time of the pose.</param>
         /// <param name="seconds">Time since the previous pose.</param>
-        public void Update(float legLead, double time, float seconds)
+        public void Update(float legLead, float lean, double time, float seconds)
         {
-            int leg = legLead >= settings.stepLead ? 1 : legLead <= -settings.stepLead ? -1 : 0;
+            float needed = lead + (settings.leanLead * Math.Abs(lean));
+            int leg = legLead >= needed ? 1 : legLead <= -needed ? -1 : 0;
             if (leg != 0)
             {
                 lastLifted = time;
