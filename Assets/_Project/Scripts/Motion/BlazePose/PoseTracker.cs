@@ -130,7 +130,8 @@ namespace MoveRush.Motion.BlazePose
             return isPlayer;
         }
 
-        // The place of the player stays known, so that nobody else is taken for them.
+        // The largest person is followed next, wherever they stand. The kept place lets the guard
+        // switch back when the player is seen there, and the flow refuses anybody at another place.
         private void Search()
         {
             isFollowing = false;
