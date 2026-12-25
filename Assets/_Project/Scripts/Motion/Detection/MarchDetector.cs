@@ -1,0 +1,127 @@
+using System;
+
+namespace MoveRush.Motion.Detection
+{
+    /// <summary>
+    /// Turns marching on the spot into a pace. Only steps that change legs count, so shaking one
+    /// leg or bouncing on both does nothing. The first step already gives a pace; the rhythm of the
+    /// following ones refines it.
+    /// </summary>
+    public sealed class MarchDetector
+    {
+        private const float RhythmMemory = 0.4f;
+
+        private readonly MotionSettings settings;
+        private int leadingLeg;
+        private double lastChange;
+        private double lastLifted;
+        private double lastStep;
+        private float interval;
+
+        /// <summary>Creates the detector.</summary>
+        /// <param name="settings">Thresholds.</param>
+        public MarchDetector(MotionSettings settings)
+        {
+            this.settings = settings;
+            Reset();
+        }
+
+        /// <summary>True while the player marches.</summary>
+        public bool IsActive { get; private set; }
+
+        /// <summary>Smoothed pace from 0 to 1.</summary>
+        public float Pace { get; private set; }
+
+        /// <summary>Measured rhythm, or zero before two steps.</summary>
+        public float StepsPerMinute => IsActive && interval > 0f ? 60f / interval : 0f;
+
+        /// <summary>Assumes that the player stands still.</summary>
+        public void Reset()
+        {
+            leadingLeg = 0;
+            lastChange = double.NegativeInfinity;
+            lastLifted = double.NegativeInfinity;
+            Stop();
+            Pace = 0f;
+        }
+
+        /// <summary>Evaluates one pose.</summary>
+        /// <param name="legLead">How much higher the left leg is than the right one.</param>
+        /// <param name="time">Time of the pose.</param>
+        /// <param name="seconds">Time since the previous pose.</param>
+        public void Update(float legLead, double time, float seconds)
+        {
+            int leg = legLead >= settings.stepLead ? 1 : legLead <= -settings.stepLead ? -1 : 0;
+            if (leg != 0)
+            {
+                lastLifted = time;
+            }
+            else if (time - lastLifted >= settings.standingStill)
+            {
+                // After a real pause either leg may start again.
+                leadingLeg = 0;
+            }
+
+            if (leg != 0 && leg != leadingLeg)
+            {
+                leadingLeg = leg;
+                double sinceChange = time - lastChange;
+                lastChange = time;
+                if (sinceChange >= settings.shortestStep)
+                {
+                    Step(time);
+                }
+            }
+
+            Advance(time, seconds);
+        }
+
+        /// <summary>Lets the pace run out while the legs cannot be seen.</summary>
+        /// <param name="time">Current time.</param>
+        /// <param name="seconds">Time since the previous call.</param>
+        public void Advance(double time, float seconds)
+        {
+            if (IsActive && time - lastStep > Patience())
+            {
+                Stop();
+            }
+
+            float target = IsActive ? TargetPace() : 0f;
+            Pace = target > Pace
+                ? Math.Min(target, Pace + (settings.paceGain * seconds))
+                : Math.Max(target, Pace - (settings.paceLoss * seconds));
+        }
+
+        private void Step(double time)
+        {
+            if (IsActive)
+            {
+                float latest = (float)(time - lastStep);
+                interval = interval > 0f ? interval + (RhythmMemory * (latest - interval)) : latest;
+            }
+
+            IsActive = true;
+            lastStep = time;
+        }
+
+        private void Stop()
+        {
+            IsActive = false;
+            interval = 0f;
+            lastStep = double.NegativeInfinity;
+        }
+
+        // Someone who marches quickly and stops is noticed sooner than someone who marches slowly.
+        private float Patience() => interval > 0f
+            ? Math.Min(settings.longestStep, Math.Max(interval * 1.8f, settings.longestStep / 2f))
+            : settings.longestStep;
+
+        private float TargetPace()
+        {
+            float range = settings.fullCadence - settings.easyCadence;
+            float share = (StepsPerMinute - settings.easyCadence) / range;
+            share = Math.Min(1f, Math.Max(0f, share));
+            return settings.firstStepPace + (share * (1f - settings.firstStepPace));
+        }
+    }
+}

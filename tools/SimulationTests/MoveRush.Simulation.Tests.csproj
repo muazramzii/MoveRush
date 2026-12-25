@@ -18,9 +18,11 @@
 
   <ItemGroup>
     <Compile Include="$(ProjectAssets)/Scripts/Simulation/**/*.cs" LinkBase="Simulation" />
+    <Compile Include="$(ProjectAssets)/Scripts/Motion/**/*.cs" LinkBase="Motion" />
     <Compile Include="$(ProjectAssets)/Scripts/Core/GameState.cs" LinkBase="Core" />
     <Compile Include="$(ProjectAssets)/Scripts/Core/GameStateTransitions.cs" LinkBase="Core" />
     <Compile Include="$(ProjectAssets)/Tests/Simulation/**/*.cs" LinkBase="Tests" />
+    <Compile Include="$(ProjectAssets)/Tests/Motion/**/*.cs" LinkBase="Tests/Motion" />
     <Compile Include="$(ProjectAssets)/Tests/EditMode/GameStateTransitionsTests.cs" LinkBase="Tests" />
   </ItemGroup>
 

@@ -51,3 +51,10 @@ ruleset version.
 
 Five runs a day earn coins and experience. Further runs still count for the board. The mission for
 three days accepts any three days of the week. Both avoid rewarding exhaustion or punishing rest.
+
+## D10 — Gesture rules are ours and engine-free
+
+The pose model only delivers points. What counts as a jump is decided in `MoveRush.Motion`, which
+knows neither Unity nor the model. The model can be replaced without changing how the game feels,
+and the rules are tested without a camera. All lengths are relative to the player's torso, because a
+single camera cannot measure real distances.
