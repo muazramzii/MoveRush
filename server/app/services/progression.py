@@ -146,6 +146,8 @@ def claim_mission(
     season = db.get(Season, season_id)
     if mission is None or season is None:
         raise ApiError(404, "mission_not_found", "This mission does not exist.")
+    # Same order as reward_run: first the account, then the mission.
+    account = _lock_progress(db, now, player_id)
     progress = db.get(MissionProgress, (player_id, mission_id, season_id), with_for_update=True)
     if progress is None or progress.progress < mission.target:
         raise ApiError(409, "mission_incomplete", "This mission is not finished yet.")
@@ -155,7 +157,6 @@ def claim_mission(
         _pay(db, now, player_id, "mission", source, mission.reward_coins)
         if mission.reward_cosmetic_id is not None:
             _grant_item(db, now, player_id, mission.reward_cosmetic_id, f"mission:{source}")
-        account = _lock_progress(db, now, player_id)
         account.version += 1
         account.updated_at = now
     return _mission_state(mission, season, progress)

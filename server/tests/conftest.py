@@ -1,7 +1,9 @@
 """Every test talks to a real PostgreSQL that was migrated from empty."""
 
 import os
+import threading
 from collections.abc import Callable, Iterator
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from itertools import count
@@ -66,6 +68,18 @@ class Account:
 
     def patch(self, path: str, body: Any) -> Any:
         return self.client.patch(f"/api/v1{path}", headers=self.headers, json=body)
+
+
+def together(*calls: Callable[[], Any]) -> list[Any]:
+    """Runs the calls at the same moment on separate threads."""
+    barrier = threading.Barrier(len(calls))
+
+    def run(call: Callable[[], Any]) -> Any:
+        barrier.wait()
+        return call()
+
+    with ThreadPoolExecutor(len(calls)) as pool:
+        return list(pool.map(run, calls))
 
 
 @pytest.fixture(scope="session")

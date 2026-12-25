@@ -1,12 +1,12 @@
-import threading
 from collections.abc import Callable
 from datetime import UTC, datetime
+from functools import partial
 from typing import Any
 
 import pytest
 from sqlalchemy import Engine, text
 
-from tests.conftest import Account, FakeClock
+from tests.conftest import Account, FakeClock, together
 from tests.golden import GUIDED, RUNS
 from tests.ranked import finish, play, start, submission, use_seed
 
@@ -61,19 +61,8 @@ def test_sending_the_same_run_again_returns_the_same_result(
 def test_simultaneous_submissions_create_one_result(
     account: Account, ticket: dict[str, Any], engine: Engine
 ) -> None:
-    responses: list[Any] = []
-    barrier = threading.Barrier(6)
-
-    def send() -> None:
-        barrier.wait()
-        responses.append(finish(account, ticket, submission(ticket, STORED)))
-
-    threads = [threading.Thread(target=send) for _ in range(6)]
-    for thread in threads:
-        thread.start()
-    for thread in threads:
-        thread.join()
-
+    send = partial(finish, account, ticket, submission(ticket, STORED))
+    responses = together(*[send] * 6)
     assert [response.status_code for response in responses] == [200] * 6
     assert len({response.text for response in responses}) == 1
     assert count_results(engine) == 1

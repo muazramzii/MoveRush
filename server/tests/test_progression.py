@@ -1,12 +1,12 @@
-import threading
 from collections.abc import Callable
+from functools import partial
 from typing import Any
 
 import pytest
 from sqlalchemy import Engine, inspect, text
 
 from app.services.progression import level_for
-from tests.conftest import PASSWORD, Account, FakeClock
+from tests.conftest import PASSWORD, Account, FakeClock, together
 from tests.golden import GUIDED, RUNS
 from tests.ranked import finish, play, start, submission, use_seed
 
@@ -67,22 +67,26 @@ def test_mission_rewards_are_paid_once(account: Account, engine: Engine, clock: 
     play(engine, clock, account, STORED)
     before = progress(account)["wallet_coins"]
 
-    statuses: list[int] = []
-    barrier = threading.Barrier(5)
-
-    def claim() -> None:
-        barrier.wait()
-        statuses.append(account.post("/missions/first_run/claim").status_code)
-
-    threads = [threading.Thread(target=claim) for _ in range(5)]
-    for thread in threads:
-        thread.start()
-    for thread in threads:
-        thread.join()
-
-    assert statuses == [200] * 5
+    responses = together(*[partial(account.post, "/missions/first_run/claim")] * 5)
+    assert [response.status_code for response in responses] == [200] * 5
     assert progress(account)["wallet_coins"] == before + 50
     assert missions(account)["first_run"]["claimed"] is True
+
+
+def test_claiming_while_a_run_finishes_never_blocks(
+    new_account: Callable[..., Account], engine: Engine, clock: FakeClock
+) -> None:
+    """Both touch the wallet and the mission. Taking them in a different order would deadlock."""
+    for _ in range(12):
+        player = new_account()
+        play(engine, clock, player, STORED)
+        ticket = start(player)
+        clock.advance(seconds=121)
+        responses = together(
+            partial(finish, player, ticket, submission(ticket, STORED)),
+            partial(player.post, "/missions/first_run/claim"),
+        )
+        assert [response.status_code for response in responses] == [200, 200]
 
 
 def test_days_count_once_and_need_not_be_consecutive(
