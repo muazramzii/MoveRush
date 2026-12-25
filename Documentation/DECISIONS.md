@@ -81,7 +81,8 @@ be stored.
 
 ## D14 — BlazePose through Unity's Inference Engine, to be proven in the editor
 
-Compared on 26 December 2026 from the publishers' own pages, without running either.
+Compared on 26 December 2026 from the publishers' own pages. The networks of the first one were run
+afterwards, outside Unity.
 
 | | Unity Inference Engine 2.6.1 with BlazePose | MediaPipeUnityPlugin 0.16.3 |
 | --- | --- | --- |
@@ -92,8 +93,13 @@ Compared on 26 December 2026 from the publishers' own pages, without running eit
 | Work for us | Steps around the two networks: crop, decode, follow | Ready-made pose task |
 
 The first one is the plan because it is smaller, comes from the engine's maker and leaves the processor
-to the game. The plugin is the fallback. The choice counts only after the "full" model ran on the
-reference computer with a measured delay. Sources:
+to the game. The plugin is the fallback.
+
+The detector and the "full" landmark model recognised a drawn figure well enough for a whole run
+([numbers](AI_MOTION_GUIDE.md#measured-with-the-real-networks)). The steps around them are written
+without the engine and follow MediaPipe's published configuration. Its refinement of the points with a
+heat map was left out, because it changed nothing that a threshold would notice. The choice counts only
+after the model ran inside Unity on the reference computer with a measured delay, and with people. Sources:
 [models](https://huggingface.co/unity/inference-engine-blaze-pose),
 [package](https://docs.unity3d.com/Packages/com.unity.ai.inference@latest),
 [plugin](https://github.com/homuler/MediaPipeUnityPlugin).
