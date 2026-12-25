@@ -43,3 +43,9 @@ Thumbs.db
 # Crash reports
 sysinfo.txt
 crashlytics-build.properties
+
+# The standalone rule tests are authored projects, not Unity-generated ones.
+!tools/**/*.csproj
+tools/**/bin/
+tools/**/obj/
+tools/**/TestResults/

@@ -1,3 +1,4 @@
+using MoveRush.Simulation;
 using UnityEngine;
 
 namespace MoveRush.Gameplay.Config
@@ -16,7 +17,7 @@ namespace MoveRush.Gameplay.Config
         [Tooltip("Points per meter travelled.")]
         [SerializeField, Min(0)] private int distanceMultiplier = 2;
 
-        [Tooltip("Points per obstacle in the current clear streak.")]
+        [Tooltip("Points per obstacle in the longest clear streak of the run.")]
         [SerializeField, Min(0)] private int comboMultiplier = 50;
 
         [Header("Run Rewards")]
@@ -35,7 +36,7 @@ namespace MoveRush.Gameplay.Config
         /// <summary>Points per meter travelled.</summary>
         public int DistanceMultiplier => distanceMultiplier;
 
-        /// <summary>Points per obstacle in the current clear streak.</summary>
+        /// <summary>Points per obstacle in the longest clear streak of the run.</summary>
         public int ComboMultiplier => comboMultiplier;
 
         /// <summary>True when run coins are added to the stored profile.</summary>
@@ -50,13 +51,12 @@ namespace MoveRush.Gameplay.Config
         /// <summary>Applies the formula.</summary>
         /// <param name="coins">Coins collected.</param>
         /// <param name="distance">Distance travelled in meters.</param>
-        /// <param name="combo">Current clear streak.</param>
+        /// <param name="bestCombo">Longest clear streak of the run.</param>
         /// <returns>The total score.</returns>
-        public int CalculateScore(int coins, float distance, int combo)
+        public int CalculateScore(int coins, float distance, int bestCombo)
         {
-            return coins * coinMultiplier
-                   + Mathf.FloorToInt(distance) * distanceMultiplier
-                   + combo * comboMultiplier;
+            return ScoreFormula.Calculate(
+                coins, distance, bestCombo, coinMultiplier, distanceMultiplier, comboMultiplier);
         }
 
         /// <summary>Experience earned by a finished run.</summary>

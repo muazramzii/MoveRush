@@ -99,7 +99,7 @@ agree with those rules, so geometry and code guard the same outcome twice.
 
 ### Score
 
-`Score = Coins × 10 + Distance × 2 + Combo × 50`, weights in `ScoreConfig`. The score is derived
+`Score = Coins × 10 + Distance × 2 + Best combo × 50`, weights in `ScoreConfig`. The score is derived
 entirely from events; nothing pushes a value in. On a game over the run commits coins, XP and a new
 best score to the Phase 1 profile through `ISaveService`.
 

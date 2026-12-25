@@ -1,0 +1,38 @@
+# Status
+
+Live handoff. Update it with every pull request. States: **Verified** (evidence listed),
+**Written** (exists, not proven in the engine), **Blocked**, **Not started**.
+
+## Gates
+
+| Gate | State | Evidence or blocker |
+| --- | --- | --- |
+| A — Working build | **Blocked** | No Unity Editor or licence on the development machine |
+| B — Motion slice | Not started | The webcam exists; the runtime needs the editor from Gate A |
+| C — Original game experience | Not started | Needs the editor; Blender is not installed |
+| D — Audio and competition rules | Not started | |
+| E — Backend, online, Docker | Not started | Docker is available |
+| F — Release candidate | Not started | Depends on A to E |
+| G — Expansion | Not started | After F |
+
+## Gate A detail
+
+| Requirement | State |
+| --- | --- |
+| Audit of repository and environment | Verified — [PROJECT_AUDIT.md](PROJECT_AUDIT.md) |
+| Compile check of every assembly | Verified against API stubs, not the editor |
+| Defects provable without the editor | Fixed; engine-free parts tested in `rules-ci` |
+| Editor import, scenes, prefabs, `.meta` files | Blocked |
+| PlayMode smoke test, Windows build | Blocked |
+
+## Human action needed
+
+1. Install Unity Hub, sign in, and activate a Personal licence if its terms fit.
+2. Install Editor 6000.0.58f2 or a later 6000.0 patch with Windows Build Support.
+
+Licence acceptance and sign-in belong to the owner and cannot be automated.
+
+## Next action
+
+With the editor: import, run both setup tools, fix what the real compiler reports, commit scenes,
+prefabs, config assets and `.meta` files, then add the PlayMode smoke test.

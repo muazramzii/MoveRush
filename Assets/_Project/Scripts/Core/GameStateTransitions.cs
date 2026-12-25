@@ -44,6 +44,18 @@ namespace MoveRush.Core
             return false;
         }
 
+        /// <summary>
+        /// Tells a fresh run apart from a resumed one. Both arrive in <see cref="GameState.Gameplay"/>,
+        /// but only the first may reset the world.
+        /// </summary>
+        /// <param name="previous">State being left.</param>
+        /// <param name="current">State being entered.</param>
+        /// <returns>True when the run systems have to be reset.</returns>
+        public static bool StartsNewRun(GameState previous, GameState current)
+        {
+            return current == GameState.Gameplay && previous != GameState.Paused;
+        }
+
         /// <summary>Lists every state reachable from the given state.</summary>
         /// <param name="from">State to inspect.</param>
         /// <returns>The reachable states, or an empty list when the state is terminal.</returns>

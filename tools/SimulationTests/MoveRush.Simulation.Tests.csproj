@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Runs the engine-independent rules and their tests without a Unity licence. The sources are
+    linked, not copied: Unity compiles the same files through their assembly definitions.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <ProjectAssets>$(MSBuildThisFileDirectory)../../Assets/_Project</ProjectAssets>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="$(ProjectAssets)/Scripts/Simulation/**/*.cs" LinkBase="Simulation" />
+    <Compile Include="$(ProjectAssets)/Scripts/Core/GameState.cs" LinkBase="Core" />
+    <Compile Include="$(ProjectAssets)/Scripts/Core/GameStateTransitions.cs" LinkBase="Core" />
+    <Compile Include="$(ProjectAssets)/Tests/Simulation/**/*.cs" LinkBase="Tests" />
+    <Compile Include="$(ProjectAssets)/Tests/EditMode/GameStateTransitionsTests.cs" LinkBase="Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="NUnit" Version="3.14.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="4.6.0" />
+  </ItemGroup>
+
+</Project>

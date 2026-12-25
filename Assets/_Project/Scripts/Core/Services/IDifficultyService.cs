@@ -24,6 +24,14 @@ namespace MoveRush.Core.Services
         /// </summary>
         float NormalizedIntensity { get; }
 
+        /// <summary>
+        /// Speed the ramp asks for at a distance that has not been reached yet. Systems that place
+        /// content ahead of the player must plan with this instead of the current speed.
+        /// </summary>
+        /// <param name="distance">Distance into the run in meters.</param>
+        /// <returns>Target speed in meters per second.</returns>
+        float GetPlannedSpeed(float distance);
+
         /// <summary>Raised when the speed changes, carrying the new speed.</summary>
         event Action<float> SpeedChanged;
     }

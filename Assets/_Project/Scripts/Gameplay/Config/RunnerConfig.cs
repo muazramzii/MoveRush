@@ -55,17 +55,23 @@ namespace MoveRush.Gameplay.Config
         [Tooltip("Minimum gap in meters between two obstacle rows.")]
         [SerializeField, Min(2f)] private float minObstacleGap = 9f;
 
-        [Tooltip("Obstacle rows placed on a tile at the lowest difficulty tier.")]
+        [Tooltip("Seconds of clear road every row must leave at the current speed.")]
+        [SerializeField, Range(0.5f, 4f)] private float minReactionSeconds = 1.2f;
+
+        [Tooltip("Random extra spacing between rows, as a fraction of the planned spacing.")]
+        [SerializeField, Range(0f, 1f)] private float rowSpacingJitter = 0.35f;
+
+        [Tooltip("Average obstacle rows per tile at the lowest difficulty tier.")]
         [SerializeField, Range(0, 4)] private int minRowsPerTile = 1;
 
-        [Tooltip("Obstacle rows placed on a tile at the highest difficulty tier.")]
+        [Tooltip("Average obstacle rows per tile at the highest tier, before the gap and reaction floors.")]
         [SerializeField, Range(1, 6)] private int maxRowsPerTile = 3;
 
         [Tooltip("Lanes that must always stay clear in a row. Keeps the run fair.")]
         [SerializeField, Range(1, 2)] private int minFreeLanes = 1;
 
         [Tooltip("Instances prewarmed per obstacle prefab. Covers the worst case of every live tile carrying full rows.")]
-        [SerializeField, Range(2, 32)] private int obstaclePrewarmCount = 14;
+        [SerializeField, Range(2, 48)] private int obstaclePrewarmCount = 28;
 
         [Header("Effects")]
         [Tooltip("Instances prewarmed per effect prefab.")]
@@ -113,10 +119,16 @@ namespace MoveRush.Gameplay.Config
         /// <summary>Minimum gap in meters between two obstacle rows.</summary>
         public float MinObstacleGap => minObstacleGap;
 
-        /// <summary>Obstacle rows placed on a tile at the lowest tier.</summary>
+        /// <summary>Seconds of clear road every row must leave at the current speed.</summary>
+        public float MinReactionSeconds => minReactionSeconds;
+
+        /// <summary>Random extra spacing between rows, as a fraction of the planned spacing.</summary>
+        public float RowSpacingJitter => rowSpacingJitter;
+
+        /// <summary>Average obstacle rows per tile at the lowest tier.</summary>
         public int MinRowsPerTile => minRowsPerTile;
 
-        /// <summary>Obstacle rows placed on a tile at the highest tier.</summary>
+        /// <summary>Average obstacle rows per tile at the highest tier.</summary>
         public int MaxRowsPerTile => maxRowsPerTile;
 
         /// <summary>Lanes that must always stay clear in a row.</summary>

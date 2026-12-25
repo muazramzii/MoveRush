@@ -8,7 +8,7 @@ namespace MoveRush.Core.Services
     /// </summary>
     public interface IScoreService
     {
-        /// <summary>Total score: coins * 10 + distance * 2 + combo * 50.</summary>
+        /// <summary>Total score: coins * 10 + distance * 2 + best combo * 50.</summary>
         int Score { get; }
 
         /// <summary>Coins collected during the current run.</summary>

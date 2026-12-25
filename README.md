@@ -2,16 +2,25 @@
 
 Unity 6 LTS · URP · C# · Input System · Cinemachine · TextMeshPro
 
-| Phase | Scope | Status |
+An original three-lane arcade runner meant to be played in a living room with a webcam as the
+controller. Run, feel the beat, own the leaderboard.
+
+> **Current state: source only, not yet playable.** The project has never been opened in the Unity
+> Editor, so there are no scenes, prefabs or builds in this repository. Engine-independent rules are
+> tested in CI. [Documentation/STATUS.md](Documentation/STATUS.md) lists what is verified and what
+> is not.
+
+| Area | Written | Verified |
 | --- | --- | --- |
-| 1 — Foundation | Folder structure, clean architecture, state machine, boot flow, JSON save, config assets | Done (this document) |
-| 2 — Endless runner core | Three lanes, jump, slide, coins, obstacles, infinite world, pooling, score, difficulty, camera | Done — see [PHASE2.md](PHASE2.md) |
+| Foundation: state machine, boot flow, JSON save, config assets | Yes | Type-checked against API stubs only |
+| Keyboard runner: lanes, jump, slide, coins, obstacles, pooling, camera ([PHASE2.md](PHASE2.md)) | Yes | Type-checked against API stubs only |
+| Engine-free rules in `MoveRush.Simulation` | Yes | Tests run in CI |
+| Webcam control, original art, audio, production interface | No | — |
 
-## Phase 1: Foundation
+## Foundation
 
-Phase 1 delivers the project skeleton only: folder structure, clean architecture, the
-application state machine, the boot flow, a JSON save system and the configuration assets.
-No gameplay, no AI, no backend and no UI layout are included by design.
+The foundation covers the folder structure, the application state machine, the boot flow, a JSON
+save system and the configuration assets.
 
 > Phase 2 appended `Gameplay`, `Paused` and `GameOver` to `GameState`, moved the transition table
 > into `GameStateTransitions`, and added a fourth required config (`TrackConfig`) plus a `Game`
@@ -21,7 +30,8 @@ No gameplay, no AI, no backend and no UI layout are included by design.
 
 ## First-time setup
 
-1. Open the folder `MoveRush` with Unity 6 LTS (6000.0.x) via Unity Hub. The package manifest
+1. Open the folder `MoveRush` with Unity 6000.0.58f2 or a later 6000.0 patch via Unity Hub. Earlier
+   6000.0 releases are affected by CVE-2025-59489 and must not be used for builds. The package manifest
    pulls URP, Input System and Cinemachine on first import. TextMeshPro is not a separate
    package in Unity 6 — it ships inside `com.unity.ugui` 2.0.0, which is already listed.
    If your editor is a different 6000.0 patch and a package version fails to resolve, open
@@ -55,7 +65,13 @@ Expected console output on a clean run:
 
 ## Tests
 
-EditMode tests live in `Assets/_Project/Tests/EditMode` and run through
+Rules without engine dependencies run anywhere the .NET 8 SDK or Docker is available:
+
+```powershell
+docker run --rm -v "${PWD}:/repo" -w /repo/tools/SimulationTests mcr.microsoft.com/dotnet/sdk:8.0-alpine dotnet test
+```
+
+The same files are picked up by the Unity Test Runner. EditMode tests that need the engine live in `Assets/_Project/Tests/EditMode` and run through
 `Window > General > Test Runner > EditMode > Run All`. The assembly is editor-only and guarded by
 `UNITY_INCLUDE_TESTS`, so it never reaches a player build.
 
