@@ -1,6 +1,8 @@
 # Testing report
 
-State on 26 December 2026. Nothing here was tested in Unity, with a camera or with a person.
+State on 26 December 2026, commit `405215c`. Nothing here was tested in Unity, with a camera or with a
+person. The runs: [rules-ci](https://github.com/muazramzii/MoveRush/actions/runs/51812605588), [backend-ci](https://github.com/muazramzii/MoveRush/actions/runs/51812605597),
+[compose-smoke](https://github.com/muazramzii/MoveRush/actions/runs/51812605661), [security](https://github.com/muazramzii/MoveRush/actions/runs/51812605617).
 
 | Suite | Tests | Result | Runs in |
 | --- | --- | --- | --- |
