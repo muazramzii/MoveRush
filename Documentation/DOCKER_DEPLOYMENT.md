@@ -27,7 +27,7 @@ Linux and macOS use `sh scripts/server.sh` with the same commands.
 
 Never add `-v` to `docker compose down`: it deletes the database.
 
-`restore` replaces the current data. It also brings back accounts that were deleted after the
+`restore` replaces the current data. A damaged file is refused, and the old data stays. A restore also brings back accounts that were deleted after the
 backup was made, so keep backups only as long as the deletion promise to players allows.
 
 ## Reaching it from a TV or phone

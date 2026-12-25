@@ -29,7 +29,7 @@ Base path `/api/v1`, JSON only. Set `MOVERUSH_EXPOSE_DOCS=true` for the generate
 ```
 
 `code` is stable and meant for translation. Invalid fields are named under `fields`, never with
-their value. 429 and 503 carry `Retry-After`.
+their value. 429 and 503 carry `Retry-After`. Signed-in calls share 120 requests a minute per account.
 
 ## Sign-in
 

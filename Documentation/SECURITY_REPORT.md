@@ -21,6 +21,8 @@ be treated as friendly competition, not as proof.
 | Forged, expired or unsigned tokens | Fixed algorithm, issuer, audience and key identifier |
 | Stolen refresh token | Single use; reuse ends the session |
 | Guessing passwords | Argon2id, attempts limited per address, same answer for unknown users |
+| Names or password hashes in error logs | Unexpected database errors are logged without values |
+| One account flooding the service | 120 requests a minute per account |
 | Double rewards | Unique ledger key; five parallel claims pay once |
 | Forgotten protection on a new endpoint | A test calls every endpoint without a token |
 

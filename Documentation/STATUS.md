@@ -11,7 +11,7 @@ Live handoff. Update it with every pull request. States: **Verified** (evidence 
 | B — Motion slice | Not started | The webcam exists; the runtime needs the editor from Gate A |
 | C — Original game experience | Not started | Needs the editor; Blender is not installed |
 | D — Audio and competition rules | Rules verified, rest not started | [COIN_SPRINT_RULES.md](COIN_SPRINT_RULES.md): 1,000 courses proven reachable and 40 stored runs, both in `rules-ci`. Not connected to the scene, no audio |
-| E — Backend, online, Docker | Server verified locally, game client not started | 144 tests against PostgreSQL; `smoke --full`, restart, backup and restore run on Docker. No public server. [API](API_DOCUMENTATION.md), [Docker](DOCKER_DEPLOYMENT.md), [security](SECURITY_REPORT.md) |
+| E — Backend, online, Docker | Server verified locally, game client not started | 149 tests against PostgreSQL; `smoke --full`, restart, backup and restore run on Docker. No public server. [API](API_DOCUMENTATION.md), [Docker](DOCKER_DEPLOYMENT.md), [security](SECURITY_REPORT.md) |
 | F — Release candidate | Not started | Depends on A to E |
 | G — Expansion | Not started | After F |
 
