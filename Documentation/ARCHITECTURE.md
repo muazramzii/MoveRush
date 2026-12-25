@@ -2,6 +2,8 @@
 
 ## Assemblies
 
+An arrow points to the assembly that is used.
+
 ```mermaid
 flowchart BT
     subgraph free[No engine reference, tested in CI]
