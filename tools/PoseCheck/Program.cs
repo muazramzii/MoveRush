@@ -74,6 +74,8 @@ namespace MoveRush.Tools.PoseCheck
                     return InFront(networks, 1f, time => (time - 11) * 0.7);
                 case "in-front-close":
                     return InFront(networks, 1.6f, time => (time - 10) * 1.5);
+                case "in-front-child":
+                    return InFront(networks, 0.7f, time => (time - 10) * 1.5, stops: false);
                 case "in-the-way":
                     return InFront(networks, 1.2f, time => Math.Min((time - 9) * 2.5, Math.Max(0, (time - 14) * 2.5)));
                 case "normal":
@@ -135,14 +137,19 @@ namespace MoveRush.Tools.PoseCheck
         {
             var player = new SyntheticPlayer();
             player.March(3, 100, 130, 0.35f, 0.06f);
-            var session = new Session(networks, player, NormalNoise) { Stranger = stranger };
+            var session = new Session(networks, player, NormalNoise)
+            {
+                Stranger = stranger,
+                IsStrangerBehind = true
+            };
             return (session, StartWithoutPractice(session, 45)
                 && Reported(session, Array.Empty<MotionGesture>())
                 && session.Seen.Flow.Stage == MotionStage.Running);
         }
 
         // Somebody walks past in front. The player only marches, and shows every gesture after that.
-        private static (Session, bool) InFront(NetworkProcess networks, float scale, Func<double, double> walk)
+        private static (Session, bool) InFront(
+            NetworkProcess networks, float scale, Func<double, double> walk, bool stops = true)
         {
             var player = new SyntheticPlayer();
             player.March(3, 100, 120, 0.35f, 0.04f);
@@ -150,10 +157,16 @@ namespace MoveRush.Tools.PoseCheck
             player.Hop = Jumps(26.5);
             player.Squat = SyntheticPlayer.Pulse(28.5, 0.4, 0.6f);
             var stranger = new SyntheticPlayer { Scale = scale, Walk = time => (float)walk(time) };
+            if (scale < 1f)
+            {
+                // The feet of somebody small are still a little below those of the player.
+                stranger.Hop = _ => (-0.9f, -0.9f);
+            }
+
             var session = new Session(networks, player, NormalNoise) { Stranger = stranger };
             return (session, StartWithoutPractice(session, 30)
                 && Performed(session, EachOnce)
-                && session.Seen.Stages.Contains(MotionStage.Lost)
+                && session.Seen.Stages.Contains(MotionStage.Lost) == stops
                 && session.Seen.Flow.Stage == MotionStage.Running);
         }
 

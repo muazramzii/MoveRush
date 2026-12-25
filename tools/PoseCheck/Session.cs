@@ -53,6 +53,9 @@ namespace MoveRush.Tools.PoseCheck
         /// <summary>What it would see with perfect ones.</summary>
         public Track Drawn { get; }
 
+        /// <summary>True when the player covers the other person, false for the opposite.</summary>
+        public bool IsStrangerBehind { get; set; }
+
         /// <summary>Pictures without a pose, because somebody was in the way.</summary>
         public int Covered { get; private set; }
 
@@ -115,8 +118,7 @@ namespace MoveRush.Tools.PoseCheck
         {
             // Whoever is painted later covers the others.
             var figures = new List<float>();
-            bool isBehind = Stranger != null && Stranger.Scale < player.Scale;
-            if (isBehind)
+            if (Stranger != null && IsStrangerBehind)
             {
                 AddStranger(figures);
             }
@@ -127,7 +129,7 @@ namespace MoveRush.Tools.PoseCheck
                 Add(figures, player, drawn);
             }
 
-            if (Stranger != null && !isBehind)
+            if (Stranger != null && !IsStrangerBehind)
             {
                 AddStranger(figures);
             }

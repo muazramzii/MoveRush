@@ -35,6 +35,7 @@ passed.
 | `stranger` | The same, while somebody walks past behind the player |
 | `in-front` | Somebody walks past in front. They may not control the game, and after a countdown every gesture works again |
 | `in-front-slow`, `in-front-close` | The same with a slow person, and with one so close that they do not fit into the picture |
+| `in-front-child` | The same with somebody small. They do not hide enough of the player, so the run goes on |
 | `in-the-way` | The same with somebody who stops in front of the player for five seconds |
 | `normal`, `noisy`, `far` | Each gesture once while marching: usual picture, strong noise, distant player |
 | `mirrored`, `on-its-side` | The same with a mirrored picture and with a camera turned by 90 degrees |
