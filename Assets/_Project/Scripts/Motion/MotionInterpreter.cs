@@ -11,6 +11,8 @@ namespace MoveRush.Motion
     public sealed class MotionInterpreter
     {
         private const float NeutralHeight = 0.12f;
+        private const float NeutralLean = 0.16f;
+        private const float NeutralRadius = 0.15f;
 
         private readonly MotionSettings settings;
         private readonly BodyBaseline baseline;
@@ -20,6 +22,7 @@ namespace MoveRush.Motion
         private readonly CrouchDetector crouches;
         private readonly MarchDetector march;
         private readonly OneEuroFilter side;
+        private readonly OneEuroFilter lean;
         private readonly OneEuroFilter rise;
         private readonly OneEuroFilter shoulderRise;
         private readonly OneEuroFilter feetRise;
@@ -30,6 +33,7 @@ namespace MoveRush.Motion
         private double lastLegs = double.NegativeInfinity;
         private double neutralSince = double.NaN;
         private double waitingSince = double.NaN;
+        private float neutralSide;
         private float sideShift;
         private float heightShift;
 
@@ -46,6 +50,7 @@ namespace MoveRush.Motion
             crouches = new CrouchDetector(settings, baseline.HeightSway);
             march = new MarchDetector(settings);
             side = NewFilter();
+            lean = NewFilter();
             rise = NewFilter();
             shoulderRise = NewFilter();
             feetRise = NewFilter();
@@ -140,6 +145,7 @@ namespace MoveRush.Motion
             bool legs = tracking.LegsVisible;
             var body = new BodySignals(
                 side.Add(raw.Side, bodySeconds),
+                lean.Add(raw.Lean, bodySeconds),
                 rise.Add(raw.Rise, bodySeconds),
                 shoulderRise.Add(raw.ShoulderRise, bodySeconds),
                 legs ? feetRise.Add(raw.FeetRise, Elapsed(lastLegs, frame.Time)) : 0f,
@@ -183,6 +189,8 @@ namespace MoveRush.Motion
             return lane;
         }
 
+        // Standing upright and still is the neutral stance, not standing on the exact spot of the
+        // calibration: nobody finds that again. The spot becomes the new middle.
         private void WaitForNeutral(in BodySignals body, double time)
         {
             if (double.IsNaN(waitingSince))
@@ -190,19 +198,30 @@ namespace MoveRush.Motion
                 waitingSince = time;
             }
 
-            if (Math.Abs(body.Side) > settings.laneExit || Math.Abs(body.Rise) > NeutralHeight)
+            float torso = baseline.Posture.Torso;
+            bool standing = Math.Abs(body.Lean) <= NeutralLean
+                && Math.Abs(body.Rise) <= NeutralHeight
+                && Math.Abs(sideShift + (body.Side * torso)) <= settings.driftLimit * torso;
+            if (!standing)
             {
                 neutralSince = double.NaN;
                 NeedsCalibration |= time - waitingSince >= settings.neutralPatience;
                 return;
             }
 
-            if (double.IsNaN(neutralSince))
+            // Measured over the whole wait: the speed between two poses is mostly noise.
+            if (double.IsNaN(neutralSince) || Math.Abs(body.Side - neutralSide) > NeutralRadius)
             {
+                neutralSide = body.Side;
                 neutralSince = time;
             }
 
-            IsReady = time - neutralSince >= settings.neutralHold;
+            if (time - neutralSince >= settings.neutralHold)
+            {
+                sideShift += body.Side * torso;
+                side.Reset();
+                IsReady = true;
+            }
         }
 
         // People wander while they march. The middle follows slowly, but only while the body stands
@@ -234,6 +253,7 @@ namespace MoveRush.Motion
         private void ResetFilters()
         {
             side.Reset();
+            lean.Reset();
             rise.Reset();
             shoulderRise.Reset();
             feetRise.Reset();

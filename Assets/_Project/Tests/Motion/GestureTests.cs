@@ -179,6 +179,26 @@ namespace MoveRush.Tests.Motion
         }
 
         [Test]
+        public void UnsteadyModelDoesNotHideMovements([Values(0.01f, 0.015f)] float noise)
+        {
+            for (int seed = 0; seed < 20; seed++)
+            {
+                var player = new SyntheticPlayer(seed)
+                {
+                    Noise = noise,
+                    Lean = SyntheticPlayer.Pulse(3, 0.3, 0.6f),
+                    Hop = SyntheticPlayer.Jump(5, 0.4f),
+                    Squat = SyntheticPlayer.Pulse(7, 0.4, 0.6f)
+                };
+                player.March(0, 9, 130, 0.3f, 0.06f);
+                Assert.That(
+                    new MotionSession(player).Until(9).Gestures,
+                    Is.EqualTo(new[] { Right, Jump, Crouch }),
+                    $"seed {seed}");
+            }
+        }
+
+        [Test]
         public void EverySensitivityRecognisesClearMovements([Values] MotionSensitivity sensitivity)
         {
             var player = new SyntheticPlayer

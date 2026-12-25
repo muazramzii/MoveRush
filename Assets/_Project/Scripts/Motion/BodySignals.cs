@@ -9,9 +9,11 @@ namespace MoveRush.Motion
     public readonly struct BodySignals
     {
         /// <summary>Creates a set of signals.</summary>
-        public BodySignals(float side, float rise, float shoulderRise, float feetRise, float legLead)
+        public BodySignals(
+            float side, float lean, float rise, float shoulderRise, float feetRise, float legLead)
         {
             Side = side;
+            Lean = lean;
             Rise = rise;
             ShoulderRise = shoulderRise;
             FeetRise = feetRise;
@@ -23,6 +25,12 @@ namespace MoveRush.Motion
         /// them, so one signal covers both ways of asking for a lane.
         /// </summary>
         public float Side { get; }
+
+        /// <summary>
+        /// How far the shoulders are beside the hips. Unlike <see cref="Side"/> it stays zero for
+        /// someone who stands upright in another place.
+        /// </summary>
+        public float Lean { get; }
 
         /// <summary>How far the hips are above their normal height.</summary>
         public float Rise { get; }
@@ -55,6 +63,7 @@ namespace MoveRush.Motion
             float right = now.RightFoot - normal.RightFoot;
             return new BodySignals(
                 (now.ShoulderX - normal.ShoulderX - sideShift) / torso,
+                (now.ShoulderX - now.HipX - (normal.ShoulderX - normal.HipX)) / torso,
                 (now.HipY - normal.HipY - heightShift) / torso,
                 (now.ShoulderY - normal.ShoulderY - heightShift) / torso,
                 (Math.Min(left, right) - heightShift) / torso,
