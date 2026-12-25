@@ -51,7 +51,7 @@ namespace MoveRush.Network
                     return await SendOnceAsync(request, accessToken, attempt, cancel);
                 }
                 catch (ApiException error) when (
-                    request.IsRepeatable && error.IsTemporary && attempt <= settings.quickRetries)
+                    request.IsRepeatable && IsWorthRepeating(error) && attempt <= settings.quickRetries)
                 {
                     pause = backoff.Next(
                         attempt, settings.firstPause, settings.longestQuickPause, error.RetryAfter);
@@ -89,6 +89,12 @@ namespace MoveRush.Network
                         request.Method, request.Route, attempt, time.Now - start, failure));
                 }
             }
+        }
+
+        // After a full timeout the player has waited long enough.
+        private static bool IsWorthRepeating(ApiException error)
+        {
+            return error.IsTemporary && error.Kind != FailureKind.Timeout;
         }
 
         private static JObject Interpret(HttpReply reply)

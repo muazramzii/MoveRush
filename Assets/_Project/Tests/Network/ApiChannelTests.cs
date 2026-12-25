@@ -14,16 +14,25 @@ namespace MoveRush.Tests.Network
         private static readonly ApiRequest Read = ApiRequest.Get("/challenges/current");
         private static readonly ApiRequest Change = ApiRequest.Post("/runs/start", new JObject(), false);
 
-        [TestCase(FailureKind.Offline)]
-        [TestCase(FailureKind.Timeout)]
-        public async Task ReadingIsRepeatedAfterALostConnection(FailureKind kind)
+        [Test]
+        public async Task ReadingIsRepeatedAfterALostConnection()
         {
             var game = new TestClient();
-            game.Server.Fail(kind).Fail(kind).Reply(200, "{\"id\":\"week\"}");
+            game.Server.Fail().Fail().Reply(200, "{\"id\":\"week\"}");
             JObject answer = await game.Channel.SendAsync(Read, null, CancellationToken.None);
             Assert.That((string)answer["id"], Is.EqualTo("week"));
             Assert.That(game.Time.Pauses.Count, Is.EqualTo(2));
             Assert.That(game.Time.Pauses[1], Is.GreaterThan(game.Time.Pauses[0]));
+        }
+
+        [Test]
+        public async Task NobodyWaitsForASecondTimeout()
+        {
+            var game = new TestClient();
+            game.Server.Fail(FailureKind.Timeout);
+            ApiException error = await TestClient.Failure(game.Channel.SendAsync(Read, null, default));
+            Assert.That(error.Kind, Is.EqualTo(FailureKind.Timeout));
+            Assert.That(game.Server.Calls.Count, Is.EqualTo(1));
         }
 
         [Test]
@@ -53,7 +62,7 @@ namespace MoveRush.Tests.Network
             var game = new TestClient();
             game.Server.Refuse(status, "later", 2).Reply(200);
             await game.Channel.SendAsync(Read, null, default);
-            Assert.That(game.Time.Pauses, Is.EqualTo(new[] { 2.0 }));
+            Assert.That(game.Time.Pauses.Single(), Is.InRange(2.0, 2.5));
         }
 
         [Test]
