@@ -64,6 +64,7 @@ def best_run(db: Session, board: Board, player_id: uuid.UUID) -> uuid.UUID | Non
             RunResult.challenge_id == board.challenge_id,
             RunResult.division == board.division,
             RunResult.status == "accepted",
+            RunResult.coins > 0,
         )
         .order_by(RunResult.coins.desc(), RunResult.cleared.desc(), RunResult.accepted_at)
         .limit(1)

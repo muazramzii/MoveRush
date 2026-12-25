@@ -6,7 +6,7 @@ from sqlalchemy import Engine, text
 
 from tests.conftest import Account, FakeClock
 from tests.golden import RUNS
-from tests.ranked import play
+from tests.ranked import finish, play, start
 
 LOW, HIGH = sorted(RUNS[10:12], key=lambda run: run.coins)
 
@@ -84,6 +84,15 @@ def test_players_can_hide_and_still_see_their_best(
     result = play(engine, clock, account, HIGH)
     assert (result["rank"], result["personal_best"]) == (None, True)
     assert names(account) == []
+
+
+def test_a_run_without_coins_is_no_personal_best(account: Account, clock: FakeClock) -> None:
+    ticket = start(account)
+    clock.advance(seconds=121)
+    body = {"ticket": ticket["ticket"], "ruleset_version": 1, "events": []}
+    result = finish(account, ticket, body).json()
+    assert (result["status"], result["coins"]) == ("accepted", 0)
+    assert (result["rank"], result["personal_best"]) == (None, False)
 
 
 def test_paging_and_nearby_ranks(
