@@ -88,6 +88,9 @@ namespace MoveRush.Motion
         /// </summary>
         public float stepLead = 0.06f;
 
+        /// <summary>Further lead needed per torso length of lean, because leaning moves the legs a little.</summary>
+        public float leanLead = 0.15f;
+
         /// <summary>Steps that follow faster than this are shaking, not marching.</summary>
         public float shortestStep = 0.18f;
 

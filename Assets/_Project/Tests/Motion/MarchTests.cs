@@ -56,6 +56,20 @@ namespace MoveRush.Tests.Motion
         }
 
         [Test]
+        public void LeaningIsNoStep([Values(-0.6f, 0.6f)] float lean)
+        {
+            // Through the real network the legs of somebody who leans differ by up to 0.09.
+            var player = new SyntheticPlayer
+            {
+                Lean = SyntheticPlayer.Pulse(1, 0.3, lean),
+                Legs = time => (SyntheticPlayer.Pulse(1, 0.3, 0.09f)(time), 0f)
+            };
+            MotionSession session = new MotionSession(player).Until(4);
+            Assert.That(session.Gestures.Count(), Is.EqualTo(1));
+            Assert.That(session.Paces.Max(item => item.Pace), Is.Zero);
+        }
+
+        [Test]
         public void StoppingEndsThePaceSoon()
         {
             var player = new SyntheticPlayer();

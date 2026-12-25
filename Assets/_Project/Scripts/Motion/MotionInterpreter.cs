@@ -159,7 +159,7 @@ namespace MoveRush.Motion
 
             if (legs)
             {
-                march.Update(body.LegLead, frame.Time, seconds);
+                march.Update(body.LegLead, body.Lean, frame.Time, seconds);
                 if (!crouches.IsHeld && jumps.Update(body, rise.Speed, frame.Time))
                 {
                     crouches.Interrupt();

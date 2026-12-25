@@ -53,11 +53,13 @@ namespace MoveRush.Motion.Detection
 
         /// <summary>Evaluates one pose.</summary>
         /// <param name="legLead">How much higher the left leg is than the right one.</param>
+        /// <param name="lean">How far the shoulders are beside the hips.</param>
         /// <param name="time">Time of the pose.</param>
         /// <param name="seconds">Time since the previous pose.</param>
-        public void Update(float legLead, double time, float seconds)
+        public void Update(float legLead, float lean, double time, float seconds)
         {
-            int leg = legLead >= lead ? 1 : legLead <= -lead ? -1 : 0;
+            float needed = lead + (settings.leanLead * Math.Abs(lean));
+            int leg = legLead >= needed ? 1 : legLead <= -needed ? -1 : 0;
             if (leg != 0)
             {
                 lastLifted = time;
