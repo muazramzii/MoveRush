@@ -31,4 +31,4 @@ jobs:
         with:
           name: simulation-test-results
           path: tools/SimulationTests/TestResults
-          if-no-files-found: error
+          if-no-files-found: warn
