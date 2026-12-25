@@ -147,5 +147,34 @@ namespace MoveRush.Tests.Simulation
             Assert.IsFalse(trace.TryAdd(5, RunCommand.Jump), "A tick holds a bounded number of commands.");
             Assert.IsFalse(trace.TryAdd(4, RunCommand.Jump), "Time must not run backwards.");
         }
+
+        /// <summary>A stored trace comes back unchanged.</summary>
+        [Test]
+        public void StoredTraceComesBack()
+        {
+            RunTrace trace = new RunTrace();
+            trace.TryAdd(0, RunCommand.PaceStart);
+            trace.TryAdd(5999, RunCommand.Slide);
+            Assert.IsTrue(RunTrace.TryDecode(trace.Encode(), out RunTrace read));
+            Assert.AreEqual(trace.Encode(), read.Encode());
+            Assert.IsTrue(RunTrace.TryDecode(string.Empty, out read) && read.Entries.Count == 0);
+        }
+
+        /// <summary>A damaged trace is refused as a whole.</summary>
+        [TestCase("5")]
+        [TestCase("5:")]
+        [TestCase(":3")]
+        [TestCase("5:3,")]
+        [TestCase("5:9")]
+        [TestCase("-5:3")]
+        [TestCase("6000:3")]
+        [TestCase("7:3,5:3")]
+        [TestCase("5: 3")]
+        [TestCase("99999999999:3")]
+        public void DamagedTraceIsRefused(string text)
+        {
+            Assert.IsFalse(RunTrace.TryDecode(text, out RunTrace trace));
+            Assert.IsNull(trace);
+        }
     }
 }
