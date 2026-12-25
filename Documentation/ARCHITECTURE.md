@@ -90,7 +90,8 @@ in [PHASE2.md](../PHASE2.md).
 
 JSON in `Application.persistentDataPath`, written to a temporary file first and then swapped. The
 previous file stays as `.bak` and is used when the main file cannot be read. `SaveFile` carries a schema
-version for later migrations.
+version for later migrations. In the editor, `MoveRush > Save Data` shows where the file is, logs its
+contents or deletes it.
 
 ## Configuration
 
