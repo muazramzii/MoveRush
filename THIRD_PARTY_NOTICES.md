@@ -28,6 +28,9 @@ Licences as stated by the installed packages, read from the running container on
 psycopg is used as an unchanged library, which the LGPL allows without affecting the server's own
 code. Whoever passes on the image has to pass on its licence text too.
 
+The image is built on the official Python image, so it also contains Python 3.12 (PSF-2.0) and Debian 13
+packages under their own licences, listed in `/usr/share/doc` inside the image.
+
 PostgreSQL runs from its official image under the PostgreSQL License.
 
 ## Tests only
