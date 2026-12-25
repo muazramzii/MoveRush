@@ -1,0 +1,45 @@
+name: compose-smoke
+
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - server/**
+      - scripts/**
+      - compose.yaml
+      - .env.example
+      - .github/workflows/compose-smoke.yml
+  pull_request:
+    paths: *paths
+
+permissions:
+  contents: read
+
+concurrency:
+  group: compose-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Start the stack
+        run: |
+          sh scripts/server.sh init
+          sh scripts/server.sh up
+      - name: Play one ranked run
+        run: sh scripts/server.sh smoke --full
+      - name: Restart without losing the database
+        run: |
+          before=$(docker compose exec -T db psql -U moverush -Atc 'SELECT id, seed FROM challenges')
+          sh scripts/server.sh down
+          sh scripts/server.sh up
+          after=$(docker compose exec -T db psql -U moverush -Atc 'SELECT id, seed FROM challenges')
+          test -n "$before" && test "$before" = "$after"
+      - name: Back up and restore
+        run: sh scripts/server.sh restore "$(sh scripts/server.sh backup)"
+      - name: Logs
+        if: failure()
+        run: docker compose logs
