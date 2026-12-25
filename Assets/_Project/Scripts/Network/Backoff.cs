@@ -30,8 +30,9 @@ namespace MoveRush.Network
         {
             int doublings = Math.Min(Math.Max(failures - 1, 0), MostDoublings);
             double seconds = Math.Min(first * Math.Pow(2, doublings), longest);
-            seconds *= 1 - (RandomPart * random.NextDouble());
-            return TimeSpan.FromSeconds(Math.Max(seconds, wanted?.TotalSeconds ?? 0));
+            double part = RandomPart * random.NextDouble();
+            return TimeSpan.FromSeconds(
+                Math.Max(seconds * (1 - part), (wanted?.TotalSeconds ?? 0) * (1 + part)));
         }
     }
 }
