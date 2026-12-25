@@ -49,7 +49,7 @@ namespace MoveRush.Motion
         public float jumpFeet = 0.08f;
 
         /// <summary>Least upward speed of the hips at take-off, per second.</summary>
-        public float jumpSpeed = 0.8f;
+        public float jumpSpeed = 1.4f;
 
         /// <summary>Longest time that landing may absorb before a low body is a crouch.</summary>
         public float landing = 0.35f;

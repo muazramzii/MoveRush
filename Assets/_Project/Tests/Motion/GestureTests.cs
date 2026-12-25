@@ -129,8 +129,11 @@ namespace MoveRush.Tests.Motion
         {
             // Someone who walks away from a low camera rises in the picture.
             Func<double, float> rise = SyntheticPlayer.Pulse(1, 0.5, 0.35f, 1.5);
-            var player = new SyntheticPlayer { Hop = time => (rise(time), rise(time)) };
-            Assert.That(new MotionSession(player).Until(6).Gestures, Is.Empty);
+            for (int seed = 0; seed < 40; seed++)
+            {
+                var player = new SyntheticPlayer(seed) { Hop = time => (rise(time), rise(time)) };
+                Assert.That(new MotionSession(player).Until(6).Gestures, Is.Empty, $"seed {seed}");
+            }
         }
 
         [Test]
