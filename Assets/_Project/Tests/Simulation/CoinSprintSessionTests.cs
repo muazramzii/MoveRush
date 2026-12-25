@@ -60,7 +60,9 @@ namespace MoveRush.Tests.Simulation
             session.Advance(0.2);
             int tick = session.Run.Tick;
             session.SetPaused(true);
+            Assert.AreEqual(60, session.PauseLeft, 1e-9);
             session.Advance(30);
+            Assert.AreEqual(30, session.PauseLeft, 1e-9);
             Assert.IsFalse(session.Press(RunCommand.Left));
             Assert.AreEqual(tick, session.Run.Tick);
             Assert.AreEqual(1, session.Trace.Entries.Count);
@@ -81,6 +83,7 @@ namespace MoveRush.Tests.Simulation
             }
 
             Assert.AreEqual(RankingIssue.PausedTooLong, session.Issue);
+            Assert.AreEqual(0, session.PauseLeft);
             Assert.IsTrue(session.Press(RunCommand.Left));
         }
 

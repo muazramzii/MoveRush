@@ -39,6 +39,9 @@ namespace MoveRush.Simulation.CoinSprint
         /// <summary>True while the clock of the run stands still.</summary>
         public bool IsPaused { get; private set; }
 
+        /// <summary>Seconds of pause left before the run stops counting. Show them during a pause.</summary>
+        public double PauseLeft => Math.Max(LongestPause - paused, 0);
+
         /// <summary>Why the run no longer counts, or none.</summary>
         public RankingIssue Issue { get; private set; }
 
