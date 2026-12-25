@@ -1,0 +1,34 @@
+name: rules-ci
+
+# Engine-independent rules only. A green result here says nothing about the Unity import, scenes or
+# player build: those need a licensed editor and are tracked in Documentation/STATUS.md.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rules-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  simulation-tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Test
+        working-directory: tools/SimulationTests
+        run: dotnet test --logger "trx;LogFileName=simulation.trx"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: simulation-test-results
+          path: tools/SimulationTests/TestResults
+          if-no-files-found: error
