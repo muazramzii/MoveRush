@@ -46,6 +46,17 @@ namespace MoveRush.Tests.Motion
         }
 
         [Test]
+        public void TheSameLegCanStartAgainAfterAPause()
+        {
+            Func<double, float> first = SyntheticPlayer.Pulse(1, 0, 0.3f);
+            Func<double, float> second = SyntheticPlayer.Pulse(4, 0, 0.3f);
+            var player = new SyntheticPlayer { Legs = time => (first(time) + second(time), 0f) };
+            MotionSession session = new MotionSession(player).Until(4.3);
+            Assert.That(session.Paces.Where(item => item.Time > 3 && item.Time < 4).Max(item => item.Pace), Is.Zero);
+            Assert.That(session.Interpreter.IsMarching, Is.True);
+        }
+
+        [Test]
         public void ShakingOneLegDoesNotKeepRunning()
         {
             var player = new SyntheticPlayer

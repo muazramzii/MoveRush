@@ -72,6 +72,9 @@ namespace MoveRush.Motion
         /// <summary>Without a step for this long the player has stopped.</summary>
         public float longestStep = 1.1f;
 
+        /// <summary>After standing on both feet for this long, either leg may start.</summary>
+        public float standingStill = 1f;
+
         /// <summary>Pace that the first step gives at once, from 0 to 1.</summary>
         public float firstStepPace = 0.4f;
 

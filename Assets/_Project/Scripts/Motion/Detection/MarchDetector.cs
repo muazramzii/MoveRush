@@ -14,6 +14,7 @@ namespace MoveRush.Motion.Detection
         private readonly MotionSettings settings;
         private int leadingLeg;
         private double lastChange;
+        private double lastLifted;
         private double lastStep;
         private float interval;
 
@@ -39,6 +40,7 @@ namespace MoveRush.Motion.Detection
         {
             leadingLeg = 0;
             lastChange = double.NegativeInfinity;
+            lastLifted = double.NegativeInfinity;
             Stop();
             Pace = 0f;
         }
@@ -50,6 +52,16 @@ namespace MoveRush.Motion.Detection
         public void Update(float legLead, double time, float seconds)
         {
             int leg = legLead >= settings.stepLead ? 1 : legLead <= -settings.stepLead ? -1 : 0;
+            if (leg != 0)
+            {
+                lastLifted = time;
+            }
+            else if (time - lastLifted >= settings.standingStill)
+            {
+                // After a real pause either leg may start again.
+                leadingLeg = 0;
+            }
+
             if (leg != 0 && leg != leadingLeg)
             {
                 leadingLeg = leg;
