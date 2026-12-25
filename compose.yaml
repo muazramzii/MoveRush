@@ -1,0 +1,63 @@
+# Local MoveRush backend. Create .env first: scripts/server.ps1 init or scripts/server.sh init.
+name: moverush
+
+x-service: &service
+  logging:
+    driver: json-file
+    options: { max-size: 10m, max-file: "3" }
+  security_opt: ["no-new-privileges:true"]
+
+x-app: &app
+  <<: *service
+  build: ./server
+  image: moverush-api:local
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  environment:
+    MOVERUSH_DATABASE_URL: postgresql+psycopg://moverush:${MOVERUSH_DB_PASSWORD:?run the init command first}@db:5432/moverush
+    MOVERUSH_JWT_KEYS: ${MOVERUSH_JWT_KEYS:?run the init command first}
+    MOVERUSH_EXPOSE_DOCS: ${MOVERUSH_EXPOSE_DOCS:-false}
+
+services:
+  db:
+    <<: *service
+    image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: moverush
+      POSTGRES_DB: moverush
+      POSTGRES_PASSWORD: ${MOVERUSH_DB_PASSWORD:?run the init command first}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      # Over TCP: during first start the server briefly answers on its socket only.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "moverush", "-d", "moverush"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    mem_limit: 512m
+
+  migrate:
+    <<: *app
+    command: ["alembic", "upgrade", "head"]
+    restart: "no"
+    healthcheck: { disable: true }
+    depends_on:
+      db: { condition: service_healthy }
+    mem_limit: 256m
+
+  api:
+    <<: *app
+    restart: unless-stopped
+    ports:
+      - "${MOVERUSH_BIND:-127.0.0.1}:${MOVERUSH_PORT:-8420}:8000"
+    depends_on:
+      db: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
+    # Room for four parallel password hashes of 64 MiB each.
+    mem_limit: 768m
+
+volumes:
+  db-data:
