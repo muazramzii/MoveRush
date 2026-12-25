@@ -43,7 +43,6 @@ namespace MoveRush.Motion.BlazePose
         private const float Leap = 0.2f;
         private const double Growth = 0.02;
         private const double GrowthPerSecond = 0.7;
-        private const double LongestStep = 0.2;
 
         // The place follows slow wandering, but not a person who walks.
         private const double PlaceTime = 4.0;
@@ -148,8 +147,7 @@ namespace MoveRush.Motion.BlazePose
                 return true;
             }
 
-            if (seconds <= LongestStep
-                && Math.Abs(Across(body, before)) >= Leap * Torso * before.Size
+            if (Math.Abs(Across(body, before)) >= Leap * Torso * before.Size
                 && body.Size >= before.Size * (1.0 + Growth + (GrowthPerSecond * seconds)))
             {
                 IsCovered = true;

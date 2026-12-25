@@ -124,7 +124,7 @@ namespace MoveRush.Motion.BlazePose
                 frame.Time = time;
             }
 
-            body = isPlayer ? next : guard.Place;
+            body = next;
             Area = guard.Beside(body);
             IsSearching = true;
             return isPlayer;
