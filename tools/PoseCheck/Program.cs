@@ -1,0 +1,176 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using MoveRush.Motion;
+using MoveRush.Motion.Flow;
+using MoveRush.Tests.Motion;
+
+namespace MoveRush.Tools.PoseCheck
+{
+    /// <summary>Usage: PoseCheck python networks.py models scenario [picture.png]</summary>
+    internal static class Program
+    {
+        // Difference in pace that a player would hardly notice.
+        private const double PaceTolerance = 0.1;
+
+        // Camera noise as a share of full brightness.
+        private const float NormalNoise = 0.02f;
+
+        private static readonly MotionGesture[] EachOnce =
+        {
+            MotionGesture.Right, MotionGesture.Left, MotionGesture.Jump, MotionGesture.Crouch
+        };
+
+        private static int Main(string[] arguments)
+        {
+            string name = arguments[3];
+            using var networks = new NetworkProcess(arguments[0], arguments[1], arguments[2]);
+            (Session session, bool passed) = Play(name, networks);
+            if (arguments.Length > 4)
+            {
+                networks.Save(arguments[4]);
+            }
+
+            Console.WriteLine($"{(passed ? "PASSED" : "FAILED")} {name}: {session.Pictures} pictures, searched in {session.Searches}");
+            Console.WriteLine("  stages    " + string.Join(" ", session.Seen.Stages));
+            Console.WriteLine("  gestures  " + Describe(session.Seen.Gestures));
+            Console.WriteLine("  perfect   " + Describe(session.Drawn.Gestures));
+            if (session.Seen.Paces.Count > 0)
+            {
+                Console.WriteLine($"  pace      average {session.Seen.Paces.Average():0.00}, perfect {session.Drawn.Paces.Average():0.00}");
+                Console.WriteLine("  " + string.Join("\n  ", session.Errors()));
+            }
+
+            return passed ? 0 : 1;
+        }
+
+        private static (Session Session, bool Passed) Play(string name, NetworkProcess networks)
+        {
+            switch (name)
+            {
+                case "whole-way":
+                    return WholeWay(networks);
+                case "feet-cut-off":
+                    return FeetCutOff(networks);
+                case "marching":
+                    return Marching(networks, null);
+                case "standing":
+                    return EachGesture(networks, new SyntheticPlayer(), NormalNoise, false);
+                case "stranger":
+                    return Marching(networks, new SyntheticPlayer
+                    {
+                        Scale = 0.75f,
+                        Walk = time => (float)(((time * 0.35) % 6) - 3)
+                    });
+                case "normal":
+                    return EachGesture(networks, new SyntheticPlayer(), NormalNoise);
+                case "mirrored":
+                    return EachGesture(networks, new SyntheticPlayer { PictureMirrored = true }, NormalNoise);
+                case "on-its-side":
+                    return EachGesture(networks, new SyntheticPlayer { CameraOnItsSide = true, Scale = 0.6f }, NormalNoise);
+                case "far":
+                    return EachGesture(networks, new SyntheticPlayer { Scale = 0.6f }, NormalNoise);
+                case "noisy":
+                    return EachGesture(networks, new SyntheticPlayer(), 0.1f);
+                default:
+                    throw new ArgumentException("Unknown scenario: " + name);
+            }
+        }
+
+        // Calibration, all movements in practice, a run, leaving the room and coming back.
+        private static (Session, bool) WholeWay(NetworkProcess networks)
+        {
+            var player = new SyntheticPlayer();
+            player.March(8, 100, 120, 0.35f, 0.04f);
+            player.Lean = Sum(
+                SyntheticPlayer.Pulse(3.5, 0.3, 0.6f),
+                SyntheticPlayer.Pulse(4.5, 0.3, -0.6f),
+                SyntheticPlayer.Pulse(17, 0.3, 0.6f),
+                SyntheticPlayer.Pulse(18.5, 0.3, -0.6f),
+                SyntheticPlayer.Pulse(33, 0.3, -0.6f));
+            player.Hop = Jumps(6, 20.5);
+            player.Squat = Sum(SyntheticPlayer.Pulse(7, 0.4, 0.6f), SyntheticPlayer.Pulse(22.5, 0.4, 0.6f));
+            player.Hidden = time => time > 25 && time < 26.5;
+
+            var session = new Session(networks, player, NormalNoise);
+            session.Until(11);
+            bool practised = session.Seen.Flow.Practised == PracticeMoves.All;
+            bool started = Start(session);
+            session.Until(35);
+            return (session, practised && started
+                && Reported(session, EachOnce.Append(MotionGesture.Left))
+                && session.Seen.Stages.Contains(MotionStage.Lost)
+                && session.Seen.Flow.Stage == MotionStage.Running);
+        }
+
+        private static (Session, bool) EachGesture(NetworkProcess networks, SyntheticPlayer player, float noise, bool marches = true)
+        {
+            if (marches)
+            {
+                player.March(3, 100, 120, 0.35f, 0.04f);
+            }
+
+            player.Lean = Sum(SyntheticPlayer.Pulse(9, 0.3, 0.6f), SyntheticPlayer.Pulse(10.5, 0.3, -0.6f));
+            player.Hop = Jumps(12.5);
+            player.Squat = SyntheticPlayer.Pulse(14.5, 0.4, 0.6f);
+            var session = new Session(networks, player, noise);
+            return (session, StartWithoutPractice(session, 17) && Reported(session, EachOnce));
+        }
+
+        private static (Session, bool) Marching(NetworkProcess networks, SyntheticPlayer stranger)
+        {
+            var player = new SyntheticPlayer();
+            player.March(3, 100, 130, 0.35f, 0.06f);
+            var session = new Session(networks, player, NormalNoise) { Stranger = stranger };
+            return (session, StartWithoutPractice(session, 45)
+                && Reported(session, Array.Empty<MotionGesture>())
+                && session.Seen.Flow.Stage == MotionStage.Running);
+        }
+
+        private static (Session, bool) FeetCutOff(NetworkProcess networks)
+        {
+            var session = new Session(networks, new SyntheticPlayer { Hop = _ => (-0.55f, -0.55f) }, NormalNoise);
+            session.Until(6);
+            return (session, session.Seen.Flow.Search.Baseline == null
+                && session.Seen.Flow.Search.Issue == CalibrationIssue.LegsNotVisible);
+        }
+
+        private static bool StartWithoutPractice(Session session, double end)
+        {
+            session.Until(4);
+            session.Seen.Flow.EndPractice();
+            session.Drawn.Flow.EndPractice();
+            while (session.Now < 5.8 && !(session.Seen.Flow.CanStart && session.Drawn.Flow.CanStart))
+            {
+                session.Until(session.Now + (Session.FrameTime / 2));
+            }
+
+            bool started = Start(session);
+            session.Until(end);
+            return started;
+        }
+
+        private static bool Start(Session session)
+        {
+            session.Drawn.Flow.StartRun(session.Now);
+            return session.Seen.Flow.StartRun(session.Now);
+        }
+
+        private static bool Reported(Session session, IEnumerable<MotionGesture> expected) =>
+            session.Seen.Gestures.Select(entry => entry.Gesture).SequenceEqual(expected)
+            && Math.Abs(session.Seen.Paces.Average() - session.Drawn.Paces.Average()) <= PaceTolerance;
+
+        private static Func<double, float> Sum(params Func<double, float>[] parts) =>
+            time => parts.Sum(part => part(time));
+
+        private static Func<double, (float, float)> Jumps(params double[] times)
+        {
+            Func<double, (float Hips, float Feet)>[] jumps =
+                times.Select(time => SyntheticPlayer.Jump(time, 0.5f)).ToArray();
+            return time => (jumps.Sum(jump => jump(time).Hips), jumps.Sum(jump => jump(time).Feet));
+        }
+
+        private static string Describe(List<(MotionGesture Gesture, double Time)> gestures) =>
+            string.Join(", ", gestures.Select(entry => $"{entry.Gesture} {entry.Time:0.00}"));
+    }
+}

@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Shows a drawn, moving figure to the real pose networks and lets the game's own code judge it. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <ProjectAssets>$(MSBuildThisFileDirectory)../../Assets/_Project</ProjectAssets>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="$(ProjectAssets)/Scripts/Motion/**/*.cs" LinkBase="Motion" />
+    <Compile Include="$(ProjectAssets)/Tests/Motion/SyntheticPlayer.cs" LinkBase="Tests" />
+  </ItemGroup>
+
+</Project>
