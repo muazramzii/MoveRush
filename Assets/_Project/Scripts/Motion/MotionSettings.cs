@@ -19,6 +19,9 @@ namespace MoveRush.Motion
         /// <summary>Least number of good poses for the calibration.</summary>
         public int calibrationPoses = 24;
 
+        /// <summary>Time to get ready before a run starts or goes on.</summary>
+        public float countdown = 3f;
+
         /// <summary>Least confidence for shoulders and hips.</summary>
         public float torsoConfidence = 0.5f;
 
