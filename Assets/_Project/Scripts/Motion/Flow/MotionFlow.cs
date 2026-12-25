@@ -12,6 +12,7 @@ namespace MoveRush.Motion.Flow
         private readonly PracticeLog practice = new PracticeLog();
 
         private MotionInterpreter interpreter;
+        private string device;
         private bool paused;
         private double countdownEnds;
 
@@ -58,16 +59,21 @@ namespace MoveRush.Motion.Flow
 
         private bool IsControlling => Stage == MotionStage.Running || Stage == MotionStage.Practice;
 
-        /// <summary>Reports the camera. A camera that comes back may stand somewhere else.</summary>
+        /// <summary>
+        /// Reports the camera. One that comes back, or another one, may stand somewhere else, so the
+        /// player is measured again.
+        /// </summary>
         /// <param name="status">Current state.</param>
-        public void SetCamera(CameraStatus status)
+        /// <param name="name">Name of the device in use.</param>
+        public void SetCamera(CameraStatus status, string name = null)
         {
-            if (status == Camera)
+            if (status == Camera && name == device)
             {
                 return;
             }
 
             Camera = status;
+            device = name;
             if (status == CameraStatus.Working)
             {
                 Recalibrate();

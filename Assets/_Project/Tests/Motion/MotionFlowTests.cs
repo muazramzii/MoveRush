@@ -361,6 +361,18 @@ namespace MoveRush.Tests.Motion
         }
 
         [Test]
+        public void AnotherCameraMeasuresAgain()
+        {
+            var session = new FlowSession(new SyntheticPlayer());
+            session.Flow.SetCamera(CameraStatus.Working, "front");
+            session.Until(MotionStage.Practice);
+            session.Flow.SetCamera(CameraStatus.Working, "front");
+            Assert.That(session.Flow.Stage, Is.EqualTo(MotionStage.Practice));
+            session.Flow.SetCamera(CameraStatus.Working, "side");
+            Assert.That(session.Flow.Stage, Is.EqualTo(MotionStage.Searching));
+        }
+
+        [Test]
         public void EndedRunDoesNotStartAgainByItself()
         {
             var player = new SyntheticPlayer();
