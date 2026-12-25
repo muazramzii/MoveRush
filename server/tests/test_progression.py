@@ -1,0 +1,133 @@
+import threading
+from typing import Any
+
+import pytest
+from sqlalchemy import Engine
+
+from app.services.progression import level_for
+from tests.conftest import Account, FakeClock
+from tests.golden import GUIDED, RUNS
+from tests.ranked import finish, play, start, submission, use_seed
+
+STORED = GUIDED[0]
+
+
+def progress(account: Account) -> dict[str, Any]:
+    body: dict[str, Any] = account.get("/me/progress").json()
+    return body
+
+
+def missions(account: Account) -> dict[str, dict[str, Any]]:
+    return {item["id"]: item for item in account.get("/missions").json()}
+
+
+@pytest.mark.parametrize(("xp", "level"), [(0, 1), (99, 1), (100, 2), (399, 2), (400, 3), (900, 4)])
+def test_levels(xp: int, level: int) -> None:
+    assert level_for(xp) == level
+
+
+def test_a_run_pays_once(account: Account, engine: Engine, clock: FakeClock) -> None:
+    use_seed(engine, account, STORED.seed)
+    ticket = start(account)
+    clock.advance(seconds=121)
+    for _ in range(3):
+        assert finish(account, ticket, submission(ticket, STORED)).status_code == 200
+    state = progress(account)
+    assert state["wallet_coins"] == STORED.coins // 10
+    assert state["xp"] > 0
+    assert state["version"] == 1
+
+
+def test_payouts_stop_after_a_few_runs_a_day(
+    account: Account, engine: Engine, clock: FakeClock
+) -> None:
+    for _ in range(6):
+        play(engine, clock, account, STORED)
+    assert progress(account)["wallet_coins"] == 5 * (STORED.coins // 10)
+    clock.advance(days=1)
+    play(engine, clock, account, STORED)
+    assert progress(account)["wallet_coins"] == 6 * (STORED.coins // 10)
+
+
+def test_unranked_runs_pay_nothing(account: Account, clock: FakeClock) -> None:
+    ticket = start(account, "motion")
+    clock.advance(seconds=121)
+    events: list[dict[str, Any]] = [{"seq": 1, "tick": 0, "kind": "pace_start"}]
+    events += [{"seq": n, "tick": n * 5, "kind": "jump"} for n in range(2, 12)]
+    body = {"ticket": ticket["ticket"], "ruleset_version": 1, "events": events}
+    assert finish(account, ticket, body).json()["status"] == "unranked"
+    assert progress(account)["wallet_coins"] == 0
+    assert missions(account)["first_run"]["progress"] == 0
+
+
+def test_mission_rewards_are_paid_once(account: Account, engine: Engine, clock: FakeClock) -> None:
+    early = account.post("/missions/first_run/claim")
+    assert (early.status_code, early.json()["error"]["code"]) == (409, "mission_incomplete")
+    play(engine, clock, account, STORED)
+    before = progress(account)["wallet_coins"]
+
+    statuses: list[int] = []
+    barrier = threading.Barrier(5)
+
+    def claim() -> None:
+        barrier.wait()
+        statuses.append(account.post("/missions/first_run/claim").status_code)
+
+    threads = [threading.Thread(target=claim) for _ in range(5)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+
+    assert statuses == [200] * 5
+    assert progress(account)["wallet_coins"] == before + 50
+    assert missions(account)["first_run"]["claimed"] is True
+
+
+def test_days_count_once_and_need_not_be_consecutive(
+    account: Account, engine: Engine, clock: FakeClock
+) -> None:
+    play(engine, clock, account, RUNS[12])
+    play(engine, clock, account, RUNS[13])
+    assert missions(account)["three_days"]["progress"] == 1
+    clock.advance(days=2)
+    play(engine, clock, account, RUNS[14])
+    clock.advance(days=1)
+    play(engine, clock, account, RUNS[15])
+    assert missions(account)["three_days"]["progress"] == 3
+
+    owned = {item["cosmetic_id"] for item in account.get("/me/inventory").json()}
+    assert "trail_aurora" not in owned
+    assert account.post("/missions/three_days/claim").status_code == 200
+    owned = {item["cosmetic_id"] for item in account.get("/me/inventory").json()}
+    assert "trail_aurora" in owned
+
+
+def test_a_finished_mission_waits_after_the_week(
+    account: Account, engine: Engine, clock: FakeClock
+) -> None:
+    play(engine, clock, account, STORED)
+    season = missions(account)["first_run"]["season_id"]
+    clock.advance(days=7)
+    waiting = [i for i in account.get("/missions").json() if i["season_id"] == season]
+    assert [item["id"] for item in waiting] == ["first_run"]
+    path = f"/missions/first_run/claim?season_id={season}"
+    assert account.post(path).json()["claimed"] is True
+    assert account.post("/missions/nothing/claim").status_code == 404
+
+
+def test_only_owned_items_fit_and_only_in_their_slot(account: Account) -> None:
+    def equip(slot: str, cosmetic: str | None) -> Any:
+        return account.post("/me/equipment", {"slot": slot, "cosmetic_id": cosmetic})
+
+    def worn() -> set[str]:
+        items = account.get("/me/inventory").json()
+        return {item["cosmetic_id"] for item in items if item["equipped"]}
+
+    assert worn() == set()
+    assert equip("trail", "trail_spark").status_code == 200
+    assert worn() == {"trail_spark"}
+    assert equip("trail", "trail_aurora").json()["error"]["code"] == "cosmetic_not_owned"
+    assert equip("outfit", "trail_spark").status_code == 409
+    assert equip("trail", None).status_code == 200
+    assert worn() == set()

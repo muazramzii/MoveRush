@@ -148,6 +148,7 @@ def finish(
     body: RunSubmission,
     identity: IdentityDep,
     db: SessionDep,
+    settings: SettingsDep,
     now: NowDep,
 ) -> RunOutcome:
     if any(event.seq != index for index, event in enumerate(body.events, start=1)):
@@ -155,6 +156,7 @@ def finish(
 
     result, created = runs.finish_run(
         db,
+        settings,
         now,
         identity.player.id,
         run_id,

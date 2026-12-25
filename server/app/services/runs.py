@@ -13,6 +13,7 @@ from app.errors import ApiError
 from app.models import Challenge, RunResult, RunSession, Season
 from app.security import hash_token, new_opaque_token
 from app.services.challenges import current_challenge
+from app.services.progression import reward_run
 from app.simulation.coin_sprint import (
     DURATION_MS,
     RULESET_VERSION,
@@ -59,6 +60,7 @@ def start_run(
 
 def finish_run(
     db: Session,
+    settings: Settings,
     now: datetime,
     player_id: uuid.UUID,
     run_id: uuid.UUID,
@@ -116,6 +118,8 @@ def finish_run(
     )
     db.add(result)
     db.flush()
+    if status == "accepted":
+        reward_run(db, settings, now, result)
     return result, True
 
 

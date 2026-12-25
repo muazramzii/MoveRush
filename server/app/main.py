@@ -12,7 +12,7 @@ from app.db import build_engine
 from app.errors import install_error_handlers
 from app.middleware import RequestMiddleware, configure_logging
 from app.rate_limit import RateLimiter
-from app.routers import auth, health, leaderboards, me, runs
+from app.routers import auth, health, leaderboards, me, progression, runs
 
 API_VERSION = "0.1.0"
 
@@ -45,7 +45,7 @@ def create_app(settings: Settings | None = None, clock: Clock = system_clock) ->
     app.include_router(health.router)
 
     api = APIRouter(prefix="/api/v1")
-    for module in (auth, me, runs, leaderboards):
+    for module in (auth, me, runs, leaderboards, progression):
         api.include_router(module.router)
     app.include_router(api)
     return app

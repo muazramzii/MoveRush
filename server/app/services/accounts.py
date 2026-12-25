@@ -20,6 +20,7 @@ from app.security import (
     new_opaque_token,
     verify_password,
 )
+from app.services.progression import grant_starters
 
 
 @dataclass(frozen=True, slots=True)
@@ -46,6 +47,7 @@ def register(
         db.flush()
     except IntegrityError as error:
         raise name_conflict(error) from error
+    grant_starters(db, now, player.id)
     return player, _open_session(db, settings, now, player.id)
 
 
