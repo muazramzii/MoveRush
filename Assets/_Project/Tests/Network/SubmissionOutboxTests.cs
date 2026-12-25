@@ -236,7 +236,7 @@ namespace MoveRush.Tests.Network
                 }
 
                 return Task.FromResult(new HttpReply(200, Accepted("a")));
-            });
+            }).Fail();
             await outbox.SendDueAsync(default);
             Assert.That(verdicts.Count(verdict => verdict.RunId == "a"), Is.EqualTo(1));
         }
