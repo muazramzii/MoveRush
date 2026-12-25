@@ -1,0 +1,32 @@
+# Changelog
+
+Nothing has been released yet. There is no build and no version tag, because the project has not been
+opened in the Unity editor. Each entry links the pull request with the details.
+
+## Unreleased
+
+### Added
+
+- Foundation and keyboard runner: state machine, save system, lanes, jump, slide, coins, obstacles.
+  Type-checked only.
+- EditMode tests for the rules ([#2](https://github.com/muazramzii/MoveRush/pull/2)).
+- Coin Sprint: fixed course, integer rules, replay from a command trace
+  ([#6](https://github.com/muazramzii/MoveRush/pull/6)).
+- Ranked backend with accounts, weekly challenge, replay check, leaderboards, progression and Docker
+  stack ([#8](https://github.com/muazramzii/MoveRush/pull/8)).
+- Recognition of leaning, jumping, crouching and marching from body poses
+  ([#10](https://github.com/muazramzii/MoveRush/pull/10)).
+- Online client with sign-in, ranked runs, a waiting list for lost connections and leaderboards
+  ([#12](https://github.com/muazramzii/MoveRush/pull/12)).
+- The way from the camera to a run, with practice, countdown and recovery, and a real-time Coin Sprint
+  that records its trace ([#14](https://github.com/muazramzii/MoveRush/pull/14)).
+
+### Fixed
+
+- Resuming a paused run reset it, the combo bonus never reached the score, and obstacle density never
+  rose ([#4](https://github.com/muazramzii/MoveRush/pull/4)).
+
+### Security
+
+- Editor pin moved to 6000.0.58f2 because of CVE-2025-59489
+  ([#4](https://github.com/muazramzii/MoveRush/pull/4)).

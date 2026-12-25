@@ -102,7 +102,8 @@ people, so these numbers only show that the rules do what they are meant to do.
 ## Still to do
 
 1. Camera access with permission, device choice and release of the camera when it is not needed.
-2. A pose model behind an interface, after checking its licence, Windows support and packaging.
+2. The pose model behind an interface. BlazePose through Unity's Inference Engine is chosen but not
+   proven ([D14](DECISIONS.md)).
 3. Connection to `IInputProvider`, and screens for the stages.
 4. At least 20 repetitions of each gesture by several consenting people, with misses and false
    triggers counted, and the thresholds adjusted to the result.

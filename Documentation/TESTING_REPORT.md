@@ -1,0 +1,43 @@
+# Testing report
+
+State on 26 December 2026, commit `405215c`. Nothing here was tested in Unity, with a camera or with a
+person. The runs: [rules-ci](https://github.com/muazramzii/MoveRush/actions/runs/51812605588), [backend-ci](https://github.com/muazramzii/MoveRush/actions/runs/51812605597),
+[compose-smoke](https://github.com/muazramzii/MoveRush/actions/runs/51812605661), [security](https://github.com/muazramzii/MoveRush/actions/runs/51812605617).
+
+| Suite | Tests | Result | Runs in |
+| --- | --- | --- | --- |
+| Motion | 173 | Passed | `rules-ci` |
+| Network client | 107 | Passed | `rules-ci` |
+| Network client against the running server | 3 | Passed | `compose-smoke` |
+| Coin Sprint, score and game states | 95 | Passed | `rules-ci` |
+| Server against PostgreSQL | 149 | Passed | `backend-ci` |
+| Docker stack: health, a ranked run, restart, backup, restore | Script | Passed | `compose-smoke` |
+| EditMode tests that need Unity | — | **Never run** | Editor |
+| PlayMode, Windows build | — | **Do not exist** | Editor |
+
+One more test is skipped on purpose. It writes the stored Coin Sprint runs and is started by hand.
+
+## Commands
+
+```powershell
+docker run --rm -v "${PWD}:/repo" -w /repo/tools/SimulationTests mcr.microsoft.com/dotnet/sdk:8.0-alpine dotnet test
+```
+
+The server and the stack: [DOCKER_DEPLOYMENT.md](DOCKER_DEPLOYMENT.md). The client against a running
+server: [API_DOCUMENTATION.md](API_DOCUMENTATION.md#game-client).
+
+## Checks on the tests
+
+Faults were put into the code on purpose to see whether a test fails. Faults that went unnoticed led to
+new tests or to the removal of code that did nothing.
+
+| Part | Faults |
+| --- | --- |
+| Motion | 22 |
+| Network client | 27 |
+| Way from the camera to the run | 33 |
+
+## What the numbers do not say
+
+Movements in the motion tests are drawn, and people are less tidy. The delays in
+[AI_MOTION_GUIDE.md](AI_MOTION_GUIDE.md) leave out the camera, the pose model and the display.

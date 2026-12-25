@@ -78,3 +78,22 @@ The plan asks for a transient calibration in one place and for a stored profile 
 in memory. Measuring takes two seconds, while a camera or a player that moved in the meantime would
 make a stored one wrong without anybody noticing. Camera choice and sensitivity are settings and can
 be stored.
+
+## D14 — BlazePose through Unity's Inference Engine, to be proven in the editor
+
+Compared on 26 December 2026 from the publishers' own pages, without running either.
+
+| | Unity Inference Engine 2.6.1 with BlazePose | MediaPipeUnityPlugin 0.16.3 |
+| --- | --- | --- |
+| Editor | 6000.0 and later | 2022.3 and later |
+| Windows | Unity's own compute, also on the graphics card | Processor only, "experimental" |
+| Size | 15 MB detector and 5.5, 13 or 55 MB landmark model | 290 MB package |
+| Licence | Models Apache-2.0, package Unity's terms | MIT, with Apache-2.0 parts |
+| Work for us | Steps around the two networks: crop, decode, follow | Ready-made pose task |
+
+The first one is the plan because it is smaller, comes from the engine's maker and leaves the processor
+to the game. The plugin is the fallback. The choice counts only after the "full" model ran on the
+reference computer with a measured delay. Sources:
+[models](https://huggingface.co/unity/inference-engine-blaze-pose),
+[package](https://docs.unity3d.com/Packages/com.unity.ai.inference@latest),
+[plugin](https://github.com/homuler/MediaPipeUnityPlugin).
