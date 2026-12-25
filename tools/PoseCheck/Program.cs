@@ -164,6 +164,7 @@ namespace MoveRush.Tools.PoseCheck
 
         private static bool Reported(Session session, IEnumerable<MotionGesture> expected) =>
             session.Seen.Gestures.Select(entry => entry.Gesture).SequenceEqual(expected)
+            && session.Seen.Paces.Count > 0
             && Math.Abs(session.Seen.Paces.Average() - session.Drawn.Paces.Average()) <= PaceTolerance;
 
         private static Func<double, float> Sum(params Func<double, float>[] parts) =>
