@@ -39,6 +39,7 @@ namespace MoveRush.Tests.Network
             BoardPage page = await Open(game, store).GetPageAsync(Week, default);
             Assert.That(page.IsStale, Is.True);
             Assert.That(page.Fetched, Is.EqualTo(fetched));
+            Assert.That(page.ChallengeId, Is.EqualTo("week"));
             Assert.That(page.Entries.Single().DisplayName, Is.EqualTo("Runner"));
         }
 

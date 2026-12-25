@@ -79,6 +79,7 @@ namespace MoveRush.Network.Boards
         private static BoardPage ReadPage(JObject source, DateTimeOffset fetched, bool isStale)
         {
             return new BoardPage(
+                Json.OptionalText(source, "challenge_id"),
                 BoardEntry.ReadList(source, "items"),
                 Json.OptionalText(source, "next_cursor"),
                 fetched,
