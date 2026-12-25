@@ -148,7 +148,13 @@ namespace MoveRush.Network.Runs
             }
             catch (ApiException error) when (error.Kind == FailureKind.SignedOut)
             {
-                // Not the fault of the run. It is sent when the player signs in again.
+                // Usually the sign-in has ended, and the run waits for the player to come back. If the
+                // player is still signed in, the server refuses even fresh tokens.
+                if (IsMine(run))
+                {
+                    Postpone(run, error);
+                }
+
                 return false;
             }
             catch (ApiException error) when (error.IsTemporary || error.Code == "run_too_early")

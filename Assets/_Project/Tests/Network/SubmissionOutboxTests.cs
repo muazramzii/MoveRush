@@ -308,6 +308,17 @@ namespace MoveRush.Tests.Network
         }
 
         [Test]
+        public async Task RefusedFreshTokenIsNotTriedWithoutAPause()
+        {
+            SubmissionOutbox outbox = Open();
+            outbox.Add(Run("a"));
+            game.Server.Refuse(401, "invalid_token")
+                .Reply(200, ScriptedServer.TokenAnswer(2)).Refuse(401, "invalid_token");
+            await outbox.SendDueAsync(default);
+            Assert.That(outbox.NextAttempt, Is.GreaterThan(game.Time.Now));
+        }
+
+        [Test]
         public async Task ForgottenRunsAreGivenUp()
         {
             SubmissionOutbox outbox = Open();
