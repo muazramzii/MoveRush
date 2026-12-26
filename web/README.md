@@ -27,6 +27,14 @@ flowchart LR
 | `src/ui` | Screens, texts in Malay and English |
 | `e2e` | Browser tests with a drawn person as the camera |
 
+## A release
+
+1. Set the version in `package.json` with `npm version --no-git-tag-version 1.2.3`, and turn "Unreleased" in
+   [CHANGELOG.md](../CHANGELOG.md) into an entry for it.
+2. After the merge, tag that commit of `main` with `v1.2.3` and push the tag.
+3. `release` tests and packs the game and makes a **draft** with a zip and its checksum.
+4. Try the zip in front of a real camera, then publish the draft on GitHub.
+
 ## Commands
 
 | Command | Does |

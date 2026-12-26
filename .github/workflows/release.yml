@@ -1,0 +1,94 @@
+name: release
+
+# A tag makes a draft. The owner tries it in front of a real camera and publishes it by hand.
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
+      - web/scripts/release.mjs
+      - web/server.mjs
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: web
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      name: ${{ steps.package.outputs.name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Only release what is part of main
+        if: github.ref_type == 'tag'
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+      - run: npm audit --audit-level=high
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - run: npm run e2e -- --cpu
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: browser-screenshots
+          path: web/e2e/out
+          if-no-files-found: ignore
+      - name: Package
+        id: package
+        env:
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: |
+          name=$(node scripts/release.mjs $TAG)
+          cd release
+          zip -qr "$name.zip" "$name"
+          sha256sum "$name.zip" > "$name.zip.sha256"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+      - name: Start the game from the package
+        env:
+          NAME: ${{ steps.package.outputs.name }}
+        run: |
+          mkdir /tmp/try && cd /tmp/try && unzip -q "$GITHUB_WORKSPACE/web/release/$NAME.zip" && cd "$NAME"
+          node server.mjs & server=$!
+          timeout 20 sh -c 'until curl -fs http://127.0.0.1:8080/health; do sleep 1; done'
+          curl -fsS http://127.0.0.1:8080/ | grep -q MoveRush
+          curl -fsS -o /dev/null http://127.0.0.1:8080/pose/pose_landmarker_lite.task
+          kill $server
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: |
+            web/release/*.zip
+            web/release/*.sha256
+            web/release/notes.md
+
+  draft:
+    if: github.ref_type == 'tag'
+    needs: package
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Make a draft release
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: ${{ needs.package.outputs.name }}
+        run: |
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name release --dir files
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --draft --prerelease \
+            --title "MoveRush ${GITHUB_REF_NAME#v}" --notes-file files/notes.md files/*.zip files/*.sha256

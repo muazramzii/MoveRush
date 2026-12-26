@@ -69,5 +69,10 @@ const server = createServer((request, response) => {
 });
 
 const port = Number(process.env.PORT ?? 8080);
+server.on('error', error => {
+  const isTaken = error.code === 'EADDRINUSE';
+  console.error(isTaken ? `Port ${port} is in use. Set another one in the variable PORT and start again.` : error);
+  process.exit(1);
+});
 server.listen(port, process.env.HOST ?? '127.0.0.1', () => console.log(`MoveRush on port ${port}, ${files.size} files`));
 for (const signal of ['SIGTERM', 'SIGINT']) process.on(signal, () => server.close(() => process.exit(0)));

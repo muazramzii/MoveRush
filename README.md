@@ -43,7 +43,8 @@ screen.
 | The game in the browser, with camera and 3D picture ([more](web/README.md)) | Tested with a drawn figure instead of a person | CI, speed by hand ([numbers](Documentation/POSE_BENCHMARK.md)) |
 | Camera access, pose model inside Unity | Not started | — |
 | Coin Sprint, the ranked mode ([rules](Documentation/COIN_SPRINT_RULES.md)) | Rules, real time and replay tested | CI |
-| Online client ([API](Documentation/API_DOCUMENTATION.md)) | Tested against the running server, no screens | CI |
+| Weekly challenge in the browser, with accounts and leaderboards ([API](Documentation/API_DOCUMENTATION.md#browser-client)) | Tested in Chrome through the Docker stack | CI |
+| Online client for Unity ([API](Documentation/API_DOCUMENTATION.md#game-client)) | Tested against the running server, no screens | CI |
 | Server with weekly challenge and leaderboards ([Docker](Documentation/DOCKER_DEPLOYMENT.md)) | Tested, runs locally, not public | CI |
 | Keyboard runner in Unity ([details](PHASE2.md)) | Written, never run | Type check only |
 | Malaysian worlds, more characters, music | Not started | — |
