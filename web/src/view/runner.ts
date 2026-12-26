@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { blend, cheering, ducking, jumping, running, stumbling, waiting, type BodyPose } from './poses';
-import { ball, box, build, cut, limb, matt, rod, type Part } from './shapes';
+import { matt } from './material';
+import { ball, box, build, cut, limb, rod, type Part } from './shapes';
 
 export interface Outfit {
   readonly skin: string;

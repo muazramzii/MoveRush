@@ -6,6 +6,8 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 export interface Part {
   readonly shape: THREE.BufferGeometry;
   readonly color: THREE.ColorRepresentation;
+  /** Colour at the upper end of the shape, before it is turned. The colour flows from one to the other. */
+  readonly top?: THREE.ColorRepresentation;
   readonly at?: readonly [number, number, number];
   readonly turn?: readonly [number, number, number];
   readonly scale?: readonly [number, number, number];
@@ -13,27 +15,34 @@ export interface Part {
 
 const helper = new THREE.Object3D();
 
-export function paint(shape: THREE.BufferGeometry, color: THREE.ColorRepresentation): THREE.BufferGeometry {
-  const { r, g, b } = new THREE.Color(color);
-  const { count } = shape.getAttribute('position');
-  const colors = new Float32Array(count * 3);
-  for (let i = 0; i < count; i++) colors.set([r, g, b], i * 3);
+export function paint(shape: THREE.BufferGeometry, color: THREE.ColorRepresentation, top = color): THREE.BufferGeometry {
+  const [low, high] = [new THREE.Color(color), new THREE.Color(top)];
+  const place = shape.getAttribute('position');
+  const colors = new Float32Array(place.count * 3);
+  shape.computeBoundingBox();
+  const { min, max } = shape.boundingBox!;
+  const mixed = new THREE.Color();
+  for (let i = 0; i < place.count; i++) {
+    mixed.copy(low).lerp(high, (place.getY(i) - min.y) / Math.max(max.y - min.y, 0.0001));
+    colors.set([mixed.r, mixed.g, mixed.b], i * 3);
+  }
   shape.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   return shape;
 }
 
 /** Joins the parts into one shape with its colours in the vertices. The parts are used up. */
 export function build(parts: readonly Part[]): THREE.BufferGeometry {
-  const pieces = parts.map(({ shape, color, at = [0, 0, 0], turn = [0, 0, 0], scale = [1, 1, 1] }) => {
+  const pieces = parts.map(({ shape, color, top, at = [0, 0, 0], turn = [0, 0, 0], scale = [1, 1, 1] }) => {
     helper.position.set(...at);
     helper.rotation.set(...turn);
     helper.scale.set(...scale);
     helper.updateMatrix();
     const piece = shape.index ? shape.toNonIndexed() : shape;
     piece.deleteAttribute('uv');
+    if (!piece.hasAttribute('color')) paint(piece, color, top);
     piece.applyMatrix4(helper.matrix);
     if (piece !== shape) shape.dispose();
-    return piece.hasAttribute('color') ? piece : paint(piece, color);
+    return piece;
   });
   const whole = mergeGeometries(pieces);
   pieces.forEach(piece => piece.dispose());
@@ -98,5 +107,5 @@ export function limb(top: number, bottom: number, length: number, sides = 12): T
   return new THREE.LatheGeometry(outline, sides);
 }
 
-export const matt = (options: THREE.MeshStandardMaterialParameters = {}) =>
-  new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, metalness: 0, ...options });
+/** A box without rounded edges, for everything that is never close. */
+export const slab = (width: number, height: number, depth: number) => new THREE.BoxGeometry(width, height, depth);
