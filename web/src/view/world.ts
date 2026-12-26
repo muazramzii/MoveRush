@@ -27,6 +27,7 @@ export interface World {
   /** What fills a lane here. */
   readonly blocks: readonly BlockKind[];
   readonly dust: string;
+  readonly flecks?: string | null;
   /** Metres from the start to the place that is shown behind the menus. */
   readonly vista: number;
   /** The same for the picture on its card. */

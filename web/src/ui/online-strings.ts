@@ -1,5 +1,9 @@
+/** A day and an hour on the clock of the player. */
+const day = (language: string, date: Date) => new Intl.DateTimeFormat(language, { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }).format(date);
+
 const ms = {
   challenge: 'Cabaran minggu ini',
+  until: (end: Date) => `Minggu ini tamat pada ${day('ms-MY', end)}.`,
   challengeHint: 'Semua pemain berlari di trek yang sama. Kumpul syiling terbanyak sebelum terlanggar atau masa tamat.',
   runCamera: 'Lari dengan kamera',
   runKeyboard: 'Lari dengan papan kekunci',
@@ -64,6 +68,7 @@ export type OnlineStrings = typeof ms;
 
 const en: OnlineStrings = {
   challenge: 'Challenge of the week',
+  until: (end: Date) => `This week ends on ${day('en-GB', end)}.`,
   challengeHint: 'Everybody runs on the same track. Collect the most coins before you hit something or the time is up.',
   runCamera: 'Run with the camera',
   runKeyboard: 'Run with the keyboard',

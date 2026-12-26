@@ -327,9 +327,10 @@ export async function rankedRuns({ open, out }) {
   await press(page, 'Cabaran minggu ini');
   await page.getByText(`Bermain sebagai ${name}`).waitFor();
   await page.getByRole('button', { name: 'Papan kekunci', exact: true }).click();
-  const row = page.getByRole('row', { name });
-  await row.waitFor();
-  assert.match(await row.innerText(), new RegExp(`\\D${best}$`));
+  // The first three stand on the podium, everybody else in a row.
+  const place = page.locator('.podium li, tbody tr').filter({ hasText: name });
+  await place.waitFor();
+  assert.match(await place.innerText(), new RegExp(`\\D${best}(\\D|$)`));
   await page.screenshot({ path: `${out}board.png` });
 
   await press(page, 'Padam akaun');
@@ -339,7 +340,7 @@ export async function rankedRuns({ open, out }) {
   await page.getByRole('button', { name: 'Log masuk untuk berlari' }).waitFor();
   await page.getByRole('button', { name: 'Papan kekunci', exact: true }).click();
   await page.waitForTimeout(500);
-  assert.equal(await row.count(), 0, 'nothing is left on the board');
+  assert.equal(await place.count(), 0, 'nothing is left on the board');
 }
 
 /** Without a server the challenge says so, and a normal run still works. */
@@ -378,7 +379,7 @@ export async function worlds({ open }) {
   await phase(page, 'result');
   await press(page, 'Pilih dunia');
   const coins = await page.evaluate(world => window.moverush.store.bestIn(world).coins, last);
-  await page.locator('.lead .record b').getByText(String(coins), { exact: true }).waitFor();
+  await page.locator('.lead .reward').getByText(`Terbaik di sini: ${coins} syiling`).waitFor();
   assert.deepEqual(page.problems, []);
 }
 
@@ -388,12 +389,13 @@ export async function runners({ open }) {
   const worn = () => page.evaluate(() => (({ runner, skin, headwear }) => ({ runner, skin, headwear }))(window.moverush.store.choices));
   await press(page, 'Pilih pelari');
   await page.locator('.who').first().focus();
-  for (const key of ['ArrowRight', 'ArrowRight', 'Enter', 'ArrowDown', 'Enter', 'ArrowDown', 'Enter']) await page.keyboard.press(key);
+  // The clothes in the row between stay as they are. The others are not open yet.
+  for (const key of ['ArrowRight', 'ArrowRight', 'Enter', 'ArrowDown', 'Enter', 'ArrowDown', 'Enter', 'ArrowDown', 'Enter']) await page.keyboard.press(key);
   const chosen = await worn();
   assert.equal(chosen.runner, 'rafi');
   assert.notEqual(chosen.skin, 'own');
   assert.notEqual(chosen.headwear, 'own');
-  assert.equal(await page.locator('[aria-pressed="true"]').count(), 3);
+  assert.equal(await page.locator('[aria-pressed="true"]').count(), 4);
   await page.reload();
   assert.deepEqual(await worn(), chosen);
   const ends = [];
@@ -532,6 +534,7 @@ async function pretendServer(page) {
   const answers = {
     '/auth/login': { access_token: 'x', refresh_token: null, expires_in: 900, player_id: 'p', display_name: 'Pelari Paling Pantas' },
     '/leaderboards': { items: Array.from({ length: 10 }, (_, index) => entry(index + 1)) },
+    '/challenges/current': { ends_at: '2030-01-07T00:00:00Z' },
     '/leaderboards/me': { me: { rank: 1384, display_name: 'Pelari Paling Pantas', coins: 7 } }
   };
   await page.route('**/api/v1/**', route => route.fulfill({ json: answers[new URL(route.request().url()).pathname.replace('/api/v1', '')] }));
@@ -577,6 +580,7 @@ async function sizes({ open, out }, ...all) {
     await page.getByLabel('Kata laluan').fill('rahsia');
     await page.keyboard.press('Enter');
     await page.getByRole('row', { name: '1384' }).waitFor();
+    await page.getByText('Minggu ini tamat pada').waitFor();
     await check('challenge');
     await press(page, 'Menu utama');
     await press(page, 'Tetapan');
@@ -591,6 +595,50 @@ async function sizes({ open, out }, ...all) {
     assert.deepEqual(page.problems, []);
     await page.context().close();
   }
+}
+
+/** One good run earns the stamp of its world, the second stamp opens new clothes, and both are still there afterwards. */
+export async function stamps({ open, out }) {
+  const page = await open({ choices: { quality: 'low', world: 'sawah' }, viewport: { width: 1366, height: 768 } });
+  const closed = page.locator('.clothes [aria-disabled="true"]');
+  const runWith = async (world, coins) => {
+    await press(page, 'Pilih dunia');
+    await page.locator('.card', { hasText: world }).click();
+    await press(page, 'Main dengan papan kekunci');
+    await phase(page, 'playing', 9000);
+    await page.evaluate(count => (window.moverush.game.session.run.coins = count), coins);
+    await phase(page, 'result', 60000);
+  };
+  await press(page, 'Pilih pelari');
+  assert.equal(await closed.count(), 3);
+  await page.locator('.clothes button', { hasText: 'Bunga raya' }).click({ force: true });
+  assert.equal(await page.evaluate(() => window.moverush.store.choices.outfit), 'own', 'closed clothes stay in the wardrobe');
+  await press(page, 'Selesai');
+
+  await runWith('Sawah Sprint', 0);
+  await page.getByText(/syiling lagi untuk cop Kedah/).waitFor();
+  assert.deepEqual(await page.evaluate(() => window.moverush.store.stamps), []);
+  await press(page, 'Menu utama');
+  await runWith('Sawah Sprint', 40);
+  await page.getByText('Cop baharu: Kedah', { exact: true }).waitFor();
+  assert.equal(await page.getByText('Pakaian baharu').count(), 0);
+  await press(page, 'Menu utama');
+  await runWith('Metro Rush', 41);
+  await page.getByText('Cop baharu: Kuala Lumpur', { exact: true }).waitFor();
+  await page.getByText('Pakaian baharu: Bunga raya').waitFor();
+  await page.waitForTimeout(900);
+  await page.screenshot({ path: `${out}stamp.png` });
+
+  await page.reload();
+  await press(page, 'Pilih dunia');
+  assert.equal(await page.locator('.card .stamp').count(), 2);
+  await press(page, 'Menu utama');
+  await press(page, 'Pilih pelari');
+  assert.equal(await closed.count(), 2);
+  await page.locator('.clothes button', { hasText: 'Bunga raya' }).click();
+  await page.reload();
+  assert.equal(await page.evaluate(() => window.moverush.store.choices.outfit), 'raya');
+  assert.deepEqual(page.problems, []);
 }
 
 export const phones = tools => sizes(tools, [390, 844], [844, 390]);

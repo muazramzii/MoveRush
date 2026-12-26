@@ -1,6 +1,6 @@
 import type { Game, GameEvent } from '../game/game';
 import type { WorldId } from '../view/worlds/plan';
-import { Answers } from './answers';
+import { Answers, type Earned } from './answers';
 import { CUES, type CueName } from './cues';
 import { Mixer, type Volumes } from './mixer';
 import { Music } from './music';
@@ -49,7 +49,7 @@ export class Soundscape {
     this.desk?.mixer.set(this.volumes);
   }
 
-  hear(event: GameEvent, now: number, isRecord: boolean): void {
+  hear(event: GameEvent, now: number, earned: Earned): void {
     const { desk, world, game } = this;
     const { run } = game.session ?? {};
     if (event.type === 'phase') {
@@ -57,7 +57,7 @@ export class Soundscape {
       if (event.phase === 'countdown' && run?.tick === 0) this.bar = 0;
     }
     if (!desk) return;
-    desk.answers.hear(event, now, isRecord);
+    desk.answers.hear(event, now, earned);
     // The run and its first bar begin together.
     if (event.type === 'count') desk.music.prepare(world, this.bar, fullnessOf(run?.pace ?? 0));
   }

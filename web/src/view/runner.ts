@@ -14,6 +14,8 @@ export interface Action {
   readonly progress: number;
   /** From a jog at one to a sprint above it, or the share of a full jump. */
   readonly energy?: number;
+  /** Metres behind the usual place. */
+  readonly back?: number;
 }
 
 const { thigh, shin, ankle, torso, upperArm } = SIZES;
@@ -48,6 +50,11 @@ export class Runner {
   readonly root = new THREE.Group();
   /** Where the feet are, for the shadow and the dust. */
   height = 0;
+  /** Metres that the body stands behind its place. */
+  get back(): number {
+    return this.body.position.z;
+  }
+
   /** Which way the runner looks. Zero is along the way, half a turn is towards the player. */
   facing = 0;
   private readonly body = new THREE.Group();
@@ -206,7 +213,7 @@ class Arm {
   }
 }
 
-function poseOf({ kind, progress, energy }: Action): BodyPose {
+function poseOf({ kind, progress, energy, back }: Action): BodyPose {
   switch (kind) {
     case 'running':
       return running(progress / STRIDE, energy);
@@ -217,7 +224,7 @@ function poseOf({ kind, progress, energy }: Action): BodyPose {
     case 'stumbling':
       return stumbling(progress);
     case 'cheering':
-      return cheering(progress);
+      return cheering(progress, back);
     case 'greeting':
       return greeting(progress);
     case 'raising':

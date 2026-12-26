@@ -85,6 +85,7 @@ export const sawah: WorldPlan = {
   obstacles: { frame: '#5b4030', body: '#1f6f78', cover: '#fff1cf', warning: '#f0573d', light: '#d9a94f' },
   blocks: ['cart', 'crates'],
   dust: '#ead09a',
+  flecks: '#a9c452',
   vista: 74,
   portrait: 74,
   track: { base: '#c9946a', middle: '#d8a77b', line: '#fff8e6', edge: TEAK, pattern: 'earth' },

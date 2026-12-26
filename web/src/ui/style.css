@@ -440,6 +440,15 @@ a {
   background: radial-gradient(ellipse 13% 27% at 50% 50%, #fff1b0 95%, transparent), var(--gold);
 }
 
+.flying {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-size: max(calc(var(--u) * 60), 28px);
+  opacity: 0;
+  pointer-events: none;
+}
+
 .coins.gain b {
   animation: gain 200ms ease-out;
 }

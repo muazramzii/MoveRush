@@ -27,6 +27,7 @@ export class Scenery implements World {
   readonly obstacles: World['obstacles'];
   readonly blocks: World['blocks'];
   readonly dust: string;
+  readonly flecks: string | null;
   readonly vista: number;
   readonly portrait: number;
   private readonly route: Route;
@@ -45,6 +46,7 @@ export class Scenery implements World {
     this.obstacles = plan.obstacles;
     this.blocks = plan.blocks;
     this.dust = plan.dust;
+    this.flecks = plan.flecks ?? null;
     this.vista = plan.vista;
     this.portrait = plan.portrait;
     this.track = new Track(plan.track);

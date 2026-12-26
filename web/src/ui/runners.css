@@ -5,9 +5,13 @@
   gap: max(calc(var(--u) * 16), 8px);
 }
 
+.cast .lead {
+  gap: max(calc(var(--u) * 24), 10px);
+}
+
 .wardrobe {
   display: grid;
-  gap: max(calc(var(--u) * 32), 12px);
+  gap: max(calc(var(--u) * 24), 10px);
 }
 
 .wardrobe fieldset {

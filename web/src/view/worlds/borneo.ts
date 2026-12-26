@@ -63,6 +63,7 @@ export const borneo: WorldPlan = {
   obstacles: { frame: '#5a3f2c', body: '#1f6670', cover: '#fbedcb', warning: '#f0592f', light: '#e9a45d' },
   blocks: ['timber', 'crates'],
   dust: '#dcc7a0',
+  flecks: '#8fbf62',
   vista: 74,
   portrait: 72,
   track: { base: '#b48a62', middle: '#c49b71', line: '#fff6e0', edge: '#e2c79a', pattern: 'earth' },

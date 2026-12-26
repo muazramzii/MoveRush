@@ -48,7 +48,7 @@ export class App {
     this.game = new Game(this.flow, settings);
     this.camera = new Camera(video);
     this.stage = new Stage(canvas, lookOf(this.choices));
-    this.feedback = new Feedback(this.stage);
+    this.feedback = new Feedback(this.stage, (x, y) => this.screens.collect(x, y));
     this.quality = new AdaptiveQuality(({ quality, pixels }) => this.stage.setQuality(quality, pixels));
     const path = `${location.origin}${import.meta.env.BASE_URL}pose`;
     this.tracker = new PoseTracker(video, path, () => new Worker(new URL('./pose/worker.ts', import.meta.url), { type: 'module' }));
@@ -63,7 +63,7 @@ export class App {
       challenge: () => this.openChallenge(),
       settings: () => void this.openSettings(),
       worlds: () => this.openWorlds(),
-      runners: () => this.screens.runners(part => this.change(part)),
+      runners: () => this.screens.runners(this.store.stamps.length, part => this.change(part)),
       home: () => this.goHome(),
       go: () => game.go(),
       skipPractice: () => game.flow.endPractice(),
@@ -233,8 +233,14 @@ export class App {
     } else if (event.type === 'phase') {
       const note = game.isRunOver && game.session ? this.challenge.finish(game.session) : null;
       screens.changePhase(event.phase, event.before, this.store, note);
+      if (event.phase === 'result' && (event.before !== 'crashed' || this.isProud)) this.feedback.celebrate(game.session?.run);
     }
-    this.sound.hear(event, clock(), screens.hasRecord);
+    this.sound.hear(event, clock(), screens.earned);
+  }
+
+  private get isProud(): boolean {
+    const { isRecord, stamp } = this.screens.earned;
+    return isRecord || stamp !== null;
   }
 
   private draw(): void {
@@ -246,7 +252,8 @@ export class App {
     if (game.session) game.session.run.isHeldBack = tracking === 'slow';
     this.screens.update(this.pose, tracking);
     this.sound.update(this.director.world, this.screens.name, now);
-    const crashedFor = this.feedback.crashedFor(game.session?.run, now);
+    // Whoever has earned something gets up again and cheers.
+    const crashedFor = game.phase === 'result' && this.isProud ? null : this.feedback.crashedFor(game.session?.run, now);
     const hasWon = game.isRunOver && crashedFor === null;
     const { demo } = this.screens;
     const { jump, lanes } = this.choices;

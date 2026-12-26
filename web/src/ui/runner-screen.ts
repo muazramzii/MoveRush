@@ -1,10 +1,11 @@
+import { missingStamps } from '../game/stamps';
 import type { Choices } from '../game/store';
-import { CAST, HEADWEAR, lookOf, RUNNER_IDS, SKIN_IDS, SKINS, type LookChoice } from '../view/characters/cast';
+import { CAST, HEADWEAR, lookOf, OUTFIT_IDS, OUTFITS, RUNNER_IDS, SKIN_IDS, SKINS, type LookChoice } from '../view/characters/cast';
 import { button, el } from './dom';
 import type { Strings } from './strings';
 
 /** Chooses who runs. The runner beside the panel is the picture of every choice. */
-export function runnerScreen(t: Strings, choices: Choices, change: (part: Partial<LookChoice>) => void, close: () => void): HTMLElement {
+export function runnerScreen(t: Strings, choices: Choices, stamps: number, change: (part: Partial<LookChoice>) => void, close: () => void): HTMLElement {
   const text = t.cast;
   const name = el('h1');
   const mood = el('p', { class: 'advice' });
@@ -24,13 +25,14 @@ export function runnerScreen(t: Strings, choices: Choices, change: (part: Partia
     mood.textContent = words;
     for (const press of presses) press();
   };
-  const runners = RUNNER_IDS.map(id => {
-    const { jacket, panel, trim } = CAST[id];
+  const cloth = ({ jacket, panel, trim }: { jacket: string; panel: string; trim: string }) => {
     const badge = el('i', { class: 'outfit' });
     badge.style.background = `linear-gradient(118deg, ${jacket} 46%, ${trim} 46% 56%, ${panel} 56%)`;
-    const press = option('who', badge, { runner: id }, () => choices.runner === id);
-    press.append(text.runners[id].name);
-    return press;
+    return badge;
+  };
+  const runners = RUNNER_IDS.map(id => {
+    // The clothes are chosen below, so the name is enough here.
+    return option('who', text.runners[id].name, { runner: id }, () => choices.runner === id);
   });
   const tones = SKIN_IDS.map(id => {
     const press = option('tone', '', { skin: id }, () => lookOf(choices).skin === SKINS[id], text.tones[id]);
@@ -38,6 +40,15 @@ export function runnerScreen(t: Strings, choices: Choices, change: (part: Partia
     return press;
   });
   const wear = HEADWEAR.map(id => option('option', text.headwear[id], { headwear: id }, () => lookOf(choices).headwear === id));
+  const own = option('', '', { outfit: 'own' }, () => choices.outfit === 'own');
+  presses.push(() => own.replaceChildren(cloth(CAST[choices.runner]), el('span', {}, text.outfits.own)));
+  const outfits = OUTFIT_IDS.map(id => {
+    const missing = missingStamps(id, stamps);
+    const press = missing > 0 ? el('button', { attr: { type: 'button', 'aria-disabled': 'true' } }) : option('', '', { outfit: id }, () => choices.outfit === id);
+    press.append(cloth(OUTFITS[id]), el('span', {}, text.outfits[id]));
+    if (missing > 0) press.append(el('small', {}, text.closed(missing)));
+    return press;
+  });
   refresh();
   const group = (title: string, kind: string, options: HTMLElement[]) => el('fieldset', {}, el('legend', {}, title), el('div', { class: kind }, ...options));
   return el(
@@ -51,6 +62,7 @@ export function runnerScreen(t: Strings, choices: Choices, change: (part: Partia
         'div',
         { class: 'wardrobe' },
         el('div', { class: 'team' }, ...runners),
+        group(text.clothes, 'clothes', [own, ...outfits]),
         group(text.skin, 'tones', tones),
         group(text.head, 'options', wear)
       ),

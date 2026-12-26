@@ -2,11 +2,12 @@ import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { CAST, HEADWEAR, lookOf, RUNNER_IDS, SKINS, type LookChoice } from '../src/view/characters/cast';
 import { GATE_CLEARANCE, HURDLE_HEIGHT } from '../src/view/obstacles';
+import { CLEAR } from '../src/view/poses';
 import { Runner, type Action } from '../src/view/runner';
 import { Spring } from '../src/view/spring';
 
 const PICTURE = 1 / 60;
-const dressed = (choice: Partial<LookChoice>) => new Runner(lookOf({ runner: 'ari', skin: 'own', headwear: 'own', ...choice }));
+const dressed = (choice: Partial<LookChoice>) => new Runner(lookOf({ runner: 'ari', skin: 'own', headwear: 'own', outfit: 'own', ...choice }));
 
 /** Moves for a while and returns the space that the body fills. */
 function after(runner: Runner, seconds: number, action: (time: number) => Action): THREE.Box3 {
@@ -27,6 +28,15 @@ describe.each(RUNNER_IDS)('the runner %s', id => {
       lowest = Math.min(lowest, min.y);
     }
     expect(lowest).toBeLessThan(0.05);
+  });
+
+  it('gets up behind the obstacle and not inside it', () => {
+    const runner = dressed({ runner: id });
+    after(runner, 1.5, time => ({ kind: 'stumbling', progress: time }));
+    const sat = runner.back;
+    const { min } = after(runner, 1.5, time => ({ kind: 'cheering', progress: time, back: CLEAR }));
+    expect(runner.back).toBeCloseTo(sat, 1);
+    expect(min.z).toBeGreaterThan(0.8);
   });
 
   it.each(HEADWEAR)('fits below a gate with a %s', headwear => {
@@ -54,8 +64,8 @@ it('gives everybody clothes of their own', () => {
 });
 
 it('wears what was chosen, and what suits the runner without a choice', () => {
-  expect(lookOf({ runner: 'nia', skin: 'dark', headwear: 'scarf' })).toMatchObject({ skin: SKINS.dark, headwear: 'scarf', jacket: CAST.nia.jacket });
-  expect(lookOf({ runner: 'nia', skin: 'own', headwear: 'own' })).toMatchObject({ skin: SKINS.light, headwear: 'band' });
+  expect(lookOf({ runner: 'nia', skin: 'dark', headwear: 'scarf', outfit: 'own' })).toMatchObject({ skin: SKINS.dark, headwear: 'scarf', jacket: CAST.nia.jacket });
+  expect(lookOf({ runner: 'nia', skin: 'own', headwear: 'own', outfit: 'own' })).toMatchObject({ skin: SKINS.light, headwear: 'band' });
 });
 
 it('keeps a spring calm when a picture takes very long', () => {

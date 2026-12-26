@@ -1,8 +1,10 @@
+import { STAMP_COINS } from '../game/stamps';
 import type { Best, Choices } from '../game/store';
 import { OPEN_MODES, type OpenMode } from '../sim/modes';
 import { WORLD_IDS, type WorldId } from '../view/worlds/plan';
 import { button, el, muteButton, optionRow } from './dom';
 import type { Wishes } from './screens';
+import { stamp } from './stamp';
 import type { Strings } from './strings';
 
 /** The wordmark: letters that lean into the run. */
@@ -57,11 +59,11 @@ export function homeScreen(t: Strings, wishes: Wishes, { world, mode, isMuted }:
 }
 
 /** A journey along all worlds. The chosen one is also the picture behind the screen. */
-export function worldScreen(t: Strings, wishes: Wishes, chosen: WorldId, bestOf: (world: WorldId) => Best | null, choose: (world: WorldId) => void): HTMLElement {
+export function worldScreen(t: Strings, wishes: Wishes, chosen: WorldId, stamps: readonly WorldId[], bestOf: (world: WorldId) => Best | null, choose: (world: WorldId) => void): HTMLElement {
   const name = el('h1');
   const place = el('p', { class: 'where' });
   const mood = el('p', { class: 'advice' });
-  const best = el('div');
+  const best = el('div', { class: 'reward' });
   const cards = WORLD_IDS.map(id => {
     const text = t.travel.worlds[id];
     const card = el(
@@ -71,6 +73,7 @@ export function worldScreen(t: Strings, wishes: Wishes, chosen: WorldId, bestOf:
       el('b', {}, text.name),
       el('span', {}, text.place)
     );
+    if (stamps.includes(id)) card.append(stamp(id, true), el('span', { class: 'unseen' }, t.travel.stamp));
     return { id, card };
   });
   let shown: WorldId | null = null;
@@ -81,7 +84,10 @@ export function worldScreen(t: Strings, wishes: Wishes, chosen: WorldId, bestOf:
     name.textContent = text.name;
     place.textContent = `${t.travel.inspired} ${text.place}`;
     mood.textContent = text.mood;
-    best.replaceChildren(...[record(t.travel.best, bestOf(id))].filter(each => each !== null));
+    const hasStamp = stamps.includes(id);
+    const run = bestOf(id);
+    const words = run ? `${t.travel.best}: ${run.coins} ${t.coins}` : t.travel.stamps(stamps.length, WORLD_IDS.length);
+    best.replaceChildren(stamp(id, hasStamp), el('p', {}, el('b', {}, hasStamp ? t.travel.stamp : t.travel.toEarn(STAMP_COINS)), words));
     for (const other of cards) other.card.setAttribute('aria-pressed', String(other.id === id));
     const calm = document.documentElement.classList.contains('calm');
     cards.find(other => other.id === id)?.card.scrollIntoView({ inline: 'center', block: 'nearest', behavior: calm ? 'auto' : 'smooth' });

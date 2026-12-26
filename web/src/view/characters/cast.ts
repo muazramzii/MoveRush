@@ -10,6 +10,18 @@ export const SKINS = { light: '#eec39a', golden: '#d49b6c', brown: '#b0713f', da
 export type SkinId = keyof typeof SKINS;
 export const SKIN_IDS = Object.keys(SKINS) as SkinId[];
 
+/** Clothes in other colours: hibiscus, tiger and firefly. */
+export const OUTFIT_IDS = ['raya', 'rimau', 'kunang'] as const;
+export type OutfitId = (typeof OUTFIT_IDS)[number];
+
+type Colors = Pick<Look, 'jacket' | 'panel' | 'trim' | 'trousers' | 'shoes' | 'sole'>;
+
+export const OUTFITS: Readonly<Record<OutfitId, Colors>> = {
+  raya: { jacket: '#cf2440', panel: '#f7c23c', trim: '#fff1d2', trousers: '#5c1230', shoes: '#f7c23c', sole: '#fff1d2' },
+  rimau: { jacket: '#f3861d', panel: '#211d24', trim: '#fff3dc', trousers: '#211d24', shoes: '#f3861d', sole: '#fff3dc' },
+  kunang: { jacket: '#263a78', panel: '#d9ff57', trim: '#69d0e5', trousers: '#141d40', shoes: '#d9ff57', sole: '#69d0e5' }
+};
+
 export interface Look {
   readonly skin: string;
   readonly hair: string;
@@ -84,11 +96,12 @@ export interface LookChoice {
   readonly runner: RunnerId;
   readonly skin: SkinId | 'own';
   readonly headwear: Headwear | 'own';
+  readonly outfit: OutfitId | 'own';
 }
 
 export const isSame = (one: Look, other: Look) => (Object.keys(one) as (keyof Look)[]).every(part => one[part] === other[part]);
 
-export function lookOf({ runner, skin, headwear }: LookChoice): Look {
+export function lookOf({ runner, skin, headwear, outfit }: LookChoice): Look {
   const { wears, ...own } = CAST[runner];
-  return { ...own, skin: SKINS[skin === 'own' ? wears.skin : skin], headwear: headwear === 'own' ? wears.headwear : headwear };
+  return { ...own, ...(outfit === 'own' ? null : OUTFITS[outfit]), skin: SKINS[skin === 'own' ? wears.skin : skin], headwear: headwear === 'own' ? wears.headwear : headwear };
 }

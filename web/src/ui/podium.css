@@ -1,0 +1,81 @@
+/* The first three of a board, on steps of different height. */
+
+.podium {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: max(calc(var(--u) * 14), 7px);
+  align-items: end;
+  width: 100%;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+
+.podium li {
+  --tone: var(--gold);
+  --high: 170;
+
+  display: grid;
+  grid-row: 1;
+  grid-column: 2;
+  gap: 0.2em;
+}
+
+.podium li:nth-child(2) {
+  --tone: #d5dee0;
+  --high: 122;
+
+  grid-column: 1;
+}
+
+.podium li:nth-child(3) {
+  --tone: #dc9360;
+  --high: 86;
+
+  grid-column: 3;
+}
+
+.podium .name {
+  display: -webkit-box;
+  overflow: hidden;
+  max-width: none;
+  font: 750 max(calc(var(--u) * 32), 15px) / 1.2 var(--display);
+  overflow-wrap: anywhere;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.podium .number {
+  width: auto;
+  padding: 0;
+  color: var(--slate);
+  font: 500 max(calc(var(--u) * 24), 13px) / 1.2 var(--text);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.podium .number b {
+  color: var(--ivory);
+  font-size: 1.25em;
+}
+
+.podium .step {
+  display: grid;
+  place-items: center;
+  height: max(calc(var(--u) * var(--high)), calc(var(--high) * 0.36px));
+  border-radius: max(calc(var(--u) * 14), 8px) max(calc(var(--u) * 14), 8px) 0 0;
+  background: var(--tone);
+  color: var(--ink);
+  font: 800 max(calc(var(--u) * 72), 28px) / 1 var(--display);
+}
+
+.podium .me .name {
+  color: var(--lime);
+}
+
+.podium .you {
+  display: block;
+  margin: 0;
+  font: 500 max(calc(var(--u) * 22), 12px) / 1.3 var(--text);
+}

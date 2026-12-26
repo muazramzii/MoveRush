@@ -9,6 +9,7 @@ import { Effects } from './effects';
 import { Hitboxes } from './hitboxes';
 import { air } from './material';
 import { obstacleKit } from './obstacles';
+import { CLEAR } from './poses';
 import { paintSky, skyDome, type SkyDome } from './sky-dome';
 import { Runner, type Action } from './runner';
 import { laneX, METRES } from './scale';
@@ -60,6 +61,7 @@ export class Stage {
   private lastX = 0;
   private wasAirborne = false;
   private lastStep = 0;
+  private readonly spot = new THREE.Vector3();
   private isPhotographed = false;
   private lesson: Demo['move'] | null = null;
   private lessonStart = 0;
@@ -174,6 +176,13 @@ export class Stage {
     this.isPhotographed = true;
   }
 
+  /** Where a point of the track is on the screen, in pixels of the page. */
+  screenOf(x: number, y: number): readonly [x: number, y: number] {
+    const { clientWidth, clientHeight } = this.renderer.domElement;
+    const point = this.spot.set(x, y, 0).project(this.camera);
+    return [((point.x + 1) / 2) * clientWidth, ((1 - point.y) / 2) * clientHeight];
+  }
+
   /** Forgets everything that moved in the last run. */
   reset(): void {
     this.tilt = this.lastStep = 0;
@@ -204,7 +213,7 @@ export class Stage {
     if (this.course) this.course.root.visible = Boolean(run) || isRehearsal;
     if (run) this.hitboxes.update(run, mm);
     this.effects.update(seconds, moves ? run.speed * METRES * RULES.tickRate : 0);
-    this.work.update(x, Boolean(moves), this.isCalm, seconds);
+    this.work.update(x, moves ? (run.speed - JOG_SPEED) / (SPRINT_SPEED - JOG_SPEED) : null, this.isCalm, seconds);
     this.sky.position.copy(this.camera.position);
     this.renderer.render(this.scene, this.camera);
   }
@@ -218,13 +227,17 @@ export class Stage {
     this.runner.root.position.x = x;
     this.runner.facing = this.work.facing;
     this.runner.show(shown?.action ?? this.actionOf(scene, metres, now), this.tilt, seconds);
-    this.blob.position.set(x, 0.02, 0);
+    this.blob.position.set(x, 0.02, this.runner.back);
     this.blob.scale.setScalar(Math.max(0.45, 1 - this.runner.height * 0.4));
     const dust = this.world?.dust ?? '#ffffff';
     if (this.wasAirborne && run && !run.isAirborne && !run.isFinished) this.effects.landing(x, dust);
     this.wasAirborne = run?.isAirborne ?? false;
     const step = Math.floor(Runner.cycleOf(metres) * 2);
-    if (step !== this.lastStep && run?.isMoving && !run.isAirborne && scene.isRunning) this.effects.dust(x, dust);
+    if (step !== this.lastStep && run?.isMoving && !run.isAirborne && scene.isRunning) {
+      this.effects.dust(x, dust);
+      const flecks = this.world?.flecks;
+      if (flecks && step % 2 === 0) this.effects.fleck(x, flecks);
+    }
     this.lastStep = step;
   }
 
@@ -241,7 +254,7 @@ export class Stage {
   private actionOf({ session, crashedFor, isRunning, hasWon }: Scene, metres: number, now: number): Action {
     const run = session?.run;
     if (crashedFor !== null) return { kind: 'stumbling', progress: crashedFor };
-    if (hasWon) return { kind: 'cheering', progress: now };
+    if (hasWon) return { kind: 'cheering', progress: now, back: run?.isCrashed ? CLEAR : 0 };
     if (!run) return { kind: this.isCalm ? 'waiting' : 'greeting', progress: now };
     if (run.isAirborne) return { kind: 'jumping', progress: run.jumpProgress };
     if (run.isLow) return { kind: 'ducking', progress: metres };
@@ -251,6 +264,8 @@ export class Stage {
 
 /** Millimetres for each tick at the beginning of the challenge. */
 const JOG_SPEED = 100;
+/** The highest speed of an endless run. */
+const SPRINT_SPEED = 160;
 /** A run begins as a jog and ends as a sprint. */
 const ENERGY = { jog: 0.84, more: 1.1 };
 const energyOf = (speed: number) => ENERGY.jog + ENERGY.more * (speed / JOG_SPEED - 1);

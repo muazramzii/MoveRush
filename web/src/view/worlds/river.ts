@@ -68,6 +68,7 @@ export const river: WorldPlan = {
   obstacles: { frame: '#4f3527', body: '#256f78', cover: '#fff0d0', warning: '#ee5230', light: '#ecb35e' },
   blocks: ['timber', 'barrels'],
   dust: '#ead2a2',
+  flecks: '#9fbf5f',
   vista: 74,
   portrait: 74,
   track: { base: '#b98658', middle: '#c9966a', line: '#fff6e0', edge: TIMBER, pattern: 'planks' },

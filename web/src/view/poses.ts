@@ -199,6 +199,9 @@ export function greeting(time: number): BodyPose {
   };
 }
 
+/** Metres behind the obstacle where a hit ends. Whoever gets up there stands clear of it. */
+export const CLEAR = 1.4;
+
 /** Bumps into something, hops back and sits down. Playful, and nobody is hurt. */
 export function stumbling(time: number): BodyPose {
   const fall = Math.min(1, time / 0.42);
@@ -224,12 +227,12 @@ export function stumbling(time: number): BodyPose {
     spread: 0.75 - ease * 0.3,
     wave: 0,
     lift: Math.sin(fall * Math.PI) * 0.28,
-    back: 0.35 + ease * 1.05
+    back: 0.35 + ease * (CLEAR - 0.35)
   };
 }
 
-/** Arms up after a run without a hit. */
-export function cheering(time: number): BodyPose {
+/** Arms up, on the spot or behind the obstacle that ended the run. */
+export function cheering(time: number, back = 0): BodyPose {
   const bounce = Math.abs(Math.sin(time * 5));
   return {
     ...waiting(time),
@@ -240,7 +243,8 @@ export function cheering(time: number): BodyPose {
     elbowLeft: 0.35,
     elbowRight: 0.35,
     spread: 0.4,
-    lift: bounce * 0.13
+    lift: bounce * 0.13,
+    back
   };
 }
 
