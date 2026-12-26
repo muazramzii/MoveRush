@@ -1,14 +1,14 @@
 # Testing report
 
-State on 26 December 2026, commit `d317e3c`. Nothing here was tested in Unity, with a camera or with a
-person. The runs: [rules-ci](https://github.com/muazramzii/MoveRush/actions/runs/51885741360), [backend-ci](https://github.com/muazramzii/MoveRush/actions/runs/51885741342),
-[security](https://github.com/muazramzii/MoveRush/actions/runs/51885741323). The Docker stack did not change since its last run at `405215c`:
+State on 26 December 2026, commit `f50d46c`. Nothing here was tested in Unity, with a camera or with a
+person. The runs: [rules-ci](https://github.com/muazramzii/MoveRush/actions/runs/51889073271), [backend-ci](https://github.com/muazramzii/MoveRush/actions/runs/51889073204),
+[security](https://github.com/muazramzii/MoveRush/actions/runs/51889073260). The Docker stack did not change since its last run at `405215c`:
 [compose-smoke](https://github.com/muazramzii/MoveRush/actions/runs/51812605661).
 
 | Suite | Tests | Result | Runs in |
 | --- | --- | --- | --- |
-| Motion | 451 | Passed | `rules-ci` |
-| Real pose networks with a drawn figure ([PoseCheck](../tools/PoseCheck/README.md)) | 21 scenarios | Passed | By hand |
+| Motion | 501 | Passed | `rules-ci` |
+| Real pose networks with a drawn figure ([PoseCheck](../tools/PoseCheck/README.md)) | 25 scenarios | Passed | By hand |
 | The same with a second figure in front, 0.6 to 2.4 times as large as the player | 42 tries | Passed | By hand |
 | The same, 2.5 to 3 times as large | 4 tries | **3 failed** ([known issue](KNOWN_ISSUES.md)) | By hand |
 | Network client | 107 | Passed | `rules-ci` |
@@ -44,6 +44,7 @@ new tests or to the removal of code that did nothing.
 | Somebody in front of the player | 26 |
 | Raised hands instead of a jump | 37 |
 | Running on during a jump or a crouch | 20 |
+| Lanes by position | 32 |
 
 ## What the numbers do not say
 
