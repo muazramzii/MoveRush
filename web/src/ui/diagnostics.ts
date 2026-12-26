@@ -1,8 +1,11 @@
 import type { Game } from '../game/game';
 import type { PoseTracker } from '../pose/tracker';
 import { Measurements, Rate } from '../pose/stats';
+import type { Command } from '../sim/rules';
 import type { Stage } from '../view/stage';
 import { el } from './dom';
+
+const MOVES = ['', 'left', 'right', 'jump', 'duck'];
 
 /** Measures the way from the camera to the picture. The player only sees it after asking for it. */
 export class Diagnostics {
@@ -24,8 +27,8 @@ export class Diagnostics {
     this.root.hidden = true;
   }
 
-  moved(name: string, pictureTime: number): void {
-    this.lastMove = name;
+  moved(command: Command, pictureTime: number): void {
+    this.lastMove = MOVES[command] ?? '';
     this.pending = pictureTime;
   }
 

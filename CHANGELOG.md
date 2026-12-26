@@ -33,6 +33,8 @@ Nothing has been released yet. Each entry links the pull request with the detail
   leaderboards ([#36](https://github.com/muazramzii/MoveRush/pull/36)).
 - Two worlds to run through, Sawah Sprint and Kampung Express, a choice of worlds with a record for each, and a new
   home screen ([#40](https://github.com/muazramzii/MoveRush/pull/40)).
+- Three runners, Ari, Nia and Rafi, with a choice of skin tone and headwear, and livelier movements
+  ([#42](https://github.com/muazramzii/MoveRush/pull/42)).
 
 ### Changed
 

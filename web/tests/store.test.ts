@@ -15,8 +15,8 @@ it('keeps what the player chose', () => {
 });
 
 it('takes the default for everything it does not offer', () => {
-  const { choices } = new Store(storageWith({ quality: 'ultra', sensitivity: 3, isCalm: 'yes', jump: 'hands', extra: 1 }));
-  expect(choices).toMatchObject({ quality: 'auto', sensitivity: 'normal', isCalm: false, jump: 'hands' });
+  const { choices } = new Store(storageWith({ quality: 'ultra', runner: 'someone', sensitivity: 3, isCalm: 'yes', jump: 'hands', extra: 1 }));
+  expect(choices).toMatchObject({ quality: 'auto', sensitivity: 'normal', isCalm: false, jump: 'hands', runner: 'ari' });
   expect(choices).not.toHaveProperty('extra');
 });
 

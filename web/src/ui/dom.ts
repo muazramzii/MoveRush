@@ -20,6 +20,8 @@ export function el<K extends keyof HTMLElementTagNameMap>(
 export const button = (text: string, press: () => void, kind: 'main' | 'side' | 'plain' = 'side') =>
   el('button', { class: `button ${kind}`, attr: { type: 'button' }, on: { click: press } }, text);
 
+/** Buttons whose middles are closer than this are in one row. */
+const ROW = 16;
 const FOCUSABLE = 'button:not([disabled]), select, input, [tabindex="0"]';
 
 /** Moves between buttons with the arrow keys, as on a television. */
@@ -38,16 +40,16 @@ export function moveFocus(root: HTMLElement, key: string): boolean {
   const start = middle(from);
   const isSideways = key === 'ArrowLeft' || key === 'ArrowRight';
   const sign = key === 'ArrowLeft' || key === 'ArrowUp' ? -1 : 1;
-  let best: HTMLElement | null = null;
-  let least = Infinity;
-  for (const item of all) {
-    const { x, y } = middle(item);
-    const along = (isSideways ? x - start.x : y - start.y) * sign;
-    const beside = Math.abs(isSideways ? y - start.y : x - start.x);
-    if (item === from || along < 8) continue;
-    const far = along + beside * 2;
-    if (far < least) [best, least] = [item, far];
-  }
-  best?.focus();
-  return best !== null;
+  const ahead = all
+    .map(item => {
+      const { x, y } = middle(item);
+      return { item, along: (isSideways ? x - start.x : y - start.y) * sign, beside: Math.abs(isSideways ? y - start.y : x - start.x) };
+    })
+    .filter(({ item, along }) => item !== from && along >= 8);
+  // Up and down go to the next row and never over it, wherever in the row its buttons are.
+  const row = isSideways ? Infinity : Math.min(...ahead.map(({ along }) => along)) + ROW;
+  const far = ({ along, beside }: { along: number; beside: number }) => (isSideways ? along + beside * 2 : beside);
+  const [best] = ahead.filter(({ along }) => along <= row).sort((a, b) => far(a) - far(b));
+  best?.item.focus();
+  return best !== undefined;
 }

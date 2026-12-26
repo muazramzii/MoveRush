@@ -13,6 +13,7 @@ export interface Wishes {
   readonly settings: () => void;
   readonly challenge: () => void;
   readonly worlds: () => void;
+  readonly runners: () => void;
   readonly home: () => void;
   readonly go: () => void;
   readonly skipPractice: () => void;

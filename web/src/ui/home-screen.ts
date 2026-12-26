@@ -31,7 +31,7 @@ export function homeScreen(t: Strings, wishes: Wishes, world: WorldId, best: Bes
         el('p', { class: 'small' }, t.privacy)
       )
     ),
-    el('nav', { class: 'corner' }, button(t.settings, wishes.settings, 'plain'))
+    el('nav', { class: 'corner' }, button(t.cast.choose, wishes.runners, 'plain'), button(t.settings, wishes.settings, 'plain'))
   );
 }
 

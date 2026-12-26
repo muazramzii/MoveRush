@@ -13,11 +13,10 @@ import { trackingOf } from './ui/hud';
 import { listenToKeys } from './ui/keys';
 import { Presenter } from './ui/presenter';
 import { AdaptiveQuality } from './view/adaptive';
+import { lookOf } from './view/characters/cast';
 import { Feedback } from './view/feedback';
 import { Stage } from './view/stage';
 import { openWorld, type WorldId } from './view/worlds';
-
-const MOVES = ['', 'left', 'right', 'jump', 'duck'];
 
 const clock = () => performance.now() / 1000;
 
@@ -46,7 +45,7 @@ export class App {
     this.flow = new MotionFlow(settings);
     this.game = new Game(this.flow, settings);
     this.camera = new Camera(video);
-    this.stage = new Stage(canvas);
+    this.stage = new Stage(canvas, lookOf(this.choices));
     this.feedback = new Feedback(this.stage);
     this.quality = new AdaptiveQuality(({ quality, pixels }) => this.stage.setQuality(quality, pixels));
     const path = `${location.origin}${import.meta.env.BASE_URL}pose`;
@@ -59,6 +58,7 @@ export class App {
       challenge: () => this.openChallenge(),
       settings: () => void this.openSettings(),
       worlds: () => this.openWorlds(),
+      runners: () => this.openRunners(),
       home: () => this.goHome(),
       go: () => game.go(),
       skipPractice: () => game.flow.endPractice(),
@@ -141,6 +141,14 @@ export class App {
     });
   }
 
+  private openRunners(): void {
+    this.screens.runners(part => {
+      Object.assign(this.choices, part);
+      this.store.save();
+      this.stage.dress(lookOf(this.choices));
+    });
+  }
+
   private showWorld(): void {
     const { world } = this.choices;
     if (world !== this.world) this.stage.setWorld(openWorld(world));
@@ -168,9 +176,7 @@ export class App {
   }
 
   private async openSettings(): Promise<void> {
-    const cameras = await Camera.list().catch(() => []);
-    const named = cameras.filter(camera => camera.label).map(camera => ({ id: camera.deviceId, name: camera.label }));
-    this.screens.settings(named, part => {
+    this.screens.settings(await Camera.list(), part => {
       const { language } = this.choices;
       Object.assign(this.choices, part);
       this.store.save();
@@ -265,7 +271,7 @@ export class App {
     this.feedback.hear(event, game.session?.run, clock());
     if (event.type === 'phase' && event.phase === 'countdown') this.quality.judgeAgain();
     if (event.type === 'move' && game.input === 'camera' && this.pose) {
-      this.diagnostics.moved(MOVES[event.command] ?? '', this.pose.time);
+      this.diagnostics.moved(event.command, this.pose.time);
     } else if (event.type === 'count') {
       screens.count(event.left);
     } else if (event.type === 'confirm') {

@@ -1,11 +1,15 @@
 import type { JumpStyle, LaneStyle, Sensitivity } from '../motion/settings';
 import type { Language } from '../ui/strings';
 import type { Quality } from '../view/stage';
+import { HEADWEAR, RUNNER_IDS, SKIN_IDS, type LookChoice } from '../view/characters/cast';
 import { WORLD_IDS, type WorldId } from '../view/worlds/plan';
 
 export interface Choices {
   language: Language;
   world: WorldId;
+  runner: LookChoice['runner'];
+  skin: LookChoice['skin'];
+  headwear: LookChoice['headwear'];
   sensitivity: Sensitivity;
   jump: JumpStyle;
   lanes: LaneStyle;
@@ -28,6 +32,9 @@ const CHOICES = 'moverush.choices.1';
 const OFFERED: Partial<Record<keyof Choices, readonly string[]>> = {
   language: ['ms', 'en'],
   world: WORLD_IDS,
+  runner: RUNNER_IDS,
+  skin: ['own', ...SKIN_IDS],
+  headwear: ['own', ...HEADWEAR],
   sensitivity: ['gentle', 'normal', 'firm'],
   jump: ['hop', 'hands'],
   lanes: ['lean', 'position'],
@@ -45,6 +52,9 @@ export class Store {
     this.choices = {
       language: 'ms',
       world: 'sawah',
+      runner: 'ari',
+      skin: 'own',
+      headwear: 'own',
       sensitivity: 'normal',
       jump: 'hop',
       lanes: 'lean',

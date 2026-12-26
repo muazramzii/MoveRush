@@ -10,7 +10,8 @@ so nobody else may reuse them until then.
 
 | What | Path | How it was made |
 | --- | --- | --- |
-| Character, obstacles, coins | `web/src/view/runner.ts`, `web/src/view/course-view.ts`, `web/src/view/shapes.ts` | Shapes written in code |
+| Ari, Nia and Rafi, their clothes and movements | `web/src/view/characters/`, `web/src/view/runner.ts`, `web/src/view/poses.ts` | Shapes and movements written in code |
+| Obstacles and coins | `web/src/view/obstacles.ts`, `web/src/view/course-view.ts`, `web/src/view/shapes.ts` | Shapes written in code |
 | Plants, houses, railway and village things | `web/src/view/worlds/kit/` | Shapes written in code |
 | Worlds, their colours and layouts | `web/src/view/worlds/` | Written for this game. The places are invented and only inspired by the states they name |
 | Track surface, sky, clouds, water | `web/src/view/worlds/track.ts`, `web/src/view/sky-dome.ts`, `web/src/view/worlds/sky.ts`, `web/src/view/worlds/water.ts` | Drawn by the program when a world opens |

@@ -1,3 +1,4 @@
+import { runnerStrings } from './runner-strings';
 import { onlineStrings } from './online-strings';
 import { worldStrings } from './world-strings';
 import type { PlaceIssue } from '../motion/calibrator';
@@ -7,6 +8,7 @@ import type { CameraProblem } from '../pose/camera';
 const ms = {
   online: onlineStrings.ms,
   travel: worldStrings.ms,
+  cast: runnerStrings.ms,
   start: 'Mula lari',
   record: 'Rekod anda',
   keyboard: 'Main dengan papan kekunci',
@@ -119,6 +121,7 @@ export type Strings = typeof ms;
 const en: Strings = {
   online: onlineStrings.en,
   travel: worldStrings.en,
+  cast: runnerStrings.en,
   start: 'Start run',
   record: 'Your record',
   keyboard: 'Play with the keyboard',

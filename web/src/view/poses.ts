@@ -5,6 +5,8 @@ export interface BodyPose {
   roll: number;
   spine: number;
   twist: number;
+  /** Tips the hips to the side of the free leg. */
+  sway: number;
   head: number;
   hipLeft: number;
   hipRight: number;
@@ -31,6 +33,7 @@ export const KEYS = [
   'roll',
   'spine',
   'twist',
+  'sway',
   'head',
   'hipLeft',
   'hipRight',
@@ -50,40 +53,46 @@ export const KEYS = [
 
 const TURN = Math.PI * 2;
 
-/** The step at a point of the cycle: left foot forward at a quarter, right foot forward at three quarters. */
+/**
+ * The step at a point of the cycle: left foot forward at a quarter, right foot forward at three quarters.
+ * The knee folds under the body on its way forward and opens before the foot comes down.
+ */
 export function running(cycle: number, energy = 1): BodyPose {
   const angle = cycle * TURN;
   const leg = (shift: number) => {
     const swing = Math.sin(angle + shift);
     const passing = Math.max(0, Math.cos(angle + shift));
+    const behind = Math.max(0, -swing);
     return {
-      hip: 0.24 + swing * 0.78 * energy,
-      knee: 0.24 + passing * 1.35 * energy + Math.max(0, -swing) * 0.35,
-      foot: -0.1 + Math.max(0, swing) * 0.25 - Math.max(0, -swing) * 0.5 * energy
+      hip: 0.27 + swing * 0.8 * energy,
+      knee: 0.22 + passing ** 1.4 * 1.55 * energy + behind * 0.4,
+      foot: -0.08 + Math.max(0, swing) * 0.3 - behind * 0.62 * energy
     };
   };
   const left = leg(0);
   const right = leg(Math.PI);
   const swing = Math.sin(angle);
+  const flight = Math.max(0, Math.cos(angle * 2 + 0.5));
   return {
     tip: 0,
     roll: 0,
-    spine: 0.16 + 0.03 * Math.cos(angle * 2),
-    twist: swing * 0.2,
-    head: -0.1,
+    spine: 0.13 + 0.08 * energy + 0.035 * Math.cos(angle * 2),
+    twist: swing * 0.24 * energy,
+    sway: Math.cos(angle) * 0.07 * energy,
+    head: -0.12 - 0.03 * Math.cos(angle * 2 + 0.6),
     hipLeft: left.hip,
     hipRight: right.hip,
     kneeLeft: left.knee,
     kneeRight: right.knee,
     footLeft: left.foot,
     footRight: right.foot,
-    armLeft: -swing * 0.85 * energy - 0.05,
-    armRight: swing * 0.85 * energy - 0.05,
-    elbowLeft: 1.5 - swing * 0.3,
-    elbowRight: 1.5 + swing * 0.3,
-    spread: 0.16,
+    armLeft: -swing * 0.95 * energy - 0.08,
+    armRight: swing * 0.95 * energy - 0.08,
+    elbowLeft: 1.55 - swing * 0.38,
+    elbowRight: 1.55 + swing * 0.38,
+    spread: 0.19,
     wave: 0,
-    lift: Math.max(0, Math.cos(angle * 2 + 0.5)) * 0.07 * energy,
+    lift: flight * 0.085 * energy,
     back: 0
   };
 }
@@ -93,15 +102,16 @@ export function ducking(cycle: number): BodyPose {
   const swing = Math.sin(cycle * TURN);
   return {
     ...running(cycle, 0.4),
-    spine: 0.98,
+    spine: 1.12,
     twist: swing * 0.12,
-    head: -0.62,
-    hipLeft: 1.42 + swing * 0.3,
-    hipRight: 1.42 - swing * 0.3,
-    kneeLeft: 2.05 - swing * 0.18,
-    kneeRight: 2.05 + swing * 0.18,
-    footLeft: 0.55,
-    footRight: 0.55,
+    sway: 0,
+    head: -0.78,
+    hipLeft: 1.6 + swing * 0.26,
+    hipRight: 1.6 - swing * 0.26,
+    kneeLeft: 2.3 - swing * 0.18,
+    kneeRight: 2.3 + swing * 0.18,
+    footLeft: 0.62,
+    footRight: 0.62,
     armLeft: 0.5 - swing * 0.35,
     armRight: 0.5 + swing * 0.35,
     elbowLeft: 1.5,
@@ -111,26 +121,29 @@ export function ducking(cycle: number): BodyPose {
   };
 }
 
-/** From the take-off at zero to the landing at one. */
+/** From the take-off at zero to the landing at one: arms up and one knee first, tucked at the top, legs out to land. */
 export function jumping(progress: number): BodyPose {
-  const tuck = Math.sin(Math.min(1, progress * 1.15) * Math.PI);
+  const tuck = Math.sin(Math.min(1, progress * 1.12) * Math.PI);
+  const reach = Math.max(0, 1 - progress * 3.2);
+  const land = Math.max(0, (progress - 0.68) / 0.32);
   return {
     tip: 0,
     roll: 0,
-    spine: 0.12 + tuck * 0.28,
+    spine: 0.08 + tuck * 0.3,
     twist: 0,
-    head: -0.12,
-    hipLeft: 0.35 + tuck * 1.25,
-    hipRight: -0.15 + tuck * 1.05,
-    kneeLeft: 0.3 + tuck * 1.35,
-    kneeRight: 0.5 + tuck * 1.55,
-    footLeft: -0.3,
-    footRight: -0.45,
-    armLeft: 0.5 + tuck * 1.5,
-    armRight: 0.5 + tuck * 1.5,
-    elbowLeft: 0.9 - tuck * 0.35,
-    elbowRight: 0.9 - tuck * 0.35,
-    spread: 0.45,
+    sway: 0,
+    head: -0.1 - tuck * 0.08,
+    hipLeft: 0.5 + tuck * 1.2 - land * 0.1,
+    hipRight: -0.35 * reach + tuck * 1.1 + land * 0.35,
+    kneeLeft: 0.5 + tuck * 1.35 - land * 0.25,
+    kneeRight: 0.25 + tuck * 1.75 - land * 0.1,
+    footLeft: -0.3 + land * 0.35,
+    footRight: -0.65 * reach - 0.3 + land * 0.35,
+    armLeft: 2.5 * reach + 0.9 * tuck + 0.3 * land,
+    armRight: 2.7 * reach + 0.7 * tuck + 0.3 * land,
+    elbowLeft: 0.75 + land * 0.5,
+    elbowRight: 0.75 + land * 0.5,
+    spread: 0.35 + tuck * 0.55,
     wave: 0,
     lift: 0,
     back: 0
@@ -145,6 +158,7 @@ export function waiting(time: number): BodyPose {
     roll: 0.02 * Math.sin(time * 1.3),
     spine: 0.1 + breath * 0.02,
     twist: 0.06 * Math.sin(time * 1.3),
+    sway: 0.03 * Math.sin(time * 1.3),
     head: -0.04 - breath * 0.02,
     hipLeft: 0.24 + breath * 0.03,
     hipRight: 0.12 + breath * 0.03,
@@ -195,6 +209,7 @@ export function stumbling(time: number): BodyPose {
     roll: wobble * 0.14,
     spine: 0.12 + ease * 0.16 + wobble * 0.1,
     twist: wobble * 0.2,
+    sway: 0,
     head: 0.1 + ease * 0.22 + wobble * 0.15,
     hipLeft: 0.3 + ease * 1.5,
     hipRight: 0.2 + ease * 1.38,
