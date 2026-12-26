@@ -65,6 +65,7 @@ export class Game {
   onEvent: (event: GameEvent) => void = () => undefined;
   readonly confirm: ConfirmGesture;
   private isStarted = false;
+  private isAgreed = false;
   private isDucking = false;
   private lastUpdate = NaN;
   private countdownEnd = 0;
@@ -91,8 +92,20 @@ export class Game {
     this.lastUpdate = now;
     this.lastCount = 0;
     this.countdown = 0;
+    // Somebody who presses for another run is ready. Somebody who was just measured says so first.
+    this.isAgreed = this.flow.stage === 'ready';
     if (input === 'keyboard') this.beginCountdown(now);
     else this.enter('setup');
+  }
+
+  /** Whether the player only has to say that the run may begin. */
+  get isWaitingForPlayer(): boolean {
+    return this.phase === 'setup' && this.flow.stage === 'ready' && !this.isAgreed;
+  }
+
+  /** The player wants to begin. The countdown starts once they stand upright. */
+  go(): void {
+    if (this.phase === 'setup' && this.flow.stage === 'ready') this.isAgreed = true;
   }
 
   quit(): void {
@@ -125,7 +138,7 @@ export class Game {
       if (gesture) this.press(COMMANDS[gesture]);
       return;
     }
-    const canConfirm = this.phase === 'result' || this.phase === 'paused' || this.phase === 'setup';
+    const canConfirm = this.phase === 'result' || this.phase === 'paused' || this.isWaitingForPlayer;
     if (!canConfirm) this.confirm.reset();
     else if (this.confirm.add(pose)) this.onEvent({ type: 'confirm' });
   }
@@ -176,7 +189,7 @@ export class Game {
   private followPlayer(now: number): void {
     const { flow } = this;
     if (!this.isStarted) {
-      if (flow.canStart && flow.startRun(now)) this.isStarted = true;
+      if (this.isAgreed && flow.canStart && flow.startRun(now)) this.isStarted = true;
       else {
         this.enter('setup');
         return;
@@ -217,7 +230,7 @@ export class Game {
     if (phase === this.phase) return;
     const before = this.phase;
     this.phase = phase;
-    if (phase === 'paused' || phase === 'setup') this.confirm.reset();
+    this.confirm.reset();
     this.onEvent({ type: 'phase', phase, before });
   }
 }

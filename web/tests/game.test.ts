@@ -51,6 +51,8 @@ class Table {
     this.game.play(seed, 'camera', this.now);
     this.until(() => this.game.flow.stage === 'practice');
     this.game.flow.endPractice();
+    expect(this.game.isWaitingForPlayer).toBe(true);
+    this.game.go();
     return this.phase('playing');
   }
 }
@@ -96,6 +98,23 @@ describe.each(['keyboard', 'camera'] as const)('a hit in a run with the %s', inp
 });
 
 describe('a run with the camera', () => {
+  it('waits for the player before the first countdown', () => {
+    const table = new Table();
+    const { game, player } = table;
+    game.flow.setCamera(true);
+    game.play(deadly, 'camera', 0);
+    game.go();
+    table.until(() => game.flow.stage === 'practice');
+    game.flow.endPractice();
+    table.until(table.now + 20);
+    expect(game.phase).toBe('setup');
+    const up = pulse(table.now + 0.5, 1.5, 0.8, 0.25);
+    player.arms = time => [up(time), up(time)];
+    table.until(() => table.events.some(event => event.type === 'confirm'));
+    game.go();
+    table.phase('countdown').phase('playing');
+  });
+
   it('needs no second measuring for the next run', () => {
     const table = new Table().withCamera().phase('result');
     const start = table.now;
