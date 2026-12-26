@@ -20,7 +20,7 @@ namespace MoveRush.Tests.Motion
         {
             var player = new SyntheticPlayer();
             var camera = new FlowSession(player);
-            camera.Flow.ChooseJump(style);
+            camera.Flow.Controls.Choose(style);
             camera.Start();
             var game = new CoinSprintSession(Seed);
             double start = camera.Now;

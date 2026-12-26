@@ -43,8 +43,8 @@ namespace MoveRush.Tools.PoseCheck
             networks.Tell("camera", width, height, player.CameraOnItsSide ? 1 : 0, view.Mirrored ? 1 : 0, noise);
             Seen = new Track(new MotionFlow(new MotionSettings()));
             Drawn = new Track(new MotionFlow(new MotionSettings()));
-            Seen.Flow.ChooseJump(jump);
-            Drawn.Flow.ChooseJump(jump);
+            Seen.Flow.Controls.Choose(jump);
+            Drawn.Flow.Controls.Choose(jump);
         }
 
         /// <summary>Somebody else in the room.</summary>
