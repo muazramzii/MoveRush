@@ -325,6 +325,36 @@ export async function worlds({ open }) {
   assert.deepEqual(page.problems, []);
 }
 
+/** Everybody can look the way they like, with the keys alone, and it changes nothing but the looks. */
+export async function runners({ open }) {
+  const page = await open({ choices: { quality: 'low' }, isDrawn: true });
+  const worn = () => page.evaluate(() => (({ runner, skin, headwear }) => ({ runner, skin, headwear }))(window.moverush.store.choices));
+  await press(page, 'Pilih pelari');
+  await page.locator('.who').first().focus();
+  for (const key of ['ArrowRight', 'ArrowRight', 'Enter', 'ArrowDown', 'Enter', 'ArrowDown', 'Enter']) await page.keyboard.press(key);
+  const chosen = await worn();
+  assert.equal(chosen.runner, 'rafi');
+  assert.notEqual(chosen.skin, 'own');
+  assert.notEqual(chosen.headwear, 'own');
+  assert.equal(await page.locator('[aria-pressed="true"]').count(), 3);
+  await page.reload();
+  assert.deepEqual(await worn(), chosen);
+  const ends = [];
+  for (const runner of ['Ari', 'Nia', 'Rafi']) {
+    await press(page, 'Pilih pelari');
+    await page.locator('.who', { hasText: runner }).click();
+    await press(page, 'Selesai');
+    await page.evaluate(() => window.moverush.game.play(4711, 'keyboard', performance.now() / 1000));
+    await phase(page, 'crashed', 40000);
+    ends.push(await page.evaluate(() => (({ tick, mm, coins, score }) => ({ tick, mm, coins, score }))(window.moverush.game.session.run)));
+    await phase(page, 'result');
+    await press(page, 'Menu utama');
+  }
+  assert.deepEqual(ends[1], ends[0]);
+  assert.deepEqual(ends[2], ends[0]);
+  assert.deepEqual(page.problems, []);
+}
+
 /** The scenery never changes the course, so runs in different worlds can be compared. */
 export async function sameCourse({ open }) {
   const page = await open({ isDrawn: true, choices: { quality: 'low' } });
@@ -383,6 +413,9 @@ async function sizes({ open, out }, ...all) {
     await press(page, 'Pilih dunia');
     await check('worlds');
     await press(page, 'Menu utama');
+    await press(page, 'Pilih pelari');
+    await check('runners');
+    await press(page, 'Selesai');
     await pretendServer(page);
     await press(page, 'Cabaran minggu ini');
     await press(page, 'Log masuk untuk berlari');
