@@ -116,6 +116,25 @@ namespace MoveRush.Tests.Motion
         }
 
         [Test]
+        public void ABridgeIsNoSlowStep()
+        {
+            MarchDetector march = TwoSteps();
+            march.Bridge(0.9);
+            march.Update(0.3f, 0f, 1.9, 0.1f);
+            Assert.That(march.StepsPerMinute, Is.EqualTo(120f).Within(0.1f));
+        }
+
+        [Test]
+        public void MarchingAgainStartsWithoutTheOldRhythm()
+        {
+            MarchDetector march = TwoSteps();
+            march.Advance(5, 0.1f);
+            march.Update(0.3f, 0f, 5.1, 0.1f);
+            Assert.That(march.IsActive, Is.True);
+            Assert.That(march.StepsPerMinute, Is.Zero);
+        }
+
+        [Test]
         public void ResetForgetsTheLastStep()
         {
             MarchDetector march = TwoSteps();
