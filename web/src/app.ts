@@ -1,10 +1,12 @@
 import { Game, randomSeed, type GameEvent } from './game/game';
-import { Store, type Choices } from './game/store';
+import { safeStorage, Store, type Choices } from './game/store';
 import type { Pose } from './motion/body';
 import { MotionFlow } from './motion/flow';
+import { Challenge } from './online/challenge';
 import { motionSettings } from './motion/settings';
 import { Camera, CameraError } from './pose/camera';
 import { PoseTracker } from './pose/tracker';
+import { Awake } from './ui/awake';
 import { Diagnostics } from './ui/diagnostics';
 import type { Tracking } from './ui/hud';
 import { listenToKeys } from './ui/keys';
@@ -32,13 +34,14 @@ export class App {
   private readonly screens: Presenter;
   private readonly flow: MotionFlow;
   private readonly quality: AdaptiveQuality;
+  private readonly challenge: Challenge;
+  private readonly awake = new Awake(() => this.camera.isOpen);
   private pose: Pose | null = null;
   private isOpening = false;
   private crashedAt = 0;
   private lastDraw = 0;
   private wrongSides = 0;
   private lastSide = 0;
-  private wake: WakeLockSentinel | null = null;
 
   constructor(screen: HTMLElement, spoken: HTMLElement, canvas: HTMLCanvasElement, video: HTMLVideoElement) {
     const settings = motionSettings(this.choices.sensitivity);
@@ -53,8 +56,9 @@ export class App {
     this.diagnostics = new Diagnostics(this.game, this.tracker, this.stage);
     const { game } = this;
     this.screens = new Presenter(screen, spoken, this.diagnostics.root, video, game, this.choices, {
-      start: () => void this.startCamera(),
-      keyboard: () => this.playWithKeys(),
+      start: () => this.playForFun(() => void this.startCamera()),
+      keyboard: () => this.playForFun(() => this.playWithKeys()),
+      challenge: () => this.openChallenge(),
       settings: () => void this.openSettings(),
       home: () => this.goHome(),
       go: () => game.go(),
@@ -63,8 +67,15 @@ export class App {
       swapSides: () => this.swapSides(),
       pause: () => game.pause(),
       resume: () => game.resume(clock()),
-      again: () => this.playAgain(),
+      again: () => void this.playAgain(),
       retryCamera: () => void this.startCamera()
+    });
+    this.challenge = new Challenge(safeStorage(), {
+      text: () => this.screens.t,
+      show: (name, content) => this.screens.show(name, content),
+      home: () => this.goHome(),
+      run: input => (input === 'camera' ? void this.startCamera() : this.playWithKeys()),
+      bodyDivision: () => (this.choices.jump === 'hands' ? 'motion_assisted' : 'motion')
     });
     this.connect();
     listenToKeys(game, screen, () => {
@@ -97,7 +108,7 @@ export class App {
     window.addEventListener('resize', () => this.stage.resize());
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) game.pause();
-      else void this.stayAwake();
+      else void this.awake.hold();
     });
   }
 
@@ -116,14 +127,33 @@ export class App {
   }
 
   private goHome(): void {
+    this.stop();
+    this.challenge.leave();
+    this.screens.home(this.store.best);
+  }
+
+  private openChallenge(): void {
+    this.stop();
+    this.challenge.open();
+  }
+
+  private stop(): void {
     this.isOpening = false;
     this.game.quit();
     this.flow.setCamera(false);
     this.camera.close();
     this.stage.reset();
-    void this.wake?.release();
-    this.wake = null;
-    this.screens.home(this.store.best);
+    this.awake.release();
+  }
+
+  private playForFun(play: () => void): void {
+    this.challenge.leave();
+    play();
+  }
+
+  /** Everybody runs the same course in the challenge. */
+  private get seed(): number {
+    return this.challenge.ticket?.seed ?? randomSeed();
   }
 
   private async openSettings(): Promise<void> {
@@ -171,8 +201,8 @@ export class App {
     this.expectSides();
     this.flow.setCamera(true);
     this.stage.reset();
-    this.game.play(randomSeed(), 'camera', clock());
-    void this.stayAwake();
+    this.game.play(this.seed, 'camera', clock());
+    void this.awake.hold();
   }
 
   private playWithKeys(): void {
@@ -180,12 +210,14 @@ export class App {
     this.camera.close();
     this.flow.setCamera(false);
     this.stage.reset();
-    this.game.play(randomSeed(), 'keyboard', clock());
+    this.game.play(this.seed, 'keyboard', clock());
   }
 
-  private playAgain(): void {
+  private async playAgain(): Promise<void> {
+    const { game } = this;
+    if (this.challenge.ticket && !(await this.challenge.prepare(game.input))) return;
     this.stage.reset();
-    this.game.play(randomSeed(), this.game.input, clock());
+    game.play(this.seed, game.input, clock());
   }
 
   private recalibrate(): void {
@@ -207,15 +239,6 @@ export class App {
   private expectSides(): void {
     this.wrongSides = this.lastSide = 0;
     this.screens.offerSwap(false);
-  }
-
-  /** Nobody touches the computer during a run, so the screen would go dark. */
-  private async stayAwake(): Promise<void> {
-    const isWanted = () => this.camera.isOpen;
-    if (!isWanted() || !('wakeLock' in navigator)) return;
-    const wake = await navigator.wakeLock.request('screen').catch(() => null);
-    if (isWanted()) this.wake = wake;
-    else void wake?.release();
   }
 
   private see(pose: Pose): void {
@@ -240,7 +263,7 @@ export class App {
     } else if (event.type === 'count') {
       screens.count(event.left);
     } else if (event.type === 'confirm') {
-      if (game.phase === 'result') this.playAgain();
+      if (game.phase === 'result') void this.playAgain();
       else if (game.phase === 'paused') game.resume(clock());
       else game.go();
     } else if (event.type === 'phase') {
@@ -248,7 +271,8 @@ export class App {
         this.crashedAt = clock();
         stage.effects.crash(x);
       }
-      screens.changePhase(event.phase, event.before, this.store);
+      const note = game.isRunOver && game.session ? this.challenge.finish(game.session) : null;
+      screens.changePhase(event.phase, event.before, this.store, note);
     }
   }
 
@@ -270,14 +294,5 @@ export class App {
     if (this.game.input === 'keyboard') return 'none';
     if (this.game.phase === 'lost') return 'lost';
     return this.tracker.rate.perSecond(now) < SLOW_POSES ? 'slow' : 'good';
-  }
-}
-
-/** Reading the storage itself fails when the player has blocked it. */
-function safeStorage(): Storage | null {
-  try {
-    return window.localStorage;
-  } catch {
-    return null;
   }
 }
