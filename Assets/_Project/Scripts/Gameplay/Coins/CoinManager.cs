@@ -6,6 +6,7 @@ using MoveRush.Gameplay.Config;
 using MoveRush.Gameplay.Pooling;
 using MoveRush.Gameplay.Run;
 using MoveRush.Gameplay.World;
+using MoveRush.Simulation.Arcade;
 using UnityEngine;
 
 namespace MoveRush.Gameplay.Coins
@@ -31,12 +32,14 @@ namespace MoveRush.Gameplay.Coins
         [SerializeField] private RunnerConfig runnerConfig;
 
         private readonly List<CoinPlacement> buffer = new List<CoinPlacement>(24);
+        private readonly List<float> weights = new List<float>(8);
+        private LayoutRandom random = new LayoutRandom(0, LayoutRandom.Coins);
         private IConfigProvider configProvider;
         private IPoolService poolService;
         private IPlayerService player;
 
         /// <inheritdoc />
-        public int RunOrder => 10;
+        public int RunOrder => -4;
 
         /// <summary>Resolves services and prewarms the coin pool.</summary>
         private void Start()
@@ -52,12 +55,18 @@ namespace MoveRush.Gameplay.Coins
                 return;
             }
 
+            for (int i = 0; i < patterns.Count; i++)
+            {
+                weights.Add(patterns[i] != null ? patterns[i].Weight : 0f);
+            }
+
             poolService?.Prewarm(coinPrefab, runnerConfig.CoinPrewarmCount);
         }
 
         /// <inheritdoc />
         public void OnRunReset(uint seed)
         {
+            random = new LayoutRandom(seed, LayoutRandom.Coins);
         }
 
         /// <inheritdoc />
@@ -70,17 +79,17 @@ namespace MoveRush.Gameplay.Coins
         /// <param name="tileRunDistance">Distance into the run at which the tile begins.</param>
         public void Populate(RoadTile tile, float tileRunDistance)
         {
-            if (tile == null || !enabled || patterns.Count == 0)
+            if (tile == null || !enabled || weights.Count == 0)
             {
                 return;
             }
 
-            if (Random.value > runnerConfig.CoinPatternChance)
+            if (random.Share() > runnerConfig.CoinPatternChance)
             {
                 return;
             }
 
-            CoinPattern pattern = PickWeighted();
+            CoinPattern pattern = patterns[random.Pick(weights)];
             TrackConfig track = configProvider?.Track;
             if (pattern == null || track == null)
             {
@@ -88,12 +97,12 @@ namespace MoveRush.Gameplay.Coins
             }
 
             int laneCount = track.LaneCount;
-            pattern.Build(buffer, laneCount, Random.Range(0, laneCount), runnerConfig.CoinSpacing);
+            pattern.Build(buffer, laneCount, random.Below(laneCount), runnerConfig.CoinSpacing);
 
             float patternLength = pattern.GetLength(runnerConfig.CoinSpacing);
             float margin = 2f;
             float usable = Mathf.Max(0f, tile.Length - patternLength - margin * 2f);
-            float startZ = tile.StartZ + margin + Random.Range(0f, usable);
+            float startZ = tile.StartZ + margin + random.Between(0f, usable);
 
             PlacePattern(tile, track, startZ);
         }
@@ -129,43 +138,6 @@ namespace MoveRush.Gameplay.Coins
                 coin.Configure(runnerConfig, player, poolService, tile);
                 tile.AddContent(coin);
             }
-        }
-
-        /// <summary>Picks a pattern using the configured weights.</summary>
-        /// <returns>The chosen pattern, or null when the list is empty.</returns>
-        private CoinPattern PickWeighted()
-        {
-            float total = 0f;
-            for (int i = 0; i < patterns.Count; i++)
-            {
-                if (patterns[i] != null)
-                {
-                    total += Mathf.Max(0f, patterns[i].Weight);
-                }
-            }
-
-            if (total <= 0f)
-            {
-                return patterns.Count > 0 ? patterns[0] : null;
-            }
-
-            float roll = Random.value * total;
-
-            for (int i = 0; i < patterns.Count; i++)
-            {
-                if (patterns[i] == null)
-                {
-                    continue;
-                }
-
-                roll -= Mathf.Max(0f, patterns[i].Weight);
-                if (roll <= 0f)
-                {
-                    return patterns[i];
-                }
-            }
-
-            return patterns[patterns.Count - 1];
         }
     }
 }
