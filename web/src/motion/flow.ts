@@ -33,13 +33,17 @@ export class MotionFlow {
   jump: JumpStyle = 'hop';
   lanes: LaneStyle = 'lean';
   runnerLane: Side = 0;
+  /** Whether the movements are tried before a run. Somebody who has done it goes straight on. */
+  wantsPractice = true;
   readonly practised = new Set<PracticeMove>();
+  /** The movement that was seen last in the practice, and how many there were. */
+  seen: PracticeMove | null = null;
+  seenCount = 0;
   private readonly calibrator: Calibrator;
   private readonly guard: PlayerGuard;
   private interpreter: MotionInterpreter | null = null;
   private isInRun = false;
   private isPaused = false;
-  private isPracticeOver = false;
   private countdownEnd = 0;
   private lastPose = -Infinity;
   private goodSince = NaN;
@@ -52,6 +56,11 @@ export class MotionFlow {
   /** From zero to one while the player is measured. */
   get progress(): number {
     return this.calibrator.progress;
+  }
+
+  /** Whether the player has a place and a size. Before that, somebody has to find both. */
+  get isMeasured(): boolean {
+    return this.interpreter !== null;
   }
 
   get isCovered(): boolean {
@@ -109,9 +118,16 @@ export class MotionFlow {
 
   endPractice(): void {
     if (this.stage !== 'practice') return;
-    this.isPracticeOver = true;
+    this.wantsPractice = false;
     this.interpreter!.rearm();
     this.stage = 'ready';
+  }
+
+  /** Tries the movements once more, from the first one. */
+  beginPractice(): void {
+    this.wantsPractice = true;
+    this.practised.clear();
+    if (this.stage === 'ready' && !this.isInRun) this.stage = 'practice';
   }
 
   startRun(now: number): boolean {
@@ -196,7 +212,7 @@ export class MotionFlow {
     this.interpreter.lanes = this.lanes;
     this.interpreter.startNeutral(pose.time);
     if (this.isInRun) this.stage = this.isPaused ? 'paused' : 'returning';
-    else this.stage = this.isPracticeOver ? 'ready' : 'practice';
+    else this.stage = this.wantsPractice ? 'practice' : 'ready';
   }
 
   /** Advice that changes with every picture cannot be read. */
@@ -211,6 +227,10 @@ export class MotionFlow {
   }
 
   private practise(gesture: Gesture | null, interpreter: MotionInterpreter): void {
+    if (gesture) {
+      this.seen = gesture;
+      this.seenCount++;
+    }
     if (gesture === 'jump' || gesture === 'crouch') this.practised.add(gesture);
     if (interpreter.side !== 0) this.practised.add(interpreter.side < 0 ? 'left' : 'right');
     if (interpreter.march.isActive) this.practised.add('march');
