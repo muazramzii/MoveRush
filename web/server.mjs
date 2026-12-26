@@ -14,7 +14,8 @@ const TYPES = {
   '.wasm': 'application/wasm',
   '.woff2': 'font/woff2',
   '.ogg': 'audio/ogg',
-  '.json': 'application/json'
+  '.json': 'application/json',
+  '.txt': 'text/plain; charset=utf-8'
 };
 const SMALL_ENOUGH = 20_000_000;
 const root = fileURLToPath(new URL('./dist', import.meta.url));
