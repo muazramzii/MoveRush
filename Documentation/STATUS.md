@@ -42,8 +42,7 @@ prefabs, config assets and `.meta` files, then add the PlayMode smoke test. Afte
 camera access, running the BlazePose networks for `PoseTracker` ([D14](DECISIONS.md)) and screens for the
 stages of `MotionFlow`.
 
-Without the editor: keeping the runner going during a jump
-([#22](https://github.com/muazramzii/MoveRush/issues/22)), and choosing the lane by position
+Without the editor: choosing the lane by position
 ([guide](AI_MOTION_GUIDE.md#still-to-do)).
 
 Not written because there is nothing true to say yet: art, audio, interface, camera and TV setup,

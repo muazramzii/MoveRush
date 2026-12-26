@@ -6,6 +6,7 @@ The ranked mode. Everyone runs the same course for 120 seconds; the coins collec
 
 - **Same course.** The layout depends only on the challenge seed and the ruleset version.
 - **Same pace.** Marching starts and stops the runner. Marching harder never makes it faster.
+  A jump or crouch may interrupt the steps for a moment ([guide](AI_MOTION_GUIDE.md#gestures)).
 - **Fixed clock.** 6,000 ticks at 50 per second. Standing still, losing tracking or stumbling costs
   time and never adds any.
 - **Always a way through.** The guided route changes at most one lane per row, is never blocked, and

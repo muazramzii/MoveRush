@@ -21,9 +21,7 @@
 | Somebody of similar size right beside or behind the player counts as being in the way, up to 1.4 torso lengths from hips to hips | The run waits until they step aside |
 | Raising the hands instead of jumping needs both arms | Whoever can raise only one needs the keyboard to jump |
 | Hands raised quickly above a picture that cuts off the player's head are not seen | No jump. The calibration refuses such a place, but the camera or the player can move later |
-| Holding both hands up for a second while standing very close to the camera looks like standing still | The runner pauses for about half a second ([guide](AI_MOTION_GUIDE.md#measured-with-the-real-networks)) |
 | Some steps of a distant player are missed when the camera lies on its side | The runner paused once for about half a second in about ten seconds ([guide](AI_MOTION_GUIDE.md#measured-with-the-real-networks)) |
-| Whoever stops stepping for a jump stops the runner for about half a second, with both ways to jump | Lost distance ([#22](https://github.com/muazramzii/MoveRush/issues/22)) |
 | A mirrored camera that is not declared as mirrored swaps left and right | The camera screen needs a switch ([guide](AI_MOTION_GUIDE.md#directions)) |
 | Feet exactly at the lower edge of the picture change between "good" and "not visible" | The advice alternates every one to two seconds until the player steps back |
 | Players sign in again after every restart | Tokens are not stored yet ([D12](DECISIONS.md)) |
