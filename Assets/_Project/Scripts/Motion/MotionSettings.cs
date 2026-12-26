@@ -67,7 +67,10 @@ namespace MoveRush.Motion
         /// <summary>Distance from the middle of one lane to the next, when the position decides.</summary>
         public float zoneWidth = 1f;
 
-        /// <summary>This far beside the middle the lane on that side begins.</summary>
+        /// <summary>
+        /// This far beside the middle the lane on that side begins. Together with
+        /// <see cref="zoneExit"/> it has to give <see cref="zoneWidth"/>, or one way is longer than back.
+        /// </summary>
         public float zoneEnter = 0.6f;
 
         /// <summary>Coming back this close to the middle leaves it.</summary>
