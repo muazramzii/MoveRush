@@ -1,6 +1,6 @@
 import type { Choices } from '../game/store';
 import { LOUDEST } from '../sound/mixer';
-import { button, el } from './dom';
+import { button, el, optionRow } from './dom';
 import type { Strings } from './strings';
 
 /** All choices on one page. Each takes effect at once or with the next run, and is kept in the browser. */
@@ -12,32 +12,7 @@ export function settingsScreen(
   close: () => void
 ): HTMLElement {
   const pick = <K extends keyof Choices>(name: string, key: K, options: readonly (readonly [Choices[K], string])[]) =>
-    el(
-      'fieldset',
-      {},
-      el('legend', {}, name),
-      el(
-        'div',
-        { class: 'options' },
-        ...options.map(([value, text]) =>
-          el(
-            'button',
-            {
-              class: 'option',
-              attr: { type: 'button', 'aria-pressed': String(choices[key] === value) },
-              on: {
-                click: event => {
-                  change({ [key]: value });
-                  const own = event.currentTarget as HTMLElement;
-                  own.parentElement!.querySelectorAll('button').forEach(other => other.setAttribute('aria-pressed', String(other === own)));
-                }
-              }
-            },
-            text
-          )
-        )
-      )
-    );
+    el('fieldset', {}, el('legend', {}, name), optionRow(options, choices[key], value => change({ [key]: value })));
   const slide = (name: string, key: 'master' | 'music' | 'effects' | 'ambience') => {
     const value = el('output', {}, String(choices[key]));
     const range = el('input', {

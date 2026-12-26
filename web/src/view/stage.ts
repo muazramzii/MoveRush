@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { speedAt } from '../sim/rules';
+import { RULES } from '../sim/rules';
 import type { Session } from '../sim/session';
 import { CameraWork, type View } from './camera-work';
 import { isSame, type Look } from './characters/cast';
@@ -183,7 +183,7 @@ export class Stage {
     const { session } = scene;
     const run = session?.run;
     const moves = run?.isMoving && scene.isRunning && !run.isFinished;
-    const mm = run ? run.mm + (moves ? speedAt(run.mm) * session.tickProgress : 0) : 0;
+    const mm = run ? run.mm + (moves ? run.speed * session.tickProgress : 0) : 0;
     const metres = run ? mm * METRES : ((this.isPhotographed ? this.world?.portrait : this.world?.vista) ?? 0);
     const x = run ? laneX(run.lanePlace) : 0;
     this.follow(scene, metres, x, seconds, now);
@@ -197,7 +197,7 @@ export class Stage {
     }
     if (this.course) this.course.root.visible = Boolean(run) || isRehearsal;
     if (run) this.hitboxes.update(run, mm);
-    this.effects.update(seconds, moves ? speedAt(run.mm) * METRES * 50 : 0);
+    this.effects.update(seconds, moves ? run.speed * METRES * RULES.tickRate : 0);
     this.work.update(x, Boolean(moves), this.isCalm, seconds);
     this.sky.position.copy(this.camera.position);
     this.renderer.render(this.scene, this.camera);
@@ -228,13 +228,15 @@ export class Stage {
     if (!run) return { kind: this.isCalm ? 'waiting' : 'greeting', progress: now };
     if (run.isAirborne) return { kind: 'jumping', progress: run.jumpProgress };
     if (run.isLow) return { kind: 'ducking', progress: metres };
-    return run.isMoving && isRunning ? { kind: 'running', progress: metres, energy: energyOf(run.mm) } : { kind: 'waiting', progress: now };
+    return run.isMoving && isRunning ? { kind: 'running', progress: metres, energy: energyOf(run.speed) } : { kind: 'waiting', progress: now };
   }
 }
 
+/** Millimetres for each tick at the beginning of the challenge. */
+const JOG_SPEED = 100;
 /** A run begins as a jog and ends as a sprint. */
 const ENERGY = { jog: 0.84, more: 1.1 };
-const energyOf = (mm: number) => ENERGY.jog + ENERGY.more * (speedAt(mm) / speedAt(0) - 1);
+const energyOf = (speed: number) => ENERGY.jog + ENERGY.more * (speed / JOG_SPEED - 1);
 
 /** Stands in for the real shadow at low quality, so that the feet still touch the ground. */
 function blobShadow(): THREE.Mesh {

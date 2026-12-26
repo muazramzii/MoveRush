@@ -156,7 +156,7 @@ export async function privacy({ open, address }) {
   await page.waitForTimeout(3000);
   assert.deepEqual([foreign, sent, during], [[], [], []]);
   const stored = await page.evaluate(() => Object.keys(localStorage).sort());
-  assert.ok(stored.every(key => ['moverush.best.1', 'moverush.choices.1'].includes(key)), stored.join());
+  assert.ok(stored.every(key => ['moverush.records.1', 'moverush.worlds.1', 'moverush.choices.1'].includes(key)), stored.join());
   await page.keyboard.press('Escape');
   await press(page, 'Menu utama');
   assert.equal(await page.evaluate(() => document.getElementById('camera').srcObject), null, 'the camera is switched off');
@@ -379,6 +379,98 @@ export async function sameCourse({ open }) {
   assert.deepEqual(page.problems, []);
 }
 
+/** The drawn person does nothing but follow the words on the screen, through the real pose model, and gets through. */
+export async function training({ open, out, isWithoutCard }) {
+  const page = await open({ hasCamera: true, choices: { world: 'metro', quality: isWithoutCard ? 'low' : 'auto' } });
+  const kept = () => page.evaluate(() => JSON.parse(localStorage.getItem('moverush.choices.1')).world);
+  const place = () => page.evaluate(() => window.moverush.traveller.goal);
+  await press(page, 'Latihan');
+  await stage(page, 'practice');
+  assert.equal(await place(), 'kampung');
+  await page.evaluate(() => window.moverush.goHome());
+  assert.equal(await place(), 'metro', 'the menu shows the chosen world again');
+  await press(page, 'Latihan');
+  await stage(page, 'practice');
+  await press(page, 'Langkau latihan');
+  await page.evaluate(() => {
+    const moves = { 'Condong ke kiri': 'left', 'Condong ke kanan': 'right', Lompat: 'jump', Tunduk: 'duck' };
+    let last = '';
+    window.told = [];
+    window.setInterval(() => {
+      const cue = document.querySelector('.cue');
+      const text = cue && !cue.hidden && cue.dataset.kind === 'now' ? cue.innerText.trim() : '';
+      if (text !== last && moves[text]) {
+        // People need a moment before they begin.
+        window.setTimeout(() => window.drawn.person.move(moves[text], text === 'Tunduk' ? 1.3 : undefined), 350);
+        window.told.push(text);
+      }
+      last = text;
+    }, 16);
+  });
+  await press(page, 'Mula');
+  await phase(page, 'playing');
+  await page.waitForFunction(() => document.querySelector('.cue')?.dataset.kind === 'now', null, { timeout: 8000 });
+  await page.screenshot({ path: `${out}training.png` });
+  await phase(page, 'result', 90000);
+  const { cleared, missed, told } = await page.evaluate(() => {
+    const { run } = window.moverush.game.session;
+    return { cleared: run.cleared, missed: run.missed.size, told: window.told };
+  });
+  await page.getByRole('heading', { name: 'Latihan selesai!' }).waitFor();
+  await page.screenshot({ path: `${out}trained.png` });
+  const note = `  ${cleared - missed} of ${cleared} obstacles passed by following ${told.length} cues`;
+  console.log(note);
+  assert.equal(new Set(told).size, 4);
+  assert.ok(cleared - missed >= 11, 'nearly every movement works');
+  assert.equal(await page.evaluate(() => localStorage.getItem('moverush.records.1')), null, 'nothing is counted');
+  assert.equal(await kept(), 'metro');
+  // Both hands up are the main button, and that is a real run now.
+  await page.evaluate(() => window.drawn.person.move('hands', 1.5));
+  await page.waitForFunction(() => window.moverush.game.session?.mode === 'quick', null, { timeout: 10000 });
+  await phase(page, 'countdown');
+  assert.equal(await place(), 'metro');
+  assert.deepEqual(page.problems, []);
+}
+
+/** The way to play is chosen and remembered. Settings opened in a pause wait with everything that would change the run. */
+export async function waysToPlay({ open }) {
+  const page = await open({ isDrawn: true, choices: { quality: 'low' } });
+  const measure = () => page.locator('.time').innerText();
+  const state = () => page.evaluate(() => (({ game, choices, store }) => ({ mode: game.session?.mode, phase: game.phase, jump: game.flow.jump, wanted: (choices ?? store.choices).jump }))(window.moverush));
+  await press(page, 'Main dengan papan kekunci');
+  await phase(page, 'playing');
+  assert.match(await measure(), /^\d+ m$/);
+  await phase(page, 'result', 40000);
+  await page.getByText('tanpa had').waitFor();
+  await press(page, 'Menu utama');
+
+  await press(page, '60 saat');
+  await page.reload();
+  await page.locator('.option[aria-pressed="true"]', { hasText: '60 saat' }).waitFor();
+  await press(page, 'Main dengan papan kekunci');
+  await phase(page, 'playing');
+  await makeHarmless(page);
+  assert.match(await measure(), /^(1:00|0:5\d)$/);
+  await page.keyboard.press('Escape');
+  await press(page, 'Tetapan');
+  await press(page, 'Angkat dua tangan');
+  assert.deepEqual(await state(), { mode: 'timed60', phase: 'paused', jump: 'hop', wanted: 'hands' });
+  await page.keyboard.press('Escape');
+  await page.getByRole('heading', { name: 'Berhenti sekejap' }).waitFor();
+  assert.equal((await state()).phase, 'paused');
+  await press(page, 'Sambung');
+  await phase(page, 'playing');
+  assert.equal((await state()).jump, 'hop');
+  await page.evaluate(() => (window.moverush.game.session.run.tick = 2999));
+  await phase(page, 'result');
+  await page.getByRole('heading', { name: 'Sampai ke penamat!' }).waitFor();
+  await press(page, 'Main lagi');
+  await phase(page, 'playing');
+  assert.equal((await state()).jump, 'hands', 'the next run takes the choice over');
+  assert.deepEqual(Object.keys(await page.evaluate(() => JSON.parse(localStorage.getItem('moverush.records.1')))).sort(), ['quick', 'timed60']);
+  assert.deepEqual(page.problems, []);
+}
+
 /** A full board, with the longest names and the own place below it. */
 async function pretendServer(page) {
   const entry = rank => ({ rank, display_name: 'Pelari Paling Pantas'.slice(0, 21 - rank) + 'W'.repeat(rank - 1), coins: 1234 - rank * 17 });
@@ -406,6 +498,7 @@ async function sizes({ open, out }, ...all) {
             return isWide || (!scrolls && (box.top < 0 || box.bottom > innerHeight + 1));
           })
           .map(item => item.textContent)
+          .concat([...document.querySelectorAll('.lead')].filter(item => item.scrollHeight > item.clientHeight + 1).map(() => 'the text beside the runner is cut off'))
       );
       assert.deepEqual(outside, [], `${name} at ${width}x${height}`);
     };

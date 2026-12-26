@@ -91,6 +91,16 @@ export class MotionFlow {
     else if (this.stage === 'no-camera') this.recalibrate();
   }
 
+  /** Takes over other thresholds. The player stays measured, but has to stand upright before the next movement. */
+  adjust(settings: MotionSettings): void {
+    const names = Object.keys(settings) as (keyof MotionSettings)[];
+    if (names.every(name => settings[name] === this.settings[name])) return;
+    Object.assign(this.settings, settings);
+    const { baseline } = this.calibrator;
+    // The detectors take their thresholds from the settings and from the sway of the player when they are made.
+    if (this.interpreter && baseline) this.interpreter = new MotionInterpreter(this.settings, baseline);
+  }
+
   recalibrate(): void {
     this.interpreter = null;
     this.guard.forget();

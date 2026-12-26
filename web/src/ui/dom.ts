@@ -21,6 +21,20 @@ export function el<K extends keyof HTMLElementTagNameMap>(
 export const button = (text: string, press: () => void, kind: 'main' | 'side' | 'plain' | 'plain back' = 'side') =>
   el('button', { class: `button ${kind}`, attr: { type: 'button' }, on: { click: press } }, text);
 
+/** Buttons of which one is chosen. */
+export function optionRow<T>(options: readonly (readonly [T, string])[], chosen: T, choose: (value: T) => void): HTMLElement {
+  const row = el('div', { class: 'options' });
+  for (const [value, text] of options) {
+    const own: HTMLButtonElement = el('button', { class: 'option', attr: { type: 'button', 'aria-pressed': String(value === chosen) } }, text);
+    own.addEventListener('click', () => {
+      for (const other of row.children) other.setAttribute('aria-pressed', String(other === own));
+      choose(value);
+    });
+    row.append(own);
+  }
+  return row;
+}
+
 /** Turns the sound on and off. Its words say what it does next, and its picture how it is now. */
 export function muteButton(isMuted: boolean, words: { readonly mute: string; readonly unmute: string }, press: () => void): HTMLButtonElement {
   const own = el('button', { class: 'button plain mute', attr: { type: 'button' }, on: { click: press } }, el('span'));

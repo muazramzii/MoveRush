@@ -129,7 +129,7 @@ describe('the music', () => {
 });
 
 describe('what is heard when', () => {
-  const at = (part: Partial<Moment>) => sceneOf({ phase: 'idle', since: 10, screen: 'home', world: 'kampung', mm: 0, ...part });
+  const at = (part: Partial<Moment>) => sceneOf({ phase: 'idle', since: 10, screen: 'home', world: 'kampung', pace: 100, ...part });
 
   it('previews a world only where worlds are chosen', () => {
     expect(at({}).song).toBe('home');
@@ -157,7 +157,7 @@ describe('what is heard when', () => {
   });
 
   it('gets fuller whenever the run gets faster', () => {
-    expect([0, 149_999, 150_000, 300_000, 700_000].map(fullnessOf)).toEqual([1, 1, 2, 3, 3] satisfies Fullness[]);
+    expect([70, 100, 109, 110, 120, 160].map(fullnessOf)).toEqual([1, 1, 1, 2, 3, 3] satisfies Fullness[]);
   });
 
   it('has silence at one end of the volume and all of it at the other', () => {

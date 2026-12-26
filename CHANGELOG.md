@@ -40,6 +40,9 @@ Nothing has been released yet. Each entry links the pull request with the detail
 - Six more worlds, each with its own light, places, obstacles, song and ambience: Metro Rush, Heritage Dash, Coastal
   Rush, Borneo Adventure, Penang Street Run and Sarawak River Trail
   ([#46](https://github.com/muazramzii/MoveRush/pull/46)).
+- Endless runs with a gentle start, runs of 60 and 120 seconds, and a training that says which movement comes next.
+  Each has a record of its own, and settings can be opened from a paused run
+  ([#48](https://github.com/muazramzii/MoveRush/pull/48)).
 
 ### Changed
 

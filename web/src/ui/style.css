@@ -193,6 +193,43 @@ a {
   gap: max(calc(var(--u) * 18), 8px);
 }
 
+/* The way to play belongs to the button above it. */
+.home:not(.worlds) .doors {
+  grid-template-columns: 1fr 1fr;
+}
+
+.doors .main,
+.doors .options,
+.doors .small {
+  grid-column: 1 / -1;
+}
+
+.doors .button:not(.main) {
+  padding-inline: 0.6em;
+  text-wrap: balance;
+}
+
+.doors .options {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: 0;
+  margin-bottom: max(calc(var(--u) * 14), 4px);
+  border-radius: max(calc(var(--u) * 12), 8px);
+  background: var(--ink);
+}
+
+.doors .option {
+  padding-inline: 0.4em;
+  border-color: transparent;
+}
+
+.doors .option[aria-pressed='true'] {
+  border-color: var(--lime);
+  background: transparent;
+  color: var(--lime);
+}
+
 .lead .small {
   color: var(--ivory);
 }
@@ -231,14 +268,6 @@ a {
 
 .worlds .doors {
   grid-template-columns: 1fr 1fr;
-}
-
-.worlds .doors .main {
-  grid-column: 1 / -1;
-}
-
-.worlds .doors .plain {
-  padding-inline: 0.6em;
 }
 
 /* Stops on a line. The line goes on as far as there are worlds. */
@@ -548,6 +577,51 @@ a {
 
 .count.pop {
   animation: pop 950ms ease-out both;
+}
+
+/* What to do next in a training. It stands above the road, where the player looks anyway. */
+.cue {
+  position: absolute;
+  top: 17%;
+  left: 50%;
+  display: flex;
+  gap: 0.35em;
+  align-items: center;
+  padding: 0.18em 0.5em;
+  border-radius: 0.22em;
+  background: rgb(16 43 43 / 0.82);
+  font: 800 max(calc(var(--u) * 76), 30px) / 1.15 var(--display);
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.cue[data-kind='now'] {
+  background: var(--lime);
+  color: var(--ink);
+  font-size: max(calc(var(--u) * 104), 36px);
+}
+
+.cue[data-kind='good'] {
+  color: var(--lime);
+}
+
+.cue.fresh {
+  animation: fresh 160ms ease-out;
+}
+
+@keyframes fresh {
+  from {
+    transform: translateX(-50%) scale(0.86);
+  }
+}
+
+kbd {
+  min-width: 1.5em;
+  padding: 0.02em 0.3em;
+  border: 0.06em solid currentcolor;
+  border-radius: 0.2em;
+  font: 700 0.8em / 1.3 var(--text);
+  text-align: center;
 }
 
 @keyframes pop {
@@ -943,18 +1017,23 @@ legend {
     gap: 8px;
   }
 
-  .doors {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .doors .main,
-  .doors .small {
-    grid-column: 1 / -1;
-  }
-
-  .doors .button {
-    padding-inline: 0.6em;
+  .doors .button:not(.main) {
     font-size: 14px;
+  }
+
+  .doors .main {
+    min-height: 46px;
+  }
+
+  .home:not(.worlds) .title {
+    grid-template-columns: auto auto;
+    justify-content: start;
+    column-gap: 16px;
+    align-items: center;
+  }
+
+  .title h1 {
+    grid-column: 1 / -1;
   }
 
   .worlds .advice,

@@ -1,6 +1,7 @@
-import type { Best } from '../game/store';
+import type { Best, Choices } from '../game/store';
+import { OPEN_MODES, type OpenMode } from '../sim/modes';
 import { WORLD_IDS, type WorldId } from '../view/worlds/plan';
-import { button, el, muteButton } from './dom';
+import { button, el, muteButton, optionRow } from './dom';
 import type { Wishes } from './screens';
 import type { Strings } from './strings';
 
@@ -11,8 +12,20 @@ const record = (label: string, best: Best | null) =>
   best ? el('p', { class: 'record' }, el('i', { class: 'coin' }), el('b', {}, String(best.coins)), el('span', {}, label)) : null;
 
 /** The first screen: the world and the runner on the right, everything to press on the left. */
-export function homeScreen(t: Strings, wishes: Wishes, world: WorldId, best: Best | null, isMuted: boolean): HTMLElement {
-  const { name } = t.travel.worlds[world];
+export function homeScreen(t: Strings, wishes: Wishes, { world, mode, isMuted }: Choices, bestOf: (mode: OpenMode) => Best | null, choose: (mode: OpenMode) => void): HTMLElement {
+  const best = el('div');
+  const show = (chosen: OpenMode) => best.replaceChildren(...[record(t.record, bestOf(chosen))].filter(each => each !== null));
+  const modes = optionRow(
+    OPEN_MODES.map(each => [each, t.play.modes[each]] as const),
+    mode,
+    chosen => {
+      choose(chosen);
+      show(chosen);
+    }
+  );
+  modes.setAttribute('role', 'group');
+  modes.setAttribute('aria-label', t.play.title);
+  show(mode);
   return el(
     'section',
     { class: 'home' },
@@ -20,12 +33,14 @@ export function homeScreen(t: Strings, wishes: Wishes, world: WorldId, best: Bes
       'div',
       { class: 'lead' },
       mark(),
-      el('div', { class: 'title' }, el('h1', {}, t.travel.explore), el('p', { class: 'where' }, name), record(t.record, best)),
+      el('div', { class: 'title' }, el('h1', {}, t.travel.explore), el('p', { class: 'where' }, t.travel.worlds[world].name), best),
       el(
         'div',
         { class: 'doors' },
         button(t.start, wishes.start, 'main'),
+        modes,
         button(t.travel.choose, wishes.worlds),
+        button(t.play.train, wishes.train),
         button(t.online.challenge, wishes.challenge),
         button(t.keyboard, wishes.keyboard, 'plain'),
         el('p', { class: 'small' }, t.privacy)

@@ -1,5 +1,4 @@
 import type { Phase } from '../game/game';
-import { speedAt } from '../sim/rules';
 import type { WorldId } from '../view/worlds/plan';
 import type { Fullness } from './score';
 import type { SongId } from './songs';
@@ -10,8 +9,8 @@ export interface Moment {
   readonly since: number;
   readonly screen: string;
   readonly world: WorldId;
-  /** Millimetres that were run. */
-  readonly mm: number;
+  /** Millimetres that the runner goes in a tick. */
+  readonly pace: number;
 }
 
 /** What belongs to a moment of the game. */
@@ -30,13 +29,12 @@ const CADENCE_SECONDS = 2.4;
 const quiet = (fade: number): Scene => ({ song: null, fullness: 0, level: 0, fade });
 
 /** The faster the runner, the fuller the music. It says nothing about the player's own pace. */
-export function fullnessOf(mm: number): Fullness {
-  const pace = speedAt(mm) / speedAt(0);
-  if (pace < 1.1) return 1;
-  return pace < 1.2 ? 2 : 3;
+export function fullnessOf(pace: number): Fullness {
+  if (pace < 110) return 1;
+  return pace < 120 ? 2 : 3;
 }
 
-export function sceneOf({ phase, since, screen, world, mm }: Moment): Scene {
+export function sceneOf({ phase, since, screen, world, pace }: Moment): Scene {
   const menu = (level: number): Scene => ({ song: 'home', fullness: 1, level, fade: 0.9 });
   const bed: Scene = { song: world, fullness: 0, level: 0.75, fade: 0.9 };
   switch (phase) {
@@ -48,7 +46,7 @@ export function sceneOf({ phase, since, screen, world, mm }: Moment): Scene {
     case 'countdown':
       return quiet(0.5);
     case 'playing':
-      return { song: world, fullness: fullnessOf(mm), level: 1, fade: 0.05 };
+      return { song: world, fullness: fullnessOf(pace), level: 1, fade: 0.05 };
     case 'crashed':
       return quiet(0.08);
     case 'result':

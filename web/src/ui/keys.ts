@@ -15,7 +15,7 @@ const KEYS: Partial<Record<string, Command>> = {
 };
 
 /** Steers the runner during a run and moves between the buttons at any other time. Some keys work everywhere. */
-export function listenToKeys(game: Game, screen: HTMLElement, everywhere: Partial<Record<string, () => void>>): void {
+export function listenToKeys(game: Game, screen: HTMLElement, everywhere: Partial<Record<string, () => unknown>>): void {
   window.addEventListener('keydown', event => {
     if (event.ctrlKey || event.altKey || event.metaKey) return;
     const { code } = event;
@@ -23,11 +23,6 @@ export function listenToKeys(game: Game, screen: HTMLElement, everywhere: Partia
     // Letters belong to somebody who types, and the arrows to the side to every field.
     if (field && code !== 'ArrowUp' && code !== 'ArrowDown' && (field !== 'range' || code.startsWith('Arrow'))) return;
     if (!event.repeat) everywhere[code]?.();
-    if (code === 'Escape' || code === 'KeyP') {
-      if (game.phase === 'paused') game.resume(performance.now() / 1000);
-      else game.pause();
-      return;
-    }
     if (game.phase !== 'playing' && game.phase !== 'countdown') {
       if (code.startsWith('Arrow') && moveFocus(screen, code)) event.preventDefault();
       return;

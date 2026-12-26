@@ -3,7 +3,8 @@ import type { Pose } from '../motion/body';
 import type { MotionFlow, Stage } from '../motion/flow';
 import type { Gesture } from '../motion/interpreter';
 import type { MotionSettings } from '../motion/settings';
-import { Command, RULES } from '../sim/rules';
+import type { Mode } from '../sim/modes';
+import { Command } from '../sim/rules';
 import { Session } from '../sim/session';
 
 export type Input = 'camera' | 'keyboard';
@@ -25,7 +26,10 @@ export type GameEvent =
   | { readonly type: 'count'; readonly left: number }
   | { readonly type: 'move'; readonly command: Command }
   | { readonly type: 'coins'; readonly count: number }
-  | { readonly type: 'cleared' }
+  /** An obstacle is behind the runner. In training it may have been hit. */
+  | { readonly type: 'cleared'; readonly wasHit: boolean }
+  /** A hit in training, which goes on. */
+  | { readonly type: 'missed' }
   | { readonly type: 'confirm' };
 
 const COUNTDOWN = 3;
@@ -84,10 +88,10 @@ export class Game {
   }
 
   /** Begins a fresh run. Nothing of the last one is kept, except how the player was measured. */
-  play(seed: number, input: Input, now: number): void {
+  play(seed: number, input: Input, now: number, mode: Mode = 'ranked'): void {
     this.flow.endRun();
     this.input = input;
-    this.session = new Session(seed);
+    this.session = new Session(seed, mode);
     this.isStarted = this.isDucking = false;
     this.lastUpdate = now;
     this.lastCount = 0;
@@ -170,6 +174,7 @@ export class Game {
   private advance(session: Session, seconds: number, now: number): void {
     const { run } = session;
     const { coins, cleared } = run;
+    const missed = run.missed.size;
     if (this.phase === 'playing') {
       const isMarching = this.input === 'keyboard' || this.isAlwaysRunning || this.flow.isMarching;
       session.setMarching(isMarching);
@@ -177,7 +182,8 @@ export class Game {
     }
     session.advance(seconds);
     if (run.coins > coins) this.onEvent({ type: 'coins', count: run.coins - coins });
-    if (run.cleared > cleared) this.onEvent({ type: 'cleared' });
+    if (run.missed.size > missed) this.onEvent({ type: 'missed' });
+    if (run.cleared > cleared) this.onEvent({ type: 'cleared', wasHit: run.missed.has(run.course.rows[run.cleared - 1]!) });
     if (!run.isFinished) return;
     this.endedAt = now;
     this.isStarted = this.isDucking = false;
@@ -237,5 +243,3 @@ export class Game {
 
 /** A seed for a run that is not ranked. */
 export const randomSeed = () => Math.floor(Math.random() * 0x7fffffff);
-
-export const RUN_SECONDS = RULES.durationTicks / RULES.tickRate;
