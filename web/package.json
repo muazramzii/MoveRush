@@ -4,7 +4,9 @@
   "private": true,
   "description": "MoveRush in the browser: run, jump and duck in front of a webcam",
   "type": "module",
-  "engines": { "node": ">=22.12" },
+  "engines": {
+    "node": ">=22.12"
+  },
   "scripts": {
     "assets": "node scripts/assets.mjs",
     "dev": "npm run assets && vite",
@@ -16,6 +18,8 @@
     "e2e": "node e2e/run.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "6.0.0",
+    "@fontsource-variable/inter": "6.0.0",
     "@mediapipe/tasks-vision": "1.5.0",
     "three": "0.188.0"
   },
