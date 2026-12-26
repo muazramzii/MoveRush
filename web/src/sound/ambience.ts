@@ -23,7 +23,8 @@ const PLACES: Readonly<Record<WorldId, Place>> = {
   metro: { wind: 0.35, insects: 0.06, hum: 0.5, birds: [{ calls: 4, pitch: 2600, syllables: 2 }] },
   heritage: { wind: 0.22, insects: 0.03, hum: 0.12, stream: 0.22, birds: [{ calls: 12, pitch: 2900, syllables: 2 }, { calls: 5, pitch: 2100, syllables: 3 }] },
   coast: { wind: 0.42, insects: 0.03, waves: 0.55, birds: [{ calls: 5, pitch: 1700, syllables: 3 }] },
-  borneo: { wind: 0.2, insects: 0.75, stream: 0.14, birds: [{ calls: 14, pitch: 2500, syllables: 4 }, { calls: 8, pitch: 1500, syllables: 2 }, { calls: 10, pitch: 4100, syllables: 6 }] }
+  borneo: { wind: 0.2, insects: 0.75, stream: 0.14, birds: [{ calls: 14, pitch: 2500, syllables: 4 }, { calls: 8, pitch: 1500, syllables: 2 }, { calls: 10, pitch: 4100, syllables: 6 }] },
+  penang: { wind: 0.28, insects: 0.03, hum: 0.26, waves: 0.16, birds: [{ calls: 9, pitch: 3300, syllables: 2 }] }
 };
 
 /** Length of the loop. */
