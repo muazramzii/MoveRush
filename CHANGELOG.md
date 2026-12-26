@@ -33,6 +33,9 @@ opened in the Unity editor. Each entry links the pull request with the details.
   flickered ([#18](https://github.com/muazramzii/MoveRush/pull/18)).
 - Somebody who walked past in front of the player changed lanes for them
   ([#20](https://github.com/muazramzii/MoveRush/pull/20)).
+- The runner stopped for about half a second whenever the player jumped or crouched, a hop with uneven
+  feet started it, and after a step away from the camera every second quick jump was lost
+  ([#24](https://github.com/muazramzii/MoveRush/pull/24)).
 
 ### Security
 

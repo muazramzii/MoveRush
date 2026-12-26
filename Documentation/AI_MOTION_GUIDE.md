@@ -192,10 +192,10 @@ rules do what they are meant to do.
 [PoseCheck](../tools/PoseCheck/README.md) draws a figure, shows it to both networks and compares the
 result with the drawn joints. At 30 pictures a second:
 
-- All gestures of the nineteen scenarios were recognised and none was added. Leaning, jumping and raised
-  hands were reported on the same picture as with the drawn joints, crouching one picture later.
+- All gestures of the twenty-one scenarios were recognised and none was added. Leaning, jumping and raised
+  hands were reported on the same picture as with the drawn joints, crouching at most one picture later.
 - The networks show less than half of a small step. With the old threshold of 0.12 the pace was 0.29
-  instead of 0.74 for a camera on its side. With 0.06, and more while leaning, it is 0.69 to 0.73. A few
+  instead of 0.74 for a camera on its side. With 0.06, and more while leaning, it is 0.68 to 0.73. A few
   steps of the distant player are still missed there, and the runner paused once for about half a second
   in each of three runs. While somebody walks past behind the player, the pace is 0.76 instead of 0.83.
 - Shoulders, hips and knees were off by up to 0.06 torso lengths and ankles by up to 0.19, but steadily:
