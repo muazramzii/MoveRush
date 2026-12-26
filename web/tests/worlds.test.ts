@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import type * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { HURDLE_HEIGHT } from '../src/view/obstacles';
@@ -20,6 +21,10 @@ describe.each(WORLD_IDS)('the world %s', id => {
     expect(shapes.size).toBeGreaterThanOrEqual(12);
     const used = new Set(spots.flatMap(each => each.spots.map(({ prop }) => prop)));
     expect([...used].sort()).toEqual([...shapes.keys()].sort());
+  });
+
+  it('has a picture for its card', () => {
+    expect(existsSync(new URL(`../public/worlds/${id}.jpg`, import.meta.url))).toBe(true);
   });
 
   it('covers the whole view with segments that are not repeated', () => {
