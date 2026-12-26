@@ -82,6 +82,8 @@ namespace MoveRush.Tools.PoseCheck
                     return RaisedHands(networks, new SyntheticPlayer(), 1f, 0.5);
                 case "raised-hands-far":
                     return RaisedHands(networks, new SyntheticPlayer { Scale = 0.6f, ArmsAside = 0f }, 0.65f, 0.05);
+                case "raised-hands-close":
+                    return RaisedHands(networks, new SyntheticPlayer { Scale = 1.15f }, 1f, 0.3);
                 case "waving":
                     return EachGesture(networks, new SyntheticPlayer { Arms = Raise(1f, 0.3, 8, 10, 14, 15.5) }, NormalNoise);
                 case "normal":
