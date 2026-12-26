@@ -122,3 +122,17 @@ does not count, because people touch their face.
 
 Results go to the board for assisted play, because nobody has measured yet whether this is easier than
 jumping.
+
+## D16 — The floor decides, and the runner is asked again
+
+For lanes by position the plan leaves open what happens when the runner cannot follow. In Coin Sprint a
+runner who stumbles ignores commands for 0.8 seconds. One request per border would leave the runner in
+the wrong lane until the next step, and the player could not tell why. So the interpreter compares the
+lane of the player with the lane of the runner and asks until they agree. That needs the game to report
+the real lane.
+
+The lanes do not follow slow drift, unlike the middle for leaning. Whoever stands beside the middle for a
+long time wants to be there, and lanes that moved would be a floor that slips away.
+
+Results count on the same board as leaning. Both ways send the same commands to the same rules, and
+nobody has measured a difference yet. If people do, this has to change.

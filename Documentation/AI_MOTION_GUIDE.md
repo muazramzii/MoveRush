@@ -91,6 +91,7 @@ distance in centimetres is estimated.
 | Gesture | Asked for by | Not triggered by |
 | --- | --- | --- |
 | Lane | Shoulders 0.35 torso lengths to a side, by leaning or stepping | Holding it, returning, swaying |
+| Lane, if chosen | Hips in another third of the floor, 0.6 torso lengths beside the middle | Leaning, swaying on a border |
 | Jump | Hips and both feet rising in two poses in a row | Marching, standing up, one wrong pose, slow rise |
 | Jump, if chosen | Both wrists 0.2 above the shoulders in two poses in a row | One hand, swinging arms, holding the hands up, a hop |
 | Crouch | Hips and shoulders 0.35 lower for 0.1 s | Bowing, bending before a jump, landing |
@@ -116,16 +117,34 @@ distance in centimetres is estimated.
 Some obstacles can only be jumped. For players who cannot jump, or do not want to, `JumpStyle.RaisedHands`
 replaces the hop with raising both hands to the head. It works while marching.
 
-- `MotionFlow.ChooseJump` changes it, for example from a button in practice. The player is not measured
-  again, but practice asks for the new way.
+- `MotionFlow.Controls.Choose` changes it, for example from a button in practice. The player is not
+  measured again, but practice asks for the new way.
 - During a run the choice is fixed. The result belongs on the board for assisted play, `motion_assisted`.
-  Whoever connects the online client has to choose the division from `MotionFlow.Jump`.
+  Whoever connects the online client has to choose the division from
+  `MotionFlow.Controls.Jump`.
 - Only the chosen way counts. Throwing up the arms while hopping is one jump.
 - The hands have to be seen below the shoulders before they count, also at the start of a run and after
   they were out of sight for a quarter of a second. So a jump is missed rather than reported late.
 
 Raised hands were preferred to a raised knee after a measurement ([D15](DECISIONS.md)). They need both
 arms. Whoever can raise only one still needs the keyboard.
+
+### Standing in a lane instead of leaning
+
+With `LaneStyle.Position` the runner takes the lane in which the player stands. `MotionFlow.Controls.Choose`
+changes it before a run, like the way to jump.
+
+- The middles of the lanes are one torso length apart, about half a metre. The lane at the side begins
+  0.6 beside the middle and ends 0.4 beside it, so swaying on a border changes nothing.
+- The hips decide. Leaning moves the shoulders and does nothing.
+- The lanes stay where the calibration put them, also after a pause. A player who comes back in another
+  lane gets the runner there after the countdown.
+- **The game has to set `MotionFlow.RunnerLane` before every pose.** Coin Sprint ignores a lane command while
+  the runner stumbles, so the request is repeated every 0.2 seconds until the runner is there. Without
+  the real lane it would never stop, or stop too early.
+- All three lanes have to fit into the picture. If they do not, the calibration asks the player to step
+  back or to come to the middle. In the narrow picture of a camera on its side that happens once the
+  player fills more than about half of its height. Before this check, the networks lost crouches and most steps there.
 
 ## From the camera to the run
 
@@ -192,7 +211,7 @@ rules do what they are meant to do.
 [PoseCheck](../tools/PoseCheck/README.md) draws a figure, shows it to both networks and compares the
 result with the drawn joints. At 30 pictures a second:
 
-- All gestures of the twenty-one scenarios were recognised and none was added. Leaning, jumping and raised
+- All gestures of the twenty-five scenarios were recognised and none was added. Leaning, jumping and raised
   hands were reported on the same picture as with the drawn joints, crouching at most one picture later.
 - The networks show less than half of a small step. With the old threshold of 0.12 the pace was 0.29
   instead of 0.74 for a camera on its side. With 0.06, and more while leaning, it is 0.68 to 0.73. A few
@@ -205,6 +224,11 @@ result with the drawn joints. At 30 pictures a second:
 - On an Intel i5-11400H with four threads and ONNX Runtime, the detector took 7 ms and the landmark
   network 12 ms (median). Every picture needs both. Unity uses another runtime, so its time still has to
   be measured.
+
+**Lanes by position.** Four scenarios: near, far, with a mirrored camera and with a camera on its side. The
+player marched, stepped to the right, jumped there, came back, leaned, stepped to the left, crouched there
+and went straight to the other side. Each step took 0.4 seconds per lane and was reported 0.23 to 0.27
+seconds after it began, on the same picture as with the drawn joints or one next to it.
 
 **Raised hands.** Three scenarios and ten further tries with two raises each were all recognised: near and
 far, sideways and in front of the body, slow and quick, with a mirrored camera, a camera on its side and
@@ -233,11 +257,10 @@ were found, but left and right legs were swapped compared with the picture's own
 
 1. Camera access with permission, device choice and release of the camera when it is not needed.
 2. Running the two networks inside Unity and measuring the delay ([D14](DECISIONS.md)).
-3. Connection to `IInputProvider`, and screens for the stages and for choosing the way to jump. Runs with
+3. Connection to `IInputProvider`, and screens for the stages and for choosing the controls. Runs with
    `JumpStyle.RaisedHands` have to be started with `Division.MotionAssisted`. No code checks that yet.
 4. At least 20 repetitions of each gesture by several consenting people, with misses and false
    triggers counted, and the thresholds adjusted to the result.
-5. Choosing the lane by position instead of by lean.
 
 ## Privacy
 

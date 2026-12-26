@@ -24,6 +24,8 @@ opened in the Unity editor. Each entry links the pull request with the details.
   ([#18](https://github.com/muazramzii/MoveRush/pull/18)).
 - Raising both hands instead of jumping, chosen by the player before a run
   ([#23](https://github.com/muazramzii/MoveRush/pull/23)).
+- Standing in a lane instead of leaning, chosen by the player before a run
+  ([#26](https://github.com/muazramzii/MoveRush/pull/26)).
 
 ### Fixed
 
