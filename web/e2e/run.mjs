@@ -38,8 +38,8 @@ async function open({ hasCamera = false, viewport = isWithoutCard ? { width: 640
 }
 
 /** What the game was doing when a test failed. */
-const stateOf = page =>
-  page
+const stateOf = page => {
+  const answer = page
     .evaluate(() => {
       const { game, diagnostics } = window.moverush;
       const { stage, issue, progress } = game.flow;
@@ -47,6 +47,8 @@ const stateOf = page =>
       return JSON.stringify({ text, phase: game.phase, stage, issue, progress, ...diagnostics.numbers(performance.now() / 1000) });
     })
     .catch(() => 'the page is gone');
+  return Promise.race([answer, new Promise(resolve => setTimeout(() => resolve('the page does not answer'), 5000))]);
+};
 
 /** A test that hangs would say nothing at all. The long session has its own end. */
 const LONGEST = 240_000;
@@ -71,6 +73,9 @@ async function run(name) {
     console.log(`FAILED  ${name}: ${error.message.split('\n').slice(0, 6).join('\n')}`);
     for (const page of pages) console.log(`  ${await stateOf(page)}`);
     return false;
+  } finally {
+    // Pages that stay open keep their memory on the graphics card, until a later test finds none left.
+    await Promise.all(pages.map(page => page.context().close().catch(() => undefined)));
   }
 }
 
