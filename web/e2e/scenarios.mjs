@@ -11,7 +11,7 @@ const move = (page, name, hold) => page.evaluate(([what, time]) => window.drawn.
 
 /** Leaves only the movements to look at: nothing the runner touches ends the run. */
 const makeHarmless = page =>
-  page.evaluate(() => Object.defineProperty(window.moverush.game.session.run, 'isHitBy', { value: () => false }));
+  page.evaluate(() => Object.defineProperty(window.moverush.game.session.run, 'isHitBy', { value: () => false, configurable: true }));
 
 async function startWithCamera(page) {
   await press(page, 'Mula lari');
@@ -524,5 +524,101 @@ export async function measureMovements({ open, isWithoutCard }) {
     assert.ok(numbers.responseP95 < 100, 'shown within 100 ms');
     assert.ok(numbers.frameP95 < 20, '60 pictures per second');
   }
+  assert.deepEqual(page.problems, []);
+}
+
+/** Measures what comes out of the page and counts what is being played. */
+const listenIn = page =>
+  page.addInitScript(() => {
+    const heard = (window.heard = { contexts: 0, long: 0, analyser: null });
+    const { connect } = AudioNode.prototype;
+    AudioNode.prototype.connect = function (to, ...rest) {
+      if (to instanceof AudioDestinationNode) {
+        heard.contexts++;
+        heard.analyser = new AnalyserNode(this.context, { fftSize: 8192 });
+        connect.call(this, heard.analyser);
+      }
+      return connect.call(this, to, ...rest);
+    };
+    const { start } = AudioBufferSourceNode.prototype;
+    AudioBufferSourceNode.prototype.start = function (...times) {
+      // Bars of music and the sound of a place. The answers to the player are shorter.
+      if (this.buffer.duration > 3) {
+        heard.long++;
+        this.addEventListener('ended', () => heard.long--);
+      }
+      return start.apply(this, times);
+    };
+    heard.decibels = () => {
+      const samples = new Float32Array(8192);
+      heard.analyser?.getFloatTimeDomainData(samples);
+      return 20 * Math.log10(Math.sqrt(samples.reduce((sum, value) => sum + value * value, 0) / samples.length) + 1e-6);
+    };
+  });
+
+const louder = (page, than, timeout = 8000) => page.waitForFunction(limit => window.heard.decibels() > limit, than, { timeout, polling: 50 });
+const softer = (page, than, timeout = 3000) => page.waitForFunction(limit => window.heard.decibels() < limit, than, { timeout, polling: 50 });
+
+/** Nothing sounds before the first touch, every volume is kept, and the music follows the run without piling up. */
+export async function sound({ open }) {
+  const page = await open();
+  await listenIn(page);
+  await page.reload();
+  await page.getByRole('button', { name: 'Mula lari' }).waitFor();
+  assert.equal(await page.evaluate(() => window.heard.contexts), 0);
+  await page.keyboard.press('ArrowDown');
+  await louder(page, -45);
+  assert.equal(await page.evaluate(() => window.heard.contexts), 1);
+
+  await page.keyboard.press('KeyM');
+  await softer(page, -100);
+  await page.getByRole('button', { name: 'Hidupkan bunyi' }).waitFor();
+  await page.reload();
+  await page.keyboard.press('ArrowDown');
+  await page.waitForTimeout(2500);
+  assert.ok((await page.evaluate(() => window.heard.decibels())) < -100, 'still muted after a reload');
+  await press(page, 'Hidupkan bunyi');
+  await louder(page, -45);
+
+  await press(page, 'Tetapan');
+  await page.getByRole('slider', { name: 'Muzik' }).focus();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  await page.getByRole('slider', { name: 'Bunyi latar' }).fill('0');
+  const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('moverush.choices.1')));
+  assert.deepEqual([kept.music, kept.ambience, kept.isMuted], [9, 0, false]);
+  await press(page, 'Selesai');
+
+  const song = () => page.evaluate(() => window.moverush.sound.desk.music.song);
+  await press(page, 'Main dengan papan kekunci');
+  await phase(page, 'countdown');
+  await page.waitForTimeout(1200);
+  assert.equal(await song(), null, 'the countdown is heard alone');
+  await phase(page, 'playing');
+  await makeHarmless(page);
+  await louder(page, -35, 1000);
+  for (let i = 0; i < 3; i++) {
+    await page.waitForTimeout(2600);
+    await page.keyboard.press('Escape');
+    await phase(page, 'paused');
+    await softer(page, -70);
+    assert.equal(await song(), null, 'no groove while the run rests');
+    await page.keyboard.press('Escape');
+    await phase(page, 'playing');
+    await louder(page, -35, 1000);
+  }
+  // Two bars whose ends overlap, and the place. The place has two sounds only while one turns into the other.
+  assert.ok((await page.evaluate(() => window.heard.long)) <= 4, 'nothing piles up');
+
+  await page.evaluate(() => Object.defineProperty(window.moverush.game.session.run, 'isHitBy', { value: () => true }));
+  await phase(page, 'crashed', 20000);
+  assert.equal(await page.waitForFunction(() => window.moverush.sound.desk.music.song === null, null, { timeout: 300 }).then(() => true), true);
+  await phase(page, 'result');
+  await softer(page, -45);
+  await page.waitForFunction(() => window.moverush.sound.desk.music.song === 'home', null, { timeout: 5000 });
+  await press(page, 'Main lagi');
+  await phase(page, 'playing');
+  assert.equal(await song(), 'sawah');
+  assert.ok((await page.evaluate(() => window.heard.long)) <= 5, 'a new run does not lie over the old one');
   assert.deepEqual(page.problems, []);
 }
