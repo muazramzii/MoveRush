@@ -593,7 +593,8 @@ export async function sound({ open }) {
   await press(page, 'Main dengan papan kekunci');
   await phase(page, 'countdown');
   await page.waitForTimeout(1200);
-  assert.equal(await song(), null, 'the countdown is heard alone');
+  const during = await page.evaluate(() => [window.moverush.game.phase, window.moverush.sound.desk.music.song]);
+  assert.deepEqual(during, ['countdown', null], 'the countdown is heard alone');
   await phase(page, 'playing');
   await makeHarmless(page);
   await louder(page, -35, 1000);
