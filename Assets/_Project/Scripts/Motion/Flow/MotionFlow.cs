@@ -22,6 +22,7 @@ namespace MoveRush.Motion.Flow
         {
             this.settings = settings;
             Search = new PlayerSearch(settings);
+            Controls = new ControlChoice(practice);
         }
 
         /// <summary>Raised after every change of <see cref="Stage"/>.</summary>
@@ -36,8 +37,17 @@ namespace MoveRush.Motion.Flow
         /// <summary>The calibration, with its progress and with what the player has to change.</summary>
         public PlayerSearch Search { get; }
 
-        /// <summary>How the player asks for a jump.</summary>
-        public JumpStyle Jump { get; private set; }
+        /// <summary>How the player controls the runner.</summary>
+        public ControlChoice Controls { get; }
+
+        /// <summary>
+        /// Lane of the runner, from minus one to one. The game reports it before every pose, because
+        /// a runner who stumbles ignores requests.
+        /// </summary>
+        public int RunnerLane { get; set; }
+
+        /// <summary>Side that the player asks for or stands on, from minus one to one.</summary>
+        public int Side => interpreter?.Side ?? 0;
 
         /// <summary>Movements shown in practice so far.</summary>
         public PracticeMoves Practised => practice.Moves;
@@ -46,7 +56,7 @@ namespace MoveRush.Motion.Flow
         public float Countdown => timer.Left;
 
         /// <summary>True from the first countdown to the end of the run, also while it is interrupted.</summary>
-        public bool IsInRun { get; private set; }
+        public bool IsInRun => Controls.IsLocked;
 
         /// <summary>How well the player is visible.</summary>
         public TrackingState Tracking => interpreter?.Tracking ?? TrackingState.Lost;
@@ -98,20 +108,6 @@ namespace MoveRush.Motion.Flow
             }
         }
 
-        /// <summary>Changes how to ask for a jump. Only a practice in progress asks for the new way.</summary>
-        /// <param name="style">Way that counts from now on.</param>
-        /// <returns>False during a run, because its result belongs on one board.</returns>
-        public bool ChooseJump(JumpStyle style)
-        {
-            if (!IsInRun && style != Jump)
-            {
-                Jump = style;
-                practice.Forget(PracticeMoves.Jump);
-            }
-
-            return style == Jump;
-        }
-
         /// <summary>Leaves the practice at any time.</summary>
         public void EndPractice()
         {
@@ -133,7 +129,7 @@ namespace MoveRush.Motion.Flow
                 return false;
             }
 
-            IsInRun = true;
+            Controls.IsLocked = true;
             BeginCountdown(now);
             return true;
         }
@@ -171,7 +167,7 @@ namespace MoveRush.Motion.Flow
                 return;
             }
 
-            IsInRun = false;
+            Controls.IsLocked = false;
             paused = false;
             if (interpreter != null && Camera == CameraStatus.Working)
             {
@@ -193,16 +189,19 @@ namespace MoveRush.Motion.Flow
 
             if (interpreter == null)
             {
+                Search.Lanes = Controls.Lanes;
                 Search.Add(frame);
                 FollowSearch();
                 return MotionGesture.None;
             }
 
-            interpreter.Jump = Jump;
+            interpreter.Jump = Controls.Jump;
+            interpreter.Lanes = Controls.Lanes;
+            interpreter.RunnerLane = RunnerLane;
             MotionGesture gesture = interpreter.Process(frame, now);
             if (Stage == MotionStage.Practice)
             {
-                if (practice.Add(gesture, interpreter.IsMarching))
+                if (practice.Add(gesture, interpreter.Side, interpreter.IsMarching))
                 {
                     EndPractice();
                 }

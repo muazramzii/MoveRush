@@ -33,6 +33,13 @@ namespace MoveRush.Motion.Flow
         /// <summary>The measured stance, or null before the end.</summary>
         public BodyBaseline? Baseline => calibrator.IsComplete ? calibrator.Baseline : null;
 
+        /// <summary>How the player will ask for a lane. Lanes on the floor need more room.</summary>
+        public LaneStyle Lanes
+        {
+            get => calibrator.Lanes;
+            set => calibrator.Lanes = value;
+        }
+
         /// <summary>Starts from the beginning.</summary>
         public void Restart()
         {

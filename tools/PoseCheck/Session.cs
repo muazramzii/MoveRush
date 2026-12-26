@@ -31,7 +31,11 @@ namespace MoveRush.Tools.PoseCheck
         private int index;
 
         public Session(
-            NetworkProcess networks, SyntheticPlayer player, float noise, JumpStyle jump = JumpStyle.Hop)
+            NetworkProcess networks,
+            SyntheticPlayer player,
+            float noise,
+            JumpStyle jump = JumpStyle.Hop,
+            LaneStyle lanes = LaneStyle.Lean)
         {
             this.networks = networks;
             this.player = player;
@@ -43,8 +47,11 @@ namespace MoveRush.Tools.PoseCheck
             networks.Tell("camera", width, height, player.CameraOnItsSide ? 1 : 0, view.Mirrored ? 1 : 0, noise);
             Seen = new Track(new MotionFlow(new MotionSettings()));
             Drawn = new Track(new MotionFlow(new MotionSettings()));
-            Seen.Flow.ChooseJump(jump);
-            Drawn.Flow.ChooseJump(jump);
+            foreach (Track track in new[] { Seen, Drawn })
+            {
+                track.Flow.Controls.Choose(jump);
+                track.Flow.Controls.Choose(lanes);
+            }
         }
 
         /// <summary>Somebody else in the room.</summary>
@@ -195,6 +202,7 @@ namespace MoveRush.Tools.PoseCheck
                 if (gesture != MotionGesture.None)
                 {
                     Gestures.Add((gesture, now));
+                    Flow.RunnerLane += gesture == MotionGesture.Right ? 1 : gesture == MotionGesture.Left ? -1 : 0;
                 }
 
                 if (Flow.Stage == MotionStage.Running)

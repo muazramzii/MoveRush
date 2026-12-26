@@ -20,7 +20,7 @@ namespace MoveRush.Tests.Motion
         {
             var player = new SyntheticPlayer();
             var camera = new FlowSession(player);
-            camera.Flow.ChooseJump(style);
+            camera.Flow.Controls.Choose(style);
             camera.Start();
             var game = new CoinSprintSession(Seed);
             double start = camera.Now;
@@ -63,6 +63,34 @@ namespace MoveRush.Tests.Motion
             CoinSprintSession interrupted = PlayWithMovements(pauses: true);
             Assert.That(interrupted.Run.DistanceMm, Is.EqualTo(steady.Run.DistanceMm));
             Assert.That(interrupted.Run.Coins, Is.EqualTo(steady.Run.Coins));
+        }
+
+        [Test]
+        public void RunnerStaysWithAPlayerWhoWalksFromLaneToLane()
+        {
+            var player = new SyntheticPlayer();
+            var camera = new FlowSession(player);
+            camera.Flow.Controls.Choose(LaneStyle.Position);
+            camera.Start();
+            var game = new CoinSprintSession(Seed);
+            double start = camera.Now;
+            player.March(start, start + 200, 130, 0.3f, 0.05f);
+            var random = new Random(7);
+            var stops = Enumerable.Range(1, 39).Select(i => (start + (i * 3), random.Next(3) - 1f)).ToArray();
+            player.Walk = PositionTests.Path(0.4, stops);
+            Connect(camera, game);
+            foreach ((double time, float place) in stops)
+            {
+                // Two lanes take 0.8 seconds, and a runner who has just stumbled needs as long again.
+                camera.Until(time + 2.5);
+                Assert.That(game.Run.TargetLane - CoinSprintRules.StartLane, Is.EqualTo((int)place), $"at {time - start}");
+            }
+
+            Assert.That(game.Run.Hits, Is.GreaterThan(3), "the runner has to stumble in this test");
+            Assert.That(game.Issue, Is.EqualTo(RankingIssue.None));
+            CoinSprintRun counted = game.Trace.Replay(new CoinSprintCourse(Seed));
+            Assert.That(counted.Coins, Is.EqualTo(game.Run.Coins));
+            Assert.That(counted.TargetLane, Is.EqualTo(game.Run.TargetLane));
         }
 
         [Test]
@@ -112,6 +140,7 @@ namespace MoveRush.Tests.Motion
         {
             camera.Played = (gesture, seconds) =>
             {
+                camera.Flow.RunnerLane = game.Run.TargetLane - CoinSprintRules.StartLane;
                 game.SetPaused(camera.Flow.Stage != MotionStage.Running);
                 game.SetMarching(camera.Flow.IsMarching);
                 switch (gesture)

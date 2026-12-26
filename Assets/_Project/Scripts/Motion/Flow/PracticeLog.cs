@@ -14,15 +14,15 @@ namespace MoveRush.Motion.Flow
 
         /// <summary>Adds what the latest pose showed.</summary>
         /// <param name="gesture">Recognised gesture, or none.</param>
+        /// <param name="side">Side that the player asks for, from minus one to one.</param>
         /// <param name="marching">True while the legs move.</param>
         /// <returns>True when the practice is over.</returns>
-        public bool Add(MotionGesture gesture, bool marching)
+        public bool Add(MotionGesture gesture, int side, bool marching)
         {
             Moves |= marching ? PracticeMoves.March : PracticeMoves.None;
+            Moves |= side < 0 ? PracticeMoves.Left : side > 0 ? PracticeMoves.Right : PracticeMoves.None;
             Moves |= gesture switch
             {
-                MotionGesture.Left => PracticeMoves.Left,
-                MotionGesture.Right => PracticeMoves.Right,
                 MotionGesture.Jump => PracticeMoves.Jump,
                 MotionGesture.Crouch => PracticeMoves.Crouch,
                 _ => PracticeMoves.None

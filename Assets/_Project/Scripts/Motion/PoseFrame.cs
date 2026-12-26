@@ -15,6 +15,9 @@ namespace MoveRush.Motion
         /// </summary>
         public double Time { get; set; }
 
+        /// <summary>From the middle of the picture to its side, in picture heights.</summary>
+        public float HalfWidth { get; set; } = float.PositiveInfinity;
+
         /// <summary>Gets or sets one body point.</summary>
         /// <param name="point">Point to access.</param>
         public PosePoint this[BodyPoint point]

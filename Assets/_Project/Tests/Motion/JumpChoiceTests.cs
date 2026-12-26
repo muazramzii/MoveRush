@@ -17,7 +17,7 @@ namespace MoveRush.Tests.Motion
             session.Until(5);
             Assert.That(session.Flow.Practised, Is.EqualTo(PracticeMoves.Jump));
 
-            Assert.That(session.Flow.ChooseJump(JumpStyle.RaisedHands), Is.True);
+            Assert.That(session.Flow.Controls.Choose(JumpStyle.RaisedHands), Is.True);
             Assert.That(session.Flow.Practised, Is.EqualTo(PracticeMoves.None));
             player.Hop = SyntheticPlayer.Jump(6, 0.4f);
             session.Until(7);
@@ -35,7 +35,7 @@ namespace MoveRush.Tests.Motion
             var session = new FlowSession(new SyntheticPlayer { Hop = SyntheticPlayer.Jump(4, 0.4f) });
             session.Flow.SetCamera(CameraStatus.Working);
             session.Until(5);
-            Assert.That(session.Flow.ChooseJump(JumpStyle.Hop), Is.True);
+            Assert.That(session.Flow.Controls.Choose(JumpStyle.Hop), Is.True);
             Assert.That(session.Flow.Practised, Is.EqualTo(PracticeMoves.Jump));
         }
 
@@ -48,7 +48,7 @@ namespace MoveRush.Tests.Motion
             session.Until(MotionStage.Practice);
             session.Flow.EndPractice();
             session.UntilReady();
-            Assert.That(session.Flow.ChooseJump(JumpStyle.RaisedHands), Is.True);
+            Assert.That(session.Flow.Controls.Choose(JumpStyle.RaisedHands), Is.True);
             Assert.That(session.Flow.StartRun(session.Now), Is.True);
             session.Until(MotionStage.Running);
             player.Arms = Raise(session.Now + 0.5);
@@ -65,13 +65,13 @@ namespace MoveRush.Tests.Motion
             session.Flow.EndPractice();
             session.UntilReady();
             session.Flow.StartRun(session.Now);
-            Assert.That(session.Flow.ChooseJump(JumpStyle.RaisedHands), Is.False, "countdown");
+            Assert.That(session.Flow.Controls.Choose(JumpStyle.RaisedHands), Is.False, "countdown");
             session.Until(MotionStage.Running);
             session.Flow.Pause();
-            Assert.That(session.Flow.ChooseJump(JumpStyle.RaisedHands), Is.False, "pause");
-            Assert.That(session.Flow.Jump, Is.EqualTo(JumpStyle.Hop));
+            Assert.That(session.Flow.Controls.Choose(JumpStyle.RaisedHands), Is.False, "pause");
+            Assert.That(session.Flow.Controls.Jump, Is.EqualTo(JumpStyle.Hop));
             session.Flow.EndRun();
-            Assert.That(session.Flow.ChooseJump(JumpStyle.RaisedHands), Is.True);
+            Assert.That(session.Flow.Controls.Choose(JumpStyle.RaisedHands), Is.True);
         }
 
         [Test]
@@ -79,7 +79,7 @@ namespace MoveRush.Tests.Motion
         {
             var player = new SyntheticPlayer();
             var session = new FlowSession(player);
-            session.Flow.ChooseJump(JumpStyle.RaisedHands);
+            session.Flow.Controls.Choose(JumpStyle.RaisedHands);
             session.Flow.SetCamera(CameraStatus.Working);
             session.Until(MotionStage.Practice);
             session.Flow.EndPractice();
@@ -99,7 +99,7 @@ namespace MoveRush.Tests.Motion
         {
             var player = new SyntheticPlayer();
             var session = new FlowSession(player);
-            session.Flow.ChooseJump(JumpStyle.RaisedHands);
+            session.Flow.Controls.Choose(JumpStyle.RaisedHands);
             session.Start();
             session.Flow.SetCamera(CameraStatus.Missing);
             session.Flow.SetCamera(CameraStatus.Working);

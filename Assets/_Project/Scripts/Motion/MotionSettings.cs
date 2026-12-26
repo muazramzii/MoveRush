@@ -64,6 +64,21 @@ namespace MoveRush.Motion
         /// <summary>Shortest time between two lane requests.</summary>
         public float laneRest = 0.15f;
 
+        /// <summary>Distance from the middle of one lane to the next, when the position decides.</summary>
+        public float zoneWidth = 1f;
+
+        /// <summary>
+        /// This far beside the middle the lane on that side begins. Together with
+        /// <see cref="zoneExit"/> it has to give <see cref="zoneWidth"/>, or one way is longer than back.
+        /// </summary>
+        public float zoneEnter = 0.6f;
+
+        /// <summary>Coming back this close to the middle leaves it.</summary>
+        public float zoneExit = 0.4f;
+
+        /// <summary>Time between two lane requests. A runner needs 0.16 seconds for a lane.</summary>
+        public float zoneRest = 0.2f;
+
         /// <summary>Hip rise that can be a jump.</summary>
         public float jumpRise = 0.16f;
 
@@ -153,6 +168,9 @@ namespace MoveRush.Motion
             var settings = new MotionSettings();
             settings.laneEnter *= scale;
             settings.laneExit *= scale;
+            settings.zoneWidth *= scale;
+            settings.zoneEnter *= scale;
+            settings.zoneExit *= scale;
             settings.jumpRise *= scale;
             settings.jumpFeet *= scale;
             settings.handsUp *= scale;

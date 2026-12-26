@@ -17,6 +17,7 @@ namespace MoveRush.Motion
         private readonly TrackingMonitor tracking;
         private readonly NeutralStance neutral;
         private readonly LaneDetector lanes;
+        private readonly ZoneDetector zones;
         private readonly JumpDetector jumps;
         private readonly HandsDetector hands;
         private readonly CrouchDetector crouches;
@@ -33,6 +34,7 @@ namespace MoveRush.Motion
         private double lastLegs = double.NegativeInfinity;
         private float sideShift;
         private float heightShift;
+        private LaneStyle laneStyle;
 
         /// <summary>Creates an interpreter for one calibrated player.</summary>
         /// <param name="settings">Thresholds.</param>
@@ -44,6 +46,7 @@ namespace MoveRush.Motion
             tracking = new TrackingMonitor(settings);
             neutral = new NeutralStance(settings);
             lanes = new LaneDetector(settings, baseline.SideSway);
+            zones = new ZoneDetector(settings, baseline.SideSway);
             jumps = new JumpDetector(settings, baseline.HeightSway);
             hands = new HandsDetector(settings);
             crouches = new CrouchDetector(settings, baseline.HeightSway);
@@ -58,6 +61,30 @@ namespace MoveRush.Motion
 
         /// <summary>How the player asks for a jump.</summary>
         public JumpStyle Jump { get; set; }
+
+        /// <summary>
+        /// How the player asks for a lane. A change waits for the neutral stance, because a player who
+        /// stands beside the middle does not lean. Without room for the lanes it needs a new calibration.
+        /// </summary>
+        public LaneStyle Lanes
+        {
+            get => laneStyle;
+            set
+            {
+                if (value != laneStyle)
+                {
+                    laneStyle = value;
+                    NeedsCalibration |= IsPlaced && !ZoneDetector.Fits(baseline.SideRoom, settings);
+                    Rearm();
+                }
+            }
+        }
+
+        /// <summary>Lane of the runner from minus one to one. Only needed when the position decides.</summary>
+        public int RunnerLane { get; set; }
+
+        /// <summary>Side of the player: minus one is left, zero the middle and one right.</summary>
+        public int Side => IsPlaced ? zones.Zone : lanes.Side;
 
         /// <summary>How far the camera can be trusted.</summary>
         public TrackingState Tracking => tracking.State;
@@ -79,6 +106,8 @@ namespace MoveRush.Motion
 
         /// <summary>Measured steps per minute, or zero.</summary>
         public float StepsPerMinute => march.StepsPerMinute;
+
+        private bool IsPlaced => laneStyle == LaneStyle.Position;
 
         /// <summary>
         /// Forgets every movement in progress and waits for the neutral stance again. Call it when
@@ -192,7 +221,9 @@ namespace MoveRush.Motion
                 return MotionGesture.Crouch;
             }
 
-            MotionGesture lane = lanes.Update(body.Side, frame.Time);
+            MotionGesture lane = IsPlaced
+                ? zones.Update(PlaceOf(body), RunnerLane, frame.Time)
+                : lanes.Update(body.Side, frame.Time);
             FollowDrift(body, bodySeconds);
             return lane;
         }
@@ -206,11 +237,22 @@ namespace MoveRush.Motion
             return Jump == JumpStyle.Hop ? hopped : raised && !crouches.IsHeld;
         }
 
+        // Leaning moves the shoulders, so the hips show the place.
+        private static float PlaceOf(in BodySignals body) => body.Side - body.Lean;
+
         // Nobody finds the exact spot of the calibration again. The place where the player stands
-        // neutral becomes the new middle.
+        // neutral becomes the new middle. Lanes on the floor stay where they are.
         private void WaitForNeutral(in BodySignals body, double time)
         {
             float torso = baseline.Posture.Torso;
+            if (IsPlaced)
+            {
+                zones.Locate(PlaceOf(body));
+                IsReady = neutral.Add(body, -zones.Zone * settings.zoneWidth, time);
+                NeedsCalibration |= neutral.IsOverdue;
+                return;
+            }
+
             if (neutral.Add(body, sideShift / torso, time))
             {
                 sideShift += neutral.Side * torso;
@@ -226,14 +268,15 @@ namespace MoveRush.Motion
         private void FollowDrift(in BodySignals body, float seconds)
         {
             bool upright = jumps.IsGrounded && !crouches.IsHeld && Math.Abs(body.Rise) < NeutralHeight;
-            if (!upright || !lanes.IsNeutral || Math.Abs(body.Side) > settings.laneExit)
+            float bent = IsPlaced ? body.Lean : body.Side;
+            if (!upright || !lanes.IsNeutral || Math.Abs(bent) > settings.laneExit)
             {
                 return;
             }
 
             float torso = baseline.Posture.Torso;
             float share = Math.Min(1f, seconds / settings.driftTime);
-            sideShift += body.Side * torso * share;
+            sideShift += IsPlaced ? 0f : body.Side * torso * share;
             heightShift += body.Rise * torso * share;
             float limit = settings.driftLimit * torso;
             NeedsCalibration |= Math.Abs(sideShift) > limit || Math.Abs(heightShift) > limit;
