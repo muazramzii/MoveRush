@@ -27,7 +27,8 @@ const ms: WorldStrings = {
     sawah: { name: 'Sawah Sprint', place: 'Kedah', mood: 'Dari stesen kecil ke lautan padi pada waktu pagi.' },
     kampung: { name: 'Kampung Express', place: 'Selangor', mood: 'Rumah kayu, gerai buah dan jalan di bawah pokok kelapa.' },
     metro: { name: 'Metro Rush', place: 'Kuala Lumpur', mood: 'Laluan tinggi di celah menara ketika lampu kota mula menyala.' },
-    heritage: { name: 'Heritage Dash', place: 'Melaka', mood: 'Lorong kedai lama, tanglung dan sungai di celah rumah berwarna.' }
+    heritage: { name: 'Heritage Dash', place: 'Melaka', mood: 'Lorong kedai lama, tanglung dan sungai di celah rumah berwarna.' },
+    coast: { name: 'Coastal Rush', place: 'Terengganu', mood: 'Laut biru kehijauan, bot nelayan dan wau di atas pantai.' }
   }
 };
 
@@ -41,7 +42,8 @@ const en: WorldStrings = {
     sawah: { name: 'Sawah Sprint', place: 'Kedah', mood: 'From a small station into a sea of rice at sunrise.' },
     kampung: { name: 'Kampung Express', place: 'Selangor', mood: 'Wooden houses, fruit stalls and a road under coconut palms.' },
     metro: { name: 'Metro Rush', place: 'Kuala Lumpur', mood: 'A high line between towers while the lights of the city come on.' },
-    heritage: { name: 'Heritage Dash', place: 'Melaka', mood: 'A lane of old shops, paper lamps and a river between coloured houses.' }
+    heritage: { name: 'Heritage Dash', place: 'Melaka', mood: 'A lane of old shops, paper lamps and a river between coloured houses.' },
+    coast: { name: 'Coastal Rush', place: 'Terengganu', mood: 'Turquoise sea, fishing boats and kites above the beach.' }
   }
 };
 
