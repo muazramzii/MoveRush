@@ -6,6 +6,8 @@ const JOINT_VALUES = 3;
 const PICTURE_WIDTH = 640;
 /** A model that does not answer for this long is started again. */
 const SILENCE = 4000;
+/** Milliseconds for one look. A graphics card above this is compared with the processor. */
+const SLOW_LOOK = 60;
 
 export type TrackerState = 'off' | 'loading' | 'ready' | 'failed';
 
@@ -32,6 +34,8 @@ export class PoseTracker {
   private shown = -Infinity;
   private aspect = 16 / 9;
   private alarm = 0;
+  /** What a slow graphics card needs, or zero while nothing speaks against it. */
+  private cardMs = 0;
 
   constructor(
     private readonly video: HTMLVideoElement,
@@ -96,6 +100,11 @@ export class PoseTracker {
     switch (message.type) {
       case 'ready':
         this.device = message.device;
+        if (this.isOtherFaster(message.modelMs)) {
+          this.stop();
+          this.start(this.processor === 'GPU' ? 'CPU' : 'GPU');
+          break;
+        }
         this.setState('ready');
         void this.look();
         break;
@@ -116,11 +125,20 @@ export class PoseTracker {
     }
   }
 
+  /** Tries the processor instead of a slow graphics card, and returns to the card when that was no better. */
+  private isOtherFaster(modelMs: number): boolean {
+    if (this.processor === 'CPU') return this.cardMs > 0 && modelMs > this.cardMs;
+    if (this.cardMs > 0 || modelMs <= SLOW_LOOK) return false;
+    this.cardMs = modelMs;
+    return true;
+  }
+
   /** Graphics drivers fail now and then. The processor alone is slower but always there. */
   private recover(reason: string): void {
     const { processor } = this;
     console.warn(`Pose model on ${processor} stopped: ${reason}`);
     this.stop();
+    this.cardMs = 0;
     if (processor === 'GPU') this.start('CPU');
     else this.setState('failed');
   }

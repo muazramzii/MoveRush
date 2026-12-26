@@ -6,7 +6,13 @@ export type ToWorker =
   | { readonly type: 'look'; readonly picture: ImageBitmap; readonly time: number };
 
 export type FromWorker =
-  | { readonly type: 'ready'; readonly processor: Processor; readonly device: string }
+  | {
+      readonly type: 'ready';
+      readonly processor: Processor;
+      readonly device: string;
+      /** What one look costs once everything is compiled. */
+      readonly modelMs: number;
+    }
   | {
       readonly type: 'pose';
       readonly time: number;

@@ -25,12 +25,16 @@ function look(picture: TexImageSource, time: number): Float32Array | null {
   return found;
 }
 
+/** Graphics cards that are programs. The model runs ten times faster on the processor itself. */
+const SOFTWARE = /swiftshader|llvmpipe|softpipe|basic render/i;
+
 async function load(path: string, processor: Processor): Promise<void> {
+  const device = processor === 'GPU' ? deviceOf(new OffscreenCanvas(1, 1)) : 'CPU';
+  if (SOFTWARE.test(device)) throw new Error(`no real graphics card (${device})`);
   const files = await FilesetResolver.forVisionTasks(path, true);
-  const canvas = new OffscreenCanvas(1, 1);
   landmarker = await PoseLandmarker.createFromOptions(files, {
     baseOptions: { modelAssetPath: `${path}/pose_landmarker_lite.task`, delegate: processor },
-    canvas,
+    canvas: new OffscreenCanvas(1, 1),
     runningMode: 'VIDEO',
     numPoses: 1
   });
@@ -38,10 +42,15 @@ async function load(path: string, processor: Processor): Promise<void> {
   // somebody is found, so a drawn figure stands in for the player.
   const figure = new OffscreenCanvas(640, 360);
   drawPractiseFigure(figure);
-  for (let i = 0; i < WARM_UP_LOOKS; i++) look(figure, 0);
+  let start = 0;
+  for (let i = 0; i < WARM_UP_LOOKS; i++) {
+    start = performance.now();
+    look(figure, 0);
+  }
+  const modelMs = performance.now() - start;
   figure.getContext('2d')!.clearRect(0, 0, figure.width, figure.height);
   look(figure, 0);
-  tell({ type: 'ready', processor, device: processor === 'GPU' ? deviceOf(canvas) : 'CPU' });
+  tell({ type: 'ready', processor, device, modelMs });
 }
 
 function deviceOf(canvas: OffscreenCanvas): string {

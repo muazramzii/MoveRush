@@ -63,7 +63,28 @@ describe('the tracker', () => {
     vi.restoreAllMocks();
   });
 
-  const ready = (worker: SlowWorker) => worker.say({ type: 'ready', processor: 'GPU', device: 'test' });
+  const ready = (worker: SlowWorker) => worker.say({ type: 'ready', processor: 'GPU', device: 'test', modelMs: 12 });
+
+  const answerAll = (cardMs: number, processorMs: number) => {
+    for (let i = 0; i < SlowWorker.all.length && i < 5; i++) {
+      const load = SlowWorker.all[i]!.heard[0] as ToWorker & { type: 'load' };
+      const modelMs = load.processor === 'GPU' ? cardMs : processorMs;
+      SlowWorker.all[i]!.say({ type: 'ready', processor: load.processor, device: 'test', modelMs });
+    }
+    return [tracker.state, tracker.processor, SlowWorker.all.length];
+  };
+
+  it('keeps a fast graphics card without trying anything else', () => {
+    expect(answerAll(15, 40)).toEqual(['ready', 'GPU', 1]);
+  });
+
+  it('leaves a slow graphics card for a faster processor', () => {
+    expect(answerAll(430, 40)).toEqual(['ready', 'CPU', 2]);
+  });
+
+  it('returns to a slow graphics card when the processor is even slower', () => {
+    expect(answerAll(80, 120)).toEqual(['ready', 'GPU', 3]);
+  });
 
   it('looks at the newest picture only and never at two at once', async () => {
     const [worker] = SlowWorker.all as [SlowWorker];
