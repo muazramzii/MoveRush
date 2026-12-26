@@ -4,9 +4,9 @@ const ms = {
   steps: ['Sediakan ruang', 'Semak posisi', 'Uji gerakan'],
   distance: '2 hingga 3 meter',
   space: [
-    'Kosongkan lantai, sekurang-kurangnya satu meter di kiri dan kanan anda.',
-    'Letakkan kamera dekat dengan skrin, separas pinggang hingga dada.',
-    'Biarkan cahaya datang dari hadapan, bukan dari belakang anda.'
+    'Kosongkan satu meter di kiri dan kanan anda.',
+    'Letakkan kamera dekat skrin, setinggi pinggang.',
+    'Pastikan cahaya datang dari hadapan anda.'
   ],
   care: 'Pakai kasut yang tidak licin. Berhenti jika anda rasa sakit atau pening.',
   open: 'Buka kamera',
@@ -23,9 +23,9 @@ const en: SetupStrings = {
   steps: ['Clear a space', 'Check your position', 'Try the movements'],
   distance: '2 to 3 metres',
   space: [
-    'Clear the floor, at least one metre to your left and right.',
-    'Put the camera close to the screen, between hip and chest height.',
-    'Have the light in front of you, not behind you.'
+    'Clear one metre to your left and right.',
+    'Put the camera by the screen, at hip height.',
+    'Have the light in front of you.'
   ],
   care: 'Wear shoes that do not slip. Stop if you feel pain or dizziness.',
   open: 'Open the camera',
