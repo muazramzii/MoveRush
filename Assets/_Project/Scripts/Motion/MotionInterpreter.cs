@@ -163,7 +163,8 @@ namespace MoveRush.Motion
                 return MotionGesture.None;
             }
 
-            // Somebody who jumps off with one foot higher than the other makes no step.
+            // Somebody who jumps off with one foot higher than the other makes no step. The speed of the
+            // hips shows that. The height of the feet does not, because it changes with the distance.
             bool jumped = HasJumped(frame, body, legs);
             if (legs && jumps.IsGrounded && rise.Speed < settings.jumpSpeed)
             {
