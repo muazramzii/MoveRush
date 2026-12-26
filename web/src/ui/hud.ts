@@ -37,7 +37,7 @@ export class Hud {
   private readonly coins = el('b', {}, '0');
   private readonly coinBox: HTMLElement;
   private readonly time = el('p', { class: 'time' });
-  private readonly key = el('kbd');
+  private readonly key = el('kbd', { attr: { 'aria-hidden': 'true' } });
   private readonly told = el('span');
   private readonly cue = el('p', { class: 'cue', attr: { role: 'status' } }, this.key, this.told);
   private readonly status = el('p', { class: 'status', attr: { role: 'status' } });
