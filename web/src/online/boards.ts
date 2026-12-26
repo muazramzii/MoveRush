@@ -34,7 +34,9 @@ export class Boards {
   /** When the challenge of this week ends. */
   async end(): Promise<Date> {
     const { ends_at } = await this.api.call<{ ends_at: string }>('/challenges/current');
-    return new Date(ends_at);
+    const end = new Date(ends_at);
+    if (Number.isNaN(end.getTime())) throw new Error('The server gave no end of the week.');
+    return end;
   }
 
   async read(division: Division, scope: Scope): Promise<Board> {

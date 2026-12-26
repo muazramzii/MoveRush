@@ -77,10 +77,10 @@ export class Challenge {
     void this.load();
     const { screen } = this;
     // Without an answer the line stays away. The board already says that the server is missing.
-    this.boards.end().then(
-      end => screen.until(end),
-      () => undefined
-    );
+    this.boards
+      .end()
+      .then(end => screen.until(end))
+      .catch(() => undefined);
   }
 
   /** From here on, runs are for fun again. */
