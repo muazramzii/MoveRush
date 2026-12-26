@@ -15,6 +15,7 @@
     "types": "tsc --noEmit --incremental --tsBuildInfoFile node_modules/.cache/types.json",
     "lint": "eslint . --cache --cache-location node_modules/.cache/eslint",
     "test": "vitest run",
+    "pictures": "node scripts/pictures.mjs",
     "e2e": "node e2e/run.mjs"
   },
   "dependencies": {

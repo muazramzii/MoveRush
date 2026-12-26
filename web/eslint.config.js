@@ -22,7 +22,7 @@ export default ts.config(
   },
   {
     // These run inside the page.
-    files: ['e2e/scenarios.mjs', 'e2e/run.mjs', 'e2e/drawn-camera.js'],
+    files: ['scripts/pictures.mjs', 'e2e/scenarios.mjs', 'e2e/run.mjs', 'e2e/drawn-camera.js'],
     languageOptions: {
       globals: Object.fromEntries(
         ['window', 'document', 'localStorage', 'performance', 'navigator', 'innerWidth', 'innerHeight', 'Event', 'KeyboardEvent', 'DOMException'].map(name => [name, 'readonly'])
