@@ -233,6 +233,7 @@ export class App {
     } else if (event.type === 'phase') {
       const note = game.isRunOver && game.session ? this.challenge.finish(game.session) : null;
       screens.changePhase(event.phase, event.before, this.store, note);
+      if (event.phase === 'result' && (event.before !== 'crashed' || this.isProud)) this.feedback.celebrate(game.session?.run);
     }
     this.sound.hear(event, clock(), screens.earned);
   }
@@ -251,7 +252,8 @@ export class App {
     if (game.session) game.session.run.isHeldBack = tracking === 'slow';
     this.screens.update(this.pose, tracking);
     this.sound.update(this.director.world, this.screens.name, now);
-    const crashedFor = this.feedback.crashedFor(game.session?.run, now);
+    // Whoever has earned something gets up again and cheers.
+    const crashedFor = game.phase === 'result' && this.isProud ? null : this.feedback.crashedFor(game.session?.run, now);
     const hasWon = game.isRunOver && crashedFor === null;
     const { demo } = this.screens;
     const { jump, lanes } = this.choices;

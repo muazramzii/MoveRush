@@ -30,6 +30,10 @@ export class Feedback {
     }
   }
 
+  celebrate(run: Run | undefined): void {
+    this.stage.effects.celebrate(run ? laneX(run.lanePlace) : 0);
+  }
+
   /** Seconds since the hit that ended the run. */
   crashedFor(run: Run | undefined, now: number): number | null {
     return run?.isCrashed ? now - this.crashedAt : null;

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { CAST, HEADWEAR, lookOf, RUNNER_IDS, SKINS, type LookChoice } from '../src/view/characters/cast';
 import { GATE_CLEARANCE, HURDLE_HEIGHT } from '../src/view/obstacles';
+import { CLEAR } from '../src/view/poses';
 import { Runner, type Action } from '../src/view/runner';
 import { Spring } from '../src/view/spring';
 
@@ -27,6 +28,15 @@ describe.each(RUNNER_IDS)('the runner %s', id => {
       lowest = Math.min(lowest, min.y);
     }
     expect(lowest).toBeLessThan(0.05);
+  });
+
+  it('gets up behind the obstacle and not inside it', () => {
+    const runner = dressed({ runner: id });
+    after(runner, 1.5, time => ({ kind: 'stumbling', progress: time }));
+    const sat = runner.back;
+    const { min } = after(runner, 1.5, time => ({ kind: 'cheering', progress: time, back: CLEAR }));
+    expect(runner.back).toBeCloseTo(sat, 1);
+    expect(min.z).toBeGreaterThan(0.8);
   });
 
   it.each(HEADWEAR)('fits below a gate with a %s', headwear => {
