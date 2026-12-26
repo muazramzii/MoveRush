@@ -620,7 +620,7 @@ kbd {
   align-content: safe center;
   justify-items: stretch;
   inset: 0 auto 0 0;
-  width: max(calc(var(--u) * 780), min(100%, 340px));
+  width: max(calc(var(--u) * 780), min(100%, 420px));
   overflow-y: auto;
   background: rgb(16 49 59 / 0.94);
   animation: enter 220ms ease-out;
