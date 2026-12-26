@@ -29,6 +29,21 @@ describe('calibration', () => {
     expect(session.now).toBeLessThan(2);
   });
 
+  it('counts a movement that follows the measuring at once', () => {
+    for (const lanes of ['lean', 'position'] as const) {
+      const player = new DrawnPlayer();
+      const session = new FlowSession(player);
+      session.flow.lanes = lanes;
+      session.flow.setCamera(true);
+      session.until(() => session.flow.stage === 'practice');
+      const move = pulse(session.now + 0.05, 0.4, -0.55);
+      if (lanes === 'lean') player.lean = move;
+      else player.walk = pulse(session.now + 0.05, 0.4, -1.2);
+      session.until(session.now + 1);
+      expect([...session.flow.practised], lanes).toEqual(['left']);
+    }
+  });
+
   it('ends the practice by itself once every movement was seen', () => {
     const player = new DrawnPlayer();
     player.lean = sum(pulse(3, 0.2, 0.6), pulse(4.5, 0.2, -0.6));

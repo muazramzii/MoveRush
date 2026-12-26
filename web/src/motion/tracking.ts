@@ -11,6 +11,12 @@ export class TrackingMonitor {
 
   constructor(private readonly settings: MotionSettings) {}
 
+  /** For somebody who has just been measured. */
+  find(time: number): void {
+    this.isLost = false;
+    this.lastSeen = this.seenSince = time;
+  }
+
   update(pose: Pose): void {
     this.seesTorso = seesTorso(pose, this.settings);
     this.seesLegs = this.seesTorso && seesLegs(pose, this.settings);

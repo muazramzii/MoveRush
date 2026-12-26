@@ -183,6 +183,8 @@ export class MotionFlow {
       return;
     }
     this.interpreter = new MotionInterpreter(this.settings, baseline);
+    this.interpreter.lanes = this.lanes;
+    this.interpreter.startNeutral(pose.time);
     if (this.isInRun) this.stage = this.isPaused ? 'paused' : 'returning';
     else this.stage = this.isPracticeOver ? 'ready' : 'practice';
   }

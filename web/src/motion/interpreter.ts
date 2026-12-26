@@ -95,6 +95,12 @@ export class MotionInterpreter {
     Object.values(this.filters).forEach(filter => filter.reset());
   }
 
+  /** The measuring was a neutral stance already, so the first movement after it counts at once. */
+  startNeutral(time: number): void {
+    this.tracking.find(time);
+    this.isReady = true;
+  }
+
   process(pose: Pose, now: number): Gesture | null {
     if (pose.time <= this.lastPose || now - pose.time > this.settings.oldestPose) {
       this.advance(now);
