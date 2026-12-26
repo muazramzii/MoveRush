@@ -1,4 +1,5 @@
 import type { Game, GameEvent, Phase } from '../game/game';
+import type { Finish } from '../game/store';
 import { Command } from '../sim/rules';
 import type { Mixer } from './mixer';
 import type { Voices } from './voices';
@@ -14,6 +15,9 @@ const LAST_SECONDS = 5;
 const LAST_GAIN = 0.45;
 /** A hit in training is no loss, so it is only half as loud. */
 const MISSED_GAIN = 0.5;
+
+/** What the last run has brought. */
+export type Earned = Pick<Finish, 'isRecord' | 'stamp'>;
 
 const semitones = (count: number) => 2 ** (count / 12);
 
@@ -33,14 +37,14 @@ export class Answers {
     private readonly ui: Voices
   ) {}
 
-  hear(event: GameEvent, now: number, isRecord: boolean): void {
+  hear(event: GameEvent, now: number, earned: Earned): void {
     if (event.type === 'coins') this.ring(now);
     else if (event.type === 'move') this.move(event.command);
     else if (event.type === 'missed') this.effects.play('hit', { gain: MISSED_GAIN });
     else if (event.type === 'cleared') this.praise(event.wasHit);
     else if (event.type === 'count') this.effects.play('count');
     else if (event.type === 'confirm') this.ui.play('confirm');
-    else this.enter(event.phase, event.before, isRecord);
+    else this.enter(event.phase, event.before, earned);
   }
 
   /** Things that begin without an event. Call it for every drawn picture. */
@@ -92,7 +96,7 @@ export class Answers {
     else if (command === Command.Duck) this.effects.play('duck');
   }
 
-  private enter(phase: Phase, before: Phase, isRecord: boolean): void {
+  private enter(phase: Phase, before: Phase, { isRecord, stamp }: Earned): void {
     const { effects, mixer } = this;
     this.wasAirborne = false;
     if (phase === 'playing') effects.play('go');
@@ -101,7 +105,8 @@ export class Answers {
       effects.play('hit');
     } else if (phase === 'result') {
       mixer.makeRoom(0.5, 1.6);
-      effects.play(isRecord ? 'record' : before === 'crashed' ? 'over' : 'finish');
+      effects.play(isRecord ? 'record' : before === 'crashed' && !stamp ? 'over' : 'finish');
+      if (stamp) effects.play('stamp');
     } else if (phase === 'lost') effects.play('lost');
     else if (phase === 'countdown' && before === 'lost') effects.play('found');
   }

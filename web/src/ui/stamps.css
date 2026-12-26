@@ -1,0 +1,169 @@
+/* The stamps of the worlds, and what they open. */
+
+.stamp {
+  display: block;
+  flex: none;
+  width: var(--stamp, max(calc(var(--u) * 120), 58px));
+  height: var(--stamp, max(calc(var(--u) * 120), 58px));
+}
+
+.stamp .paper {
+  fill: none;
+  stroke: var(--slate);
+  stroke-width: 4;
+  stroke-dasharray: 9 7;
+}
+
+.stamp .ring {
+  display: none;
+}
+
+.stamp .sign {
+  fill: none;
+  stroke: var(--slate);
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.stamp.earned {
+  transform: rotate(-9deg);
+}
+
+.stamp.earned .paper {
+  fill: var(--gold);
+  stroke: none;
+}
+
+.stamp.earned .ring {
+  display: block;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+
+.stamp.earned .sign {
+  stroke: var(--ink);
+}
+
+.reward {
+  display: flex;
+  gap: max(calc(var(--u) * 24), 12px);
+  align-items: center;
+}
+
+.reward p {
+  color: var(--slate);
+  font-size: max(calc(var(--u) * 26), 14px);
+  line-height: 1.35;
+}
+
+.reward b {
+  display: block;
+  color: var(--ivory);
+  font: 750 max(calc(var(--u) * 34), 17px) / 1.2 var(--display);
+}
+
+/* It comes down on the paper once. */
+.result .reward .earned {
+  animation: press 360ms 260ms ease-in both;
+}
+
+@keyframes press {
+  from {
+    opacity: 0;
+    transform: rotate(-24deg) scale(1.9);
+  }
+
+  70% {
+    opacity: 1;
+    transform: rotate(-9deg) scale(0.94);
+  }
+}
+
+/* Two smaller buttons beside each other below the large one. */
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: max(calc(var(--u) * 16), 8px);
+}
+
+.result .total {
+  font-size: max(calc(var(--u) * 160), 70px);
+}
+
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) {
+  #screen > .result {
+    gap: 6px;
+    padding-block: 10px;
+  }
+
+  .result .total {
+    font-size: 46px;
+  }
+
+  .result .total span {
+    font-size: 16px;
+  }
+
+  .result .stamp {
+    --stamp: 40px;
+  }
+}
+
+.card .stamp {
+  --stamp: max(calc(var(--u) * 92), 46px);
+
+  position: absolute;
+  top: max(calc(var(--u) * 62), 32px);
+  right: max(calc(var(--u) * 12), 6px);
+}
+
+/* Clothes */
+
+.clothes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: max(calc(var(--u) * 14), 7px);
+}
+
+.clothes button {
+  display: grid;
+  gap: 0.3em;
+  align-content: start;
+  padding: max(calc(var(--u) * 12), 6px);
+  border: 0;
+  border-radius: max(calc(var(--u) * 16), 9px);
+  background: var(--ink);
+  color: var(--ivory);
+  font: 650 max(calc(var(--u) * 24), 13px) / 1.2 var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.clothes .outfit {
+  height: max(calc(var(--u) * 48), 22px);
+}
+
+.clothes small {
+  color: var(--slate);
+  font-size: 0.88em;
+  font-weight: 500;
+}
+
+.clothes [aria-pressed='true'] {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.clothes [aria-disabled='true'] {
+  cursor: default;
+}
+
+.clothes [aria-disabled='true'] .outfit {
+  opacity: 0.35;
+}
+
+.clothes [aria-disabled='true'] span {
+  color: var(--slate);
+}

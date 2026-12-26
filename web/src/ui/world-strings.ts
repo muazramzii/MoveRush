@@ -15,9 +15,21 @@ export interface WorldStrings {
   /** The places in the game are invented. */
   readonly inspired: string;
   readonly worlds: Readonly<Record<WorldId, WorldText>>;
+  readonly stamp: string;
+  readonly newStamp: string;
+  readonly stamps: (earned: number, all: number) => string;
+  /** What a stamp costs. */
+  readonly toEarn: (coins: number) => string;
+  /** After a run that was not enough. */
+  readonly missing: (coins: number, place: string) => string;
 }
 
 const ms: WorldStrings = {
+  stamp: 'Cop diperoleh',
+  newStamp: 'Cop baharu',
+  stamps: (earned, all) => `${earned} daripada ${all} cop`,
+  toEarn: coins => `Kutip ${coins} syiling dalam satu larian`,
+  missing: (coins, place) => `${coins} syiling lagi untuk cop ${place}`,
   explore: 'Jelajah Malaysia',
   choose: 'Pilih dunia',
   runHere: 'Lari di sini',
@@ -36,6 +48,11 @@ const ms: WorldStrings = {
 };
 
 const en: WorldStrings = {
+  stamp: 'Stamp earned',
+  newStamp: 'New stamp',
+  stamps: (earned, all) => `${earned} of ${all} stamps`,
+  toEarn: coins => `Collect ${coins} coins in one run`,
+  missing: (coins, place) => `${coins} more coins for the ${place} stamp`,
   explore: 'Explore Malaysia',
   choose: 'Choose a world',
   runHere: 'Run here',

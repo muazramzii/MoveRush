@@ -1,6 +1,6 @@
 import type { Game } from '../game/game';
 import { cueOf, type CueCommand } from '../game/cue';
-import type { Choices, Store } from '../game/store';
+import { NOTHING, type Choices, type Finish, type Store } from '../game/store';
 import type { PracticeMove } from '../motion/flow';
 import type { Pose } from '../motion/body';
 import type { CameraProblem } from '../pose/camera';
@@ -41,8 +41,8 @@ export class Presenter {
   private readonly preview: Preview;
   private readonly notice = el('p', { class: 'notice', attr: { 'aria-hidden': 'true' } });
   private shown = '';
-  /** Whether the last run was the best one so far. */
-  hasRecord = false;
+  /** What the last run has brought. */
+  earned: Finish = NOTHING;
   /** What the runner beside the panel shows. */
   demo: PracticeMove | 'hands' | null = null;
   private slowSince = 0;
@@ -80,7 +80,7 @@ export class Presenter {
   }
 
   worlds(store: Store, choose: (world: WorldId) => void): void {
-    this.show('worlds', worldScreen(this.t, this.wishes, this.choices.world, world => store.bestIn(world), choose));
+    this.show('worlds', worldScreen(this.t, this.wishes, this.choices.world, store.stamps, world => store.bestIn(world), choose));
   }
 
   runners(change: (part: Partial<LookChoice>) => void): void {
@@ -207,11 +207,11 @@ export class Presenter {
     const { run, seconds, mode } = game.session!;
     const { coins, score, obstacle, missed, course } = run;
     const { world } = this.choices;
-    this.hasRecord = store.finish(coins, score, world, mode);
-    const { hasRecord: isRecord } = this;
+    const earned = (this.earned = store.finish(coins, score, world, mode));
     const own = { mode, world, coins, score, obstacle, missed: missed.size, rows: course.rows.length };
-    this.show('result', resultScreen(t, this.wishes, { ...own, metres: run.mm / 1000, seconds, isRecord, hasCamera: game.input === 'camera', note }));
-    this.spoken.textContent = mode === 'training' ? t.play.trained : `${titleOf(t, own)} ${coins} ${t.coins}`;
+    this.show('result', resultScreen(t, this.wishes, { ...own, metres: run.mm / 1000, seconds, earned, hasStamp: store.stamps.includes(world), hasCamera: game.input === 'camera', note }));
+    const news = earned.stamp ? `. ${t.travel.newStamp}: ${t.travel.worlds[world].place}` : '';
+    this.spoken.textContent = mode === 'training' ? t.play.trained : `${titleOf(t, own)} ${coins} ${t.coins}${news}`;
   }
 
   /** Before a run, and whenever the player has to be found again. */

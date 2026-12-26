@@ -234,7 +234,12 @@ export class App {
       const note = game.isRunOver && game.session ? this.challenge.finish(game.session) : null;
       screens.changePhase(event.phase, event.before, this.store, note);
     }
-    this.sound.hear(event, clock(), screens.hasRecord);
+    this.sound.hear(event, clock(), screens.earned);
+  }
+
+  private get isProud(): boolean {
+    const { isRecord, stamp } = this.screens.earned;
+    return isRecord || stamp !== null;
   }
 
   private draw(): void {
