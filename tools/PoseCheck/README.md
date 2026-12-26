@@ -41,6 +41,7 @@ passed.
 | `mirrored`, `on-its-side` | The same with a mirrored picture and with a camera turned by 90 degrees |
 | `raised-hands`, `raised-hands-far` | The same with raised hands instead of the jump, straight up to the sides, and in front of a distant player. A hop may not count |
 | `raised-hands-close` | Raised hands of a player who fills the height of the picture. The hands leave it at the top |
+| `interrupted`, `interrupted-hands` | A player who stands on both feet for every jump and crouch. The runner may not stop |
 | `waving` | A player who jumps raises the hands as well. That may not count |
 | `standing` | Each gesture once without marching. Nothing may count as a step |
 | `feet-cut-off` | The feet are below the picture. The calibration has to refuse that |
