@@ -8,8 +8,9 @@ namespace MoveRush.Motion.Detection
     /// </summary>
     public sealed class ZoneDetector
     {
-        // From the middle of the body to the end of a swinging arm, in torso lengths.
-        private const float Body = 0.7f;
+        // From the middle of the body to the end of a swinging arm, in torso lengths. With 0.7 the
+        // networks missed steps of a player at the side, with 0.85 they did not.
+        private const float Body = 0.8f;
 
         private readonly float enter;
         private readonly float exit;

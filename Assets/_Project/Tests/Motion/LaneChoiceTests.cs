@@ -115,6 +115,19 @@ namespace MoveRush.Tests.Motion
             Assert.That(session.Flow.Stage, Is.EqualTo(MotionStage.Practice));
         }
 
+        // Sizes that were tried with the real networks. At 0.65 they missed steps in the lanes at the side.
+        [TestCase(0.65f, MotionStage.Positioning)]
+        [TestCase(0.6f, MotionStage.Practice)]
+        public void PlayerNeedsAsMuchRoomAsTheNetworks(float size, MotionStage expected)
+        {
+            var player = new SyntheticPlayer { CameraOnItsSide = true, Scale = size };
+            var session = new FlowSession(player);
+            session.Flow.Controls.Choose(LaneStyle.Position);
+            session.Flow.SetCamera(CameraStatus.Working);
+            session.Until(6);
+            Assert.That(session.Flow.Stage, Is.EqualTo(expected));
+        }
+
         [Test]
         public void PlayerComesToTheMiddleWhenOneLaneDoesNotFit()
         {
