@@ -34,6 +34,7 @@ const OFFERED: Partial<Record<keyof Choices, readonly string[]>> = {
   quality: ['auto', 'low', 'medium', 'high']
 };
 const BEST = 'moverush.best.1';
+const BEST_IN = 'moverush.worlds.1';
 
 /** Keeps the settings and the own record in this browser. Neither poses nor measurements are stored. */
 export class Store {
@@ -62,17 +63,21 @@ export class Store {
     this.write(CHOICES, this.choices);
   }
 
-  /** Returns true for a new record. */
-  finish(coins: number, score: number): boolean {
-    const best = this.best;
-    if (best && (coins < best.coins || (coins === best.coins && score <= best.score))) return false;
-    this.write(BEST, { coins, score });
+  /** Returns true for a new record over all worlds. */
+  finish(coins: number, score: number, world: WorldId): boolean {
+    const run = { coins, score };
+    if (isBetter(run, this.bestIn(world))) this.write(BEST_IN, { ...this.read(BEST_IN), [world]: run });
+    if (!isBetter(run, this.best)) return false;
+    this.write(BEST, run);
     return coins > 0;
   }
 
   get best(): Best | null {
-    const { coins, score } = this.read(BEST) as Partial<Best>;
-    return typeof coins === 'number' && typeof score === 'number' ? { coins, score } : null;
+    return toBest(this.read(BEST));
+  }
+
+  bestIn(world: WorldId): Best | null {
+    return toBest((this.read(BEST_IN) as Partial<Record<WorldId, unknown>>)[world]);
   }
 
   private takeOver(stored: Record<string, unknown>): void {
@@ -100,6 +105,13 @@ export class Store {
       // A full or locked store loses the settings, not the game.
     }
   }
+}
+
+const isBetter = (run: Best, best: Best | null) => !best || run.coins > best.coins || (run.coins === best.coins && run.score > best.score);
+
+function toBest(stored: unknown): Best | null {
+  const { coins, score } = (typeof stored === 'object' && stored !== null ? stored : {}) as Partial<Best>;
+  return typeof coins === 'number' && typeof score === 'number' ? { coins, score } : null;
 }
 
 /** Reading the storage itself fails when the player has blocked it. */
