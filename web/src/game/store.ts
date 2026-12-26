@@ -1,10 +1,16 @@
 import type { JumpStyle, LaneStyle, Sensitivity } from '../motion/settings';
+import { LOUDEST, type Volumes } from '../sound/mixer';
 import type { Language } from '../ui/strings';
 import type { Quality } from '../view/stage';
 import { HEADWEAR, RUNNER_IDS, SKIN_IDS, type LookChoice } from '../view/characters/cast';
 import { WORLD_IDS, type WorldId } from '../view/worlds/plan';
 
-export interface Choices {
+export interface Choices extends Volumes {
+  master: number;
+  music: number;
+  effects: number;
+  ambience: number;
+  isMuted: boolean;
   language: Language;
   world: WorldId;
   runner: LookChoice['runner'];
@@ -58,6 +64,11 @@ export class Store {
       sensitivity: 'normal',
       jump: 'hop',
       lanes: 'lean',
+      master: 8,
+      music: 7,
+      effects: 8,
+      ambience: 6,
+      isMuted: false,
       isAlwaysRunning: true,
       isMirrored: false,
       camera: '',
@@ -94,7 +105,7 @@ export class Store {
     const { choices } = this;
     for (const name of Object.keys(choices) as (keyof Choices)[]) {
       const value = stored[name];
-      const isKnown = OFFERED[name]?.includes(value as string) ?? true;
+      const isKnown = typeof value === 'number' ? isVolume(value) : (OFFERED[name]?.includes(value as string) ?? true);
       if (typeof value === typeof choices[name] && isKnown) Object.assign(choices, { [name]: value });
     }
   }
@@ -116,6 +127,8 @@ export class Store {
     }
   }
 }
+
+const isVolume = (value: number) => Number.isInteger(value) && value >= 0 && value <= LOUDEST;
 
 const isBetter = (run: Best, best: Best | null) => !best || run.coins > best.coins || (run.coins === best.coins && run.score > best.score);
 

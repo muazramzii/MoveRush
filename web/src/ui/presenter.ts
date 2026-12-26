@@ -5,6 +5,7 @@ import type { CameraProblem } from '../pose/camera';
 import { RUN_SECONDS } from '../game/game';
 import type { LookChoice } from '../view/characters/cast';
 import type { WorldId } from '../view/worlds/plan';
+import { el, showMute } from './dom';
 import { Hud, type Tracking } from './hud';
 import { Preview } from './preview';
 import { homeScreen, worldScreen } from './home-screen';
@@ -15,6 +16,7 @@ import { LANGUAGES, type Strings } from './strings';
 
 /** A camera that has just started always looks slow. */
 const SLOW_SECONDS = 3;
+const NOTICE_MS = 1600;
 
 /** Decides which screen is shown. It follows the game and never changes it. */
 export class Presenter {
@@ -22,7 +24,10 @@ export class Presenter {
   private setup!: SetupScreen;
   t!: Strings;
   private readonly preview: Preview;
+  private readonly notice = el('p', { class: 'notice', attr: { 'aria-hidden': 'true' } });
   private shown = '';
+  /** Whether the last run was the best one so far. */
+  hasRecord = false;
   private slowSince = 0;
 
   constructor(
@@ -38,6 +43,11 @@ export class Presenter {
     this.translate();
   }
 
+  /** Name of the screen that is shown. */
+  get name(): string {
+    return this.shown;
+  }
+
   /** Takes over the language and forgets the screens in the old one. */
   translate(): void {
     this.t = LANGUAGES[this.choices.language];
@@ -48,7 +58,7 @@ export class Presenter {
   }
 
   home(best: Best | null): void {
-    this.show('home', homeScreen(this.t, this.wishes, this.choices.world, best));
+    this.show('home', homeScreen(this.t, this.wishes, this.choices.world, best, this.choices.isMuted));
   }
 
   worlds(store: Store, choose: (world: WorldId) => void): void {
@@ -78,6 +88,16 @@ export class Presenter {
     this.setup.problem(problem);
   }
 
+  /** Says for a moment whether the sound is on, and brings the buttons for it up to date. */
+  showMuted(): void {
+    const { t, choices, root } = this;
+    const { isMuted } = choices;
+    root.querySelectorAll<HTMLElement>('.mute').forEach(own => showMute(own, isMuted, t.sound));
+    this.notice.textContent = this.spoken.textContent = isMuted ? t.sound.isOff : t.sound.isOn;
+    this.notice.getAnimations().forEach(animation => animation.cancel());
+    this.notice.animate([{ opacity: 1 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }], NOTICE_MS);
+  }
+
   offerSwap(isWanted: boolean): void {
     this.setup.offerSwap(isWanted);
   }
@@ -94,7 +114,7 @@ export class Presenter {
       this.showRun();
       if (before === 'countdown') this.hud.showCount(this.t.jom);
     } else if (phase === 'paused') {
-      this.show('paused', this.hud.root, pauseScreen(this.t, this.wishes, this.game.input === 'camera'));
+      this.show('paused', this.hud.root, pauseScreen(this.t, this.wishes, this.game.input === 'camera', this.choices.isMuted));
     } else if (phase === 'result') {
       this.showResult(store, note);
     }
@@ -116,7 +136,7 @@ export class Presenter {
   show(name: string, ...content: HTMLElement[]): void {
     this.shown = name;
     document.body.dataset.screen = name.split(' ')[0];
-    this.root.replaceChildren(...content, this.diagnostics);
+    this.root.replaceChildren(...content, this.diagnostics, this.notice);
     if (name !== 'run') content.at(-1)?.querySelector<HTMLElement>('input, .main')?.focus();
   }
 
@@ -136,7 +156,8 @@ export class Presenter {
     const { t, game } = this;
     const { run, secondsLeft } = game.session!;
     const { coins, score, obstacle } = run;
-    const result = { coins, score, obstacle, metres: run.mm / 1000, seconds: RUN_SECONDS - secondsLeft, isRecord: store.finish(coins, score, this.choices.world), hasCamera: game.input === 'camera', note };
+    this.hasRecord = store.finish(coins, score, this.choices.world);
+    const result = { coins, score, obstacle, metres: run.mm / 1000, seconds: RUN_SECONDS - secondsLeft, isRecord: this.hasRecord, hasCamera: game.input === 'camera', note };
     this.show('result', resultScreen(t, this.wishes, result));
     this.spoken.textContent = `${run.isCrashed ? t.overTitle : t.doneTitle} ${coins} ${t.coins}`;
   }

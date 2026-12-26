@@ -20,6 +20,18 @@ export function el<K extends keyof HTMLElementTagNameMap>(
 export const button = (text: string, press: () => void, kind: 'main' | 'side' | 'plain' = 'side') =>
   el('button', { class: `button ${kind}`, attr: { type: 'button' }, on: { click: press } }, text);
 
+/** Turns the sound on and off. Its words say what it does next, and its picture how it is now. */
+export function muteButton(isMuted: boolean, words: { readonly mute: string; readonly unmute: string }, press: () => void): HTMLButtonElement {
+  const own = el('button', { class: 'button plain mute', attr: { type: 'button' }, on: { click: press } }, el('span'));
+  showMute(own, isMuted, words);
+  return own;
+}
+
+export function showMute(own: HTMLElement, isMuted: boolean, words: { readonly mute: string; readonly unmute: string }): void {
+  own.dataset.muted = String(isMuted);
+  own.firstElementChild!.textContent = isMuted ? words.unmute : words.mute;
+}
+
 /** Buttons whose middles are closer than this are in one row. */
 const ROW = 16;
 const FOCUSABLE = 'button:not([disabled]), select, input, [tabindex="0"]';

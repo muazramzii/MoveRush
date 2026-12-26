@@ -3,7 +3,7 @@ import { PRACTICE_MOVES, type PracticeMove } from '../motion/flow';
 import type { JumpStyle, LaneStyle } from '../motion/settings';
 import type { CameraProblem } from '../pose/camera';
 import { Hazard } from '../sim/rules';
-import { button, el } from './dom';
+import { button, el, muteButton } from './dom';
 import type { Strings } from './strings';
 
 /** What a player can ask for on the screens. */
@@ -23,6 +23,7 @@ export interface Wishes {
   readonly resume: () => void;
   readonly again: () => void;
   readonly retryCamera: () => void;
+  readonly mute: () => void;
 }
 
 export interface Result {
@@ -151,7 +152,7 @@ export class SetupScreen {
   }
 }
 
-export function pauseScreen(t: Strings, wishes: Wishes, hasCamera: boolean): HTMLElement {
+export function pauseScreen(t: Strings, wishes: Wishes, hasCamera: boolean, isMuted: boolean): HTMLElement {
   return el(
     'section',
     { class: 'panel', attr: { role: 'dialog', 'aria-label': t.pausedTitle } },
@@ -159,6 +160,7 @@ export function pauseScreen(t: Strings, wishes: Wishes, hasCamera: boolean): HTM
     button(t.resume, wishes.resume, 'main'),
     button(t.restart, wishes.again),
     hasCamera ? button(t.recalibrate, wishes.recalibrate) : null,
+    muteButton(isMuted, t.sound, wishes.mute),
     button(t.home, wishes.home, 'plain')
   );
 }
