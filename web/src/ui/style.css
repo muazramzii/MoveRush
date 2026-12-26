@@ -259,11 +259,13 @@ a {
   bottom: var(--journey);
   justify-content: center;
   width: max(calc(var(--u) * 980), 420px);
+  padding-right: max(calc(var(--u) * 140), 46px);
   clip-path: polygon(0 0, 100% 0, calc(100% - max(var(--u) * 96, 32px)) 100%, 0 100%);
 }
 
+/* The longest name fits in one line. */
 .worlds h1 {
-  font-size: max(calc(var(--u) * 88), 32px);
+  font-size: max(calc(var(--u) * 72), 30px);
 }
 
 .worlds .doors {
@@ -992,6 +994,7 @@ legend {
   .worlds .lead {
     bottom: var(--journey);
     width: auto;
+    padding-right: var(--safe-x);
     clip-path: polygon(0 max(calc(var(--u) * 80), 28px), 100% 0, 100% 100%, 0 100%);
   }
 
