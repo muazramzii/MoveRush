@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MoveRush: halaman ujian</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="track" aria-label="Trek larian"></canvas>
+
+  <div id="score" class="score" hidden>
+    <div class="time"><b id="left">120</b><span>saat</span></div>
+    <div class="coins"><b id="coins">0</b><span>syiling</span></div>
+    <div class="combo"><b id="combo">0</b><span>berturut-turut</span></div>
+  </div>
+
+  <section id="message" class="message" role="status" hidden>
+    <h2 id="title"></h2>
+    <p id="advice"></p>
+    <progress id="progress" max="1" value="0" hidden></progress>
+    <ul id="moves" hidden></ul>
+  </section>
+
+  <figure id="mirror" class="mirror" hidden>
+    <div class="picture"><video id="video" muted playsinline></video><canvas id="body"></canvas></div>
+    <figcaption id="eyes"></figcaption>
+  </figure>
+
+  <nav id="bar" class="bar" hidden>
+    <button id="skip" type="button" hidden>Langkau latihan</button>
+    <button id="measure" type="button" hidden>Ukur semula</button>
+    <button id="pause" type="button">Jeda (P)</button>
+    <button id="sound" type="button" aria-pressed="true">Bunyi: hidup</button>
+    <button id="leave" type="button">Kembali ke menu</button>
+  </nav>
+
+  <main id="menu" class="menu">
+    <h1>MoveRush</h1>
+    <p>Lari selama dua minit, kutip syiling dan elak halangan. Peraturan dan pengecaman gerakan ialah kod
+      permainan yang sebenar. Lukisannya hanya untuk ujian.</p>
+
+    <form id="choices">
+      <fieldset>
+        <legend>Cara melompat</legend>
+        <label><input type="radio" name="jump" value="Hop" checked> Lompat</label>
+        <label><input type="radio" name="jump" value="RaisedHands"> Angkat kedua-dua tangan</label>
+      </fieldset>
+      <fieldset>
+        <legend>Cara menukar lorong</legend>
+        <label><input type="radio" name="lanes" value="Lean" checked> Condongkan badan</label>
+        <label><input type="radio" name="lanes" value="Position"> Bergerak ke sisi</label>
+      </fieldset>
+      <label class="single"><input type="checkbox" id="mirrored"> Kiri dan kanan saya tertukar</label>
+    </form>
+
+    <button id="camera" class="go" type="button">Main dengan kamera</button>
+    <button id="keyboard" type="button">Main dengan papan kekunci</button>
+    <p id="note" class="note">Gambar kamera diproses pada komputer ini sahaja dan tidak disimpan. Berdiri
+      2 hingga 3 meter dari kamera, dengan kaki kelihatan.</p>
+    <p class="note">Papan kekunci: anak panah kiri dan kanan untuk lorong, atas untuk lompat, bawah untuk tunduk.</p>
+  </main>
+
+  <section id="result" class="menu" hidden>
+    <h1 id="resultCoins"></h1>
+    <dl id="numbers"></dl>
+    <button id="again" class="go" type="button">Main sekali lagi</button>
+    <button id="back" type="button">Kembali ke menu</button>
+  </section>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

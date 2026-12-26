@@ -13,6 +13,7 @@ spot, lean to change lanes, jump, crouch, and collect more coins than everyone e
 | --- | --- | --- |
 | Recognising movements, from calibration to run ([guide](Documentation/AI_MOTION_GUIDE.md)) | Tested with drawn poses | CI |
 | Reading the BlazePose model ([check](tools/PoseCheck/README.md)) | Tested with a drawn figure and the real networks, outside Unity | CI for the reading, by hand for the networks |
+| Playing Coin Sprint with a webcam on a local [test page](tools/Playtest/README.md) | Tested with a drawn figure instead of a webcam | By hand |
 | Camera access, pose model inside Unity | Not started | — |
 | Coin Sprint, the ranked mode ([rules](Documentation/COIN_SPRINT_RULES.md)) | Rules, real time and replay tested | CI |
 | Online client ([API](Documentation/API_DOCUMENTATION.md)) | Tested against the running server, no screens | CI |

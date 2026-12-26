@@ -223,7 +223,7 @@ result with the drawn joints. At 30 pictures a second:
 - Players were found when they filled at least 31% of the height from shoulders to feet. The calibration
   asks for 35%.
 - On an Intel i5-11400H with four threads and ONNX Runtime, the detector took 7 ms and the landmark
-  network 12 ms (median). Every picture needs both. Unity uses another runtime, so its time still has to
+  network 12 ms (median). On battery power both together took 35 to 45 ms. Every picture needs both. Unity uses another runtime, so its time still has to
   be measured.
 
 **Lanes by position.** Four scenarios: near, far, with a mirrored camera and with a camera on its side. The

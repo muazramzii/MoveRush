@@ -1,7 +1,8 @@
-"""Draws a moving figure and shows it to the real BlazePose networks.
+"""Shows pictures to the real BlazePose networks: a drawn, moving figure, or whatever it is given.
 
-PoseCheck starts this program and tells it what to do, one line of text at a time. Answers are raw
-32 bit numbers. The figure is drawn, so nobody has to be filmed. It is not a test with people.
+PoseCheck and Playtest start this program and tell it what to do, one line of text at a time. Answers
+are raw 32 bit numbers. PoseCheck draws its figure, so nobody has to be filmed. That is not a test with
+people. Playtest sends camera pictures. They stay in memory until the next one arrives.
 """
 import math
 import os
@@ -113,7 +114,9 @@ class Networks:
     def __init__(self, folder):
         onnxruntime.disable_telemetry_events()
         options = onnxruntime.SessionOptions()
-        options.intra_op_num_threads = 2
+        options.intra_op_num_threads = 4
+        # Threads that wait by spinning slow down a laptop on battery power, and everything beside it.
+        options.add_session_config_entry("session.intra_op.allow_spinning", "0")
         load = lambda name: onnxruntime.InferenceSession(
             os.path.join(folder, name), options, providers=["CPUExecutionProvider"])
         self.detector = load("pose_detection.onnx")
@@ -143,8 +146,8 @@ class Networks:
 def main():
     networks, random = Networks(sys.argv[1]), np.random.default_rng(1)
     empty, picture, grain = None, None, None
-    for line in sys.stdin:
-        command, _, rest = line.strip().partition(" ")
+    for line in iter(sys.stdin.buffer.readline, b""):
+        command, _, rest = line.decode().strip().partition(" ")
         numbers = [] if command == "save" else [float(value) for value in rest.split()]
         if command == "camera":
             width, height, sideways, mirrored, noise = int(numbers[0]), int(numbers[1]), numbers[2] > 0, numbers[3] > 0, numbers[4]
@@ -160,6 +163,11 @@ def main():
             canvas = canvas[:, ::-1] if mirrored else canvas
             canvas = np.rot90(canvas) if sideways else canvas
             picture = Image.fromarray(canvas.clip(0, 255).astype(np.uint8))
+            answer = [np.zeros(1)]
+        elif command == "picture":
+            size = int(numbers[0]), int(numbers[1])
+            # Browsers give four bytes for each pixel. The fourth one means nothing here.
+            picture = Image.frombytes("RGB", size, sys.stdin.buffer.read(size[0] * size[1] * 4), "raw", "RGBX")
             answer = [np.zeros(1)]
         elif command == "save":
             picture.save(rest)

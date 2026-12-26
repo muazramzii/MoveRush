@@ -26,6 +26,8 @@ opened in the Unity editor. Each entry links the pull request with the details.
   ([#23](https://github.com/muazramzii/MoveRush/pull/23)).
 - Standing in a lane instead of leaning, chosen by the player before a run
   ([#26](https://github.com/muazramzii/MoveRush/pull/26)).
+- A local test page to play Coin Sprint with a webcam or the keyboard, on the game's own rules and
+  recognition ([#30](https://github.com/muazramzii/MoveRush/pull/30)).
 
 ### Fixed
 
