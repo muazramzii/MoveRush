@@ -1,0 +1,272 @@
+import assert from 'node:assert/strict';
+
+const SCREEN = { width: 1920, height: 1080 };
+
+const phase = (page, name, timeout = 20000) =>
+  page.waitForFunction(wanted => window.moverush?.game.phase === wanted, name, { timeout, polling: 30 });
+const stage = (page, name, timeout = 40000) =>
+  page.waitForFunction(wanted => window.moverush?.game.flow.stage === wanted, name, { timeout, polling: 30 });
+const press = (page, name) => page.getByRole('button', { name, exact: true }).click();
+const move = (page, name, hold) => page.evaluate(([what, time]) => window.drawn.person.move(what, time), [name, hold]);
+
+/** Leaves only the movements to look at: nothing the runner touches ends the run. */
+const makeHarmless = page =>
+  page.evaluate(() => Object.defineProperty(window.moverush.game.session.run, 'isHitBy', { value: () => false }));
+
+async function startWithCamera(page) {
+  await press(page, 'Mula lari');
+  await stage(page, 'practice');
+}
+
+async function startRun(page) {
+  await startWithCamera(page);
+  await press(page, 'Langkau latihan');
+  await press(page, 'Mula');
+  await phase(page, 'playing');
+}
+
+/** The first hit ends the run, nothing moves afterwards and a new run starts from nothing. */
+export async function crash({ open }) {
+  const page = await open();
+  await press(page, 'Main dengan papan kekunci');
+  await phase(page, 'playing');
+  await phase(page, 'crashed', 40000);
+  const look = () =>
+    page.evaluate(() => {
+      const { run, secondsLeft } = window.moverush.game.session;
+      return { tick: run.tick, mm: run.mm, coins: run.coins, score: run.score, secondsLeft };
+    });
+  const end = await look();
+  await page.keyboard.press('ArrowLeft');
+  await phase(page, 'result');
+  await page.keyboard.press('ArrowUp');
+  await page.waitForTimeout(700);
+  assert.deepEqual(await look(), end);
+  await page.getByRole('heading', { name: 'Larian tamat!' }).waitFor();
+  await press(page, 'Main lagi');
+  await phase(page, 'countdown');
+  const fresh = await look();
+  assert.deepEqual([fresh.tick, fresh.coins, fresh.score], [0, 0, 0]);
+  await phase(page, 'playing');
+  await page.keyboard.press('Escape');
+  await page.getByRole('heading', { name: 'Berhenti sekejap' }).waitFor();
+  await press(page, 'Menu utama');
+  await page.getByRole('button', { name: 'Mula lari' }).waitFor();
+  assert.deepEqual(page.problems, []);
+}
+
+/** Twenty runs one after the other leave nothing behind on the graphics card. */
+export async function replays({ open }) {
+  const page = await open();
+  await press(page, 'Main dengan papan kekunci');
+  await phase(page, 'playing');
+  const memory = () => page.evaluate(() => ({ ...window.moverush.diagnostics.memory }));
+  const first = await memory();
+  for (let i = 0; i < 20; i++) {
+    await page.keyboard.press('Escape');
+    await press(page, 'Mula semula');
+    await phase(page, 'countdown');
+    assert.equal(await page.evaluate(() => window.moverush.game.session.run.tick), 0);
+    await page.waitForTimeout(60);
+    // Straight to the start, because the waiting is checked elsewhere.
+    await page.evaluate(() => (window.moverush.game.countdownEnd = 0));
+    await phase(page, 'playing');
+  }
+  assert.deepEqual(await memory(), first);
+  assert.deepEqual(page.problems, []);
+}
+
+export async function refusedCamera({ open }) {
+  const page = await open({ hasCamera: true });
+  for (const [refusal, text] of [
+    ['NotAllowedError', 'Kamera tidak dibenarkan'],
+    ['NotFoundError', 'Tiada kamera dijumpai'],
+    ['NotReadableError', 'Program lain sedang menggunakan kamera']
+  ]) {
+    await page.evaluate(name => (window.drawn.refusal = name), refusal);
+    const again = page.getByRole('button', { name: 'Cuba lagi', exact: true });
+    await (await again.count() ? again : page.getByRole('button', { name: 'Mula lari' })).click();
+    await page.getByText(text).waitFor({ timeout: 5000 });
+  }
+  await press(page, 'Main dengan papan kekunci');
+  await phase(page, 'countdown');
+  assert.deepEqual(page.problems, []);
+}
+
+/** The whole way of a player: position, five movements, both hands up, run, camera unplugged. */
+export async function camera({ open, out, isWithoutCard }) {
+  const page = await open({ hasCamera: true, ...(isWithoutCard ? {} : { viewport: SCREEN }) });
+  await startWithCamera(page);
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `${out}practice.png` });
+  for (const name of ['left', 'right', 'jump', 'duck']) {
+    await move(page, name);
+    const known = name === 'duck' ? 'crouch' : name;
+    await page.waitForFunction(what => window.moverush.game.flow.practised.has(what), known, { timeout: 4000 });
+    await page.waitForTimeout(900);
+  }
+  await page.evaluate(() => window.drawn.person.march(150));
+  await stage(page, 'ready', 8000);
+  await page.evaluate(() => window.drawn.person.march(0));
+  await page.waitForTimeout(800);
+  await move(page, 'hands', 1.6);
+  await phase(page, 'countdown', 6000);
+  await phase(page, 'playing');
+  await makeHarmless(page);
+  await move(page, 'duck', 1.5);
+  await page.waitForFunction(() => window.moverush.game.session.run.isLow, null, { timeout: 1500 });
+  await page.waitForTimeout(1100);
+  assert.equal(await page.evaluate(() => window.moverush.game.session.run.isLow), true, 'stays low as long as the player');
+  await page.waitForFunction(() => !window.moverush.game.session.run.isLow, null, { timeout: 2500 });
+  await page.evaluate(() => (window.drawn.person.isHidden = true));
+  await phase(page, 'lost', 5000);
+  const tick = await page.evaluate(() => window.moverush.game.session.run.tick);
+  await page.waitForTimeout(500);
+  assert.equal(await page.evaluate(() => window.moverush.game.session.run.tick), tick, 'the run waits');
+  await page.screenshot({ path: `${out}lost.png` });
+  await page.evaluate(() => (window.drawn.person.isHidden = false));
+  await phase(page, 'playing', 12000);
+  await page.evaluate(() => window.drawn.unplug());
+  await page.getByText('Kamera berhenti').waitFor({ timeout: 3000 });
+  assert.deepEqual(page.problems, []);
+}
+
+/** Camera pictures stay in the page: after loading, the game asks no server for anything. */
+export async function privacy({ open, address }) {
+  const page = await open({ hasCamera: true });
+  const foreign = [];
+  const sent = [];
+  page.on('request', request => {
+    if (!request.url().startsWith(address) && !/^(blob|data):/.test(request.url())) foreign.push(request.url());
+    if (request.method() !== 'GET') sent.push(`${request.method()} ${request.url()}`);
+  });
+  page.on('websocket', socket => sent.push(socket.url()));
+  await startRun(page);
+  const during = [];
+  page.on('request', request => during.push(request.url()));
+  await page.waitForTimeout(3000);
+  assert.deepEqual([foreign, sent, during], [[], [], []]);
+  const stored = await page.evaluate(() => Object.keys(localStorage).sort());
+  assert.ok(stored.every(key => ['moverush.best.1', 'moverush.choices.1'].includes(key)), stored.join());
+  await page.keyboard.press('Escape');
+  await press(page, 'Menu utama');
+  assert.equal(await page.evaluate(() => document.getElementById('camera').srcObject), null, 'the camera is switched off');
+}
+
+/** Every button can be reached on a phone, a laptop and a television. */
+async function sizes({ open, out }, ...all) {
+  for (const [width, height] of all) {
+    const page = await open({ viewport: { width, height } });
+    const check = async name => {
+      await page.waitForTimeout(350);
+      await page.screenshot({ path: `${out}${name}-${width}.png` });
+      const outside = await page.evaluate(() =>
+        [...document.querySelectorAll('button')]
+          .filter(item => {
+            const box = item.getBoundingClientRect();
+            const scrolls = item.closest('.choices, .panel, .setup');
+            return box.left < 0 || box.right > innerWidth + 1 || (!scrolls && (box.top < 0 || box.bottom > innerHeight + 1));
+          })
+          .map(item => item.textContent)
+      );
+      assert.deepEqual(outside, [], `${name} at ${width}x${height}`);
+    };
+    await check('home');
+    await press(page, 'Tetapan');
+    await page.getByRole('heading', { name: 'Tetapan' }).waitFor();
+    await check('settings');
+    await press(page, 'English');
+    await press(page, 'Done');
+    await press(page, 'Play with the keyboard');
+    await phase(page, 'crashed', 40000);
+    await phase(page, 'result');
+    await check('result');
+    assert.deepEqual(page.problems, []);
+    await page.context().close();
+  }
+}
+
+export const phones = tools => sizes(tools, [390, 844], [844, 390]);
+export const largeScreens = tools => sizes(tools, [1366, 768], [3840, 2160]);
+
+/** A quarter of an hour of runs with the camera. Only on request: node e2e/run.mjs longSession */
+export async function longSession({ open }, minutes = 15) {
+  const page = await open({ hasCamera: true, viewport: SCREEN });
+  await startRun(page);
+  await page.evaluate(() => window.drawn.person.march(150));
+  const look = () =>
+    page.evaluate(() => {
+      const { diagnostics, game } = window.moverush;
+      const { posesPerSecond, poseAgeP95, responseP95, frameP95, frameP99 } = diagnostics.numbers(performance.now() / 1000);
+      const heap = Math.round(performance.memory.usedJSHeapSize / 1e6);
+      return { phase: game.phase, posesPerSecond, poseAgeP95, responseP95, frameP95, frameP99, heap, ...diagnostics.memory };
+    });
+  const names = ['left', 'right', 'jump', 'duck'];
+  const end = Date.now() + minutes * 60000;
+  const looks = [];
+  let runs = 1;
+  for (let i = 0; Date.now() < end; i++) {
+    await move(page, names[i % 4]);
+    await page.waitForTimeout(1500);
+    if ((await page.evaluate(() => window.moverush.game.phase)) === 'result') {
+      await press(page, 'Main lagi');
+      await phase(page, 'playing', 15000);
+      runs++;
+    }
+    if (i % 40 === 20) looks.push(await look());
+  }
+  assert.deepEqual(page.problems, []);
+  assert.ok(looks.every(item => item.posesPerSecond >= 25), 'keeps at least 25 poses per second');
+  assert.ok(looks.at(-1).heap < looks[1].heap + 60, 'the memory does not grow');
+  assert.equal(looks.at(-1).geometries, looks[1].geometries);
+  return `  ${runs} runs\n${looks.map(item => `  ${JSON.stringify(item)}`).join('\n')}`;
+}
+
+/** Thirty-two movements in a mixed order through the real model while the player marches. */
+export async function measureMovements({ open, isWithoutCard }) {
+  const page = await open({ hasCamera: true, ...(isWithoutCard ? {} : { viewport: SCREEN }) });
+  await startRun(page);
+  await makeHarmless(page);
+  await page.evaluate(() => {
+    window.seen = [];
+    const { game } = window.moverush;
+    const before = game.onEvent;
+    game.onEvent = event => {
+      if (event.type === 'move') window.seen.push({ command: event.command, at: performance.now() / 1000 });
+      before(event);
+    };
+    window.drawn.person.march(150);
+  });
+  await page.waitForTimeout(1200);
+  const commands = { left: 1, right: 2, jump: 3, duck: 4 };
+  const order = [0, 1, 2, 3, 1, 0, 3, 2, 2, 1, 3, 0, 0, 2, 1, 3, 3, 0, 1, 2, 1, 3, 2, 0, 2, 3, 0, 1, 0, 1, 3, 2].map(i => Object.keys(commands)[i]);
+  const asked = [];
+  for (const name of order) {
+    asked.push({ command: commands[name], at: await move(page, name) });
+    await page.waitForTimeout(1350);
+  }
+  const { seen, numbers, lane } = await page.evaluate(() => ({
+    seen: window.seen,
+    numbers: window.moverush.diagnostics.numbers(performance.now() / 1000),
+    lane: window.moverush.game.phase
+  }));
+  const delays = [];
+  const rest = seen.filter(({ command }) => command <= 4);
+  for (const { command, at } of asked) {
+    const index = rest.findIndex(item => item.command === command && item.at > at && item.at < at + 1.2);
+    if (index >= 0) delays.push(Math.round((rest.splice(index, 1)[0].at - at) * 1000));
+  }
+  // Coming back from a lean returns the runner to the middle in this style of steering.
+  const wrong = rest.filter(({ command, at }) => !asked.some(item => at > item.at && at < item.at + 1.35 && ((item.command === 1 && command === 2) || (item.command === 2 && command === 1))));
+  delays.sort((a, b) => a - b);
+  const note = `  recognised ${delays.length} of ${asked.length}, added ${wrong.length}, phase ${lane}; from the start of a movement p50 ${delays[delays.length >> 1]} ms\n  ${JSON.stringify(numbers)}`;
+  console.log(note);
+  assert.ok(delays.length >= asked.length * 0.95, 'recognises at least 95%');
+  assert.ok(wrong.length <= asked.length * 0.05, 'adds next to nothing');
+  if (!isWithoutCard) {
+    assert.ok(numbers.posesPerSecond >= 25, 'at least 25 poses per second');
+    assert.ok(numbers.responseP95 < 100, 'shown within 100 ms');
+    assert.ok(numbers.frameP95 < 20, '60 pictures per second');
+  }
+  assert.deepEqual(page.problems, []);
+}

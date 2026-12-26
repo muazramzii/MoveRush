@@ -40,6 +40,12 @@ export class Diagnostics {
     this.root.textContent = this.text(now);
   }
 
+  /** What is kept on the graphics card. It must not grow from run to run. */
+  get memory(): { geometries: number; textures: number } {
+    const { geometries, textures } = this.stage.info.memory;
+    return { geometries, textures };
+  }
+
   numbers(now: number): Record<string, number | string> {
     const { tracker, frames, responses, stage } = this;
     const of = (values: Measurements, share: number) => Math.round(values.quantile(share) * 10) / 10;

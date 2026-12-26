@@ -17,7 +17,16 @@ export default ts.config(
     }
   },
   {
-    files: ['**/*.mjs', '*.js'],
+    files: ['**/*.mjs', '**/*.js'],
     languageOptions: { globals: { Buffer: 'readonly', process: 'readonly', console: 'readonly', URL: 'readonly', fetch: 'readonly', setTimeout: 'readonly' } }
+  },
+  {
+    // These run inside the page.
+    files: ['e2e/scenarios.mjs', 'e2e/run.mjs', 'e2e/drawn-camera.js'],
+    languageOptions: {
+      globals: Object.fromEntries(
+        ['window', 'document', 'localStorage', 'performance', 'navigator', 'innerWidth', 'innerHeight', 'Event', 'DOMException'].map(name => [name, 'readonly'])
+      )
+    }
   }
 );
