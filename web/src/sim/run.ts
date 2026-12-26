@@ -1,4 +1,4 @@
-import type { Course, Row } from './course';
+import type { Coin, Course, Row } from './course';
 import { Command, Hazard, RULES, speedAt } from './rules';
 
 /** One run on a course, tick by tick. The first hit ends it, and nothing changes after that. */
@@ -10,6 +10,8 @@ export class Run {
   targetLane: number = RULES.startLane;
   isMoving = false;
   isCrashed = false;
+  /** For drawing only. */
+  readonly taken = new Set<Coin>();
 
   private nextCoin = 0;
   private previousLane: number = RULES.startLane;
@@ -130,7 +132,9 @@ export class Run {
       const coin = this.course.coins[this.nextCoin];
       if (!coin || coin.mm > this.mm) return;
       this.nextCoin++;
-      if (coin.lane === this.lane && coin.airborne === this.isAirborne) this.coins++;
+      if (coin.lane !== this.lane || coin.airborne !== this.isAirborne) continue;
+      this.coins++;
+      this.taken.add(coin);
     }
   }
 

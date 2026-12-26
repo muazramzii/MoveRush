@@ -1,0 +1,228 @@
+import { ConfirmGesture } from '../motion/confirm';
+import type { Pose } from '../motion/body';
+import type { MotionFlow, Stage } from '../motion/flow';
+import type { Gesture } from '../motion/interpreter';
+import type { MotionSettings } from '../motion/settings';
+import { Command, RULES } from '../sim/rules';
+import { Session } from '../sim/session';
+
+export type Input = 'camera' | 'keyboard';
+
+export type Phase =
+  | 'idle'
+  /** The camera looks for the player, measures them and lets them practise. */
+  | 'setup'
+  | 'countdown'
+  | 'playing'
+  | 'paused'
+  | 'lost'
+  /** The world stands still and the runner stumbles. */
+  | 'crashed'
+  | 'result';
+
+export type GameEvent =
+  | { readonly type: 'phase'; readonly phase: Phase; readonly before: Phase }
+  | { readonly type: 'count'; readonly left: number }
+  | { readonly type: 'move'; readonly command: Command }
+  | { readonly type: 'coins'; readonly count: number }
+  | { readonly type: 'cleared' }
+  | { readonly type: 'confirm' };
+
+const COUNTDOWN = 3;
+const CRASH_SECONDS = 1.3;
+const LONGEST_FRAME = 1;
+
+const COMMANDS: Record<Gesture, Command> = {
+  left: Command.Left,
+  right: Command.Right,
+  jump: Command.Jump,
+  crouch: Command.Duck
+};
+
+const PHASES: Record<Stage, Phase> = {
+  'no-camera': 'lost',
+  searching: 'lost',
+  positioning: 'lost',
+  calibrating: 'lost',
+  practice: 'setup',
+  ready: 'setup',
+  countdown: 'countdown',
+  running: 'playing',
+  lost: 'lost',
+  returning: 'lost',
+  paused: 'paused'
+};
+
+/** One player, one run at a time. Knows nothing about screens, sound or the graphics. */
+export class Game {
+  phase: Phase = 'idle';
+  input: Input = 'keyboard';
+  session: Session | null = null;
+  /** Seconds until the run begins or goes on. */
+  countdown = 0;
+  /** False makes the runner move only while the player marches. */
+  isAlwaysRunning = true;
+  onEvent: (event: GameEvent) => void = () => undefined;
+  readonly confirm: ConfirmGesture;
+  private isStarted = false;
+  private isDucking = false;
+  private lastUpdate = NaN;
+  private countdownEnd = 0;
+  private endedAt = 0;
+  private lastCount = 0;
+
+  constructor(
+    readonly flow: MotionFlow,
+    settings: MotionSettings
+  ) {
+    this.confirm = new ConfirmGesture(settings);
+  }
+
+  get isRunOver(): boolean {
+    return this.phase === 'crashed' || this.phase === 'result';
+  }
+
+  /** Begins a fresh run. Nothing of the last one is kept, except how the player was measured. */
+  play(seed: number, input: Input, now: number): void {
+    this.flow.endRun();
+    this.input = input;
+    this.session = new Session(seed);
+    this.isStarted = this.isDucking = false;
+    this.lastUpdate = now;
+    this.lastCount = 0;
+    this.countdown = 0;
+    if (input === 'keyboard') this.beginCountdown(now);
+    else this.enter('setup');
+  }
+
+  quit(): void {
+    this.flow.endRun();
+    this.session = null;
+    this.isStarted = this.isDucking = false;
+    this.enter('idle');
+  }
+
+  pause(): void {
+    if (this.phase !== 'playing' && this.phase !== 'countdown' && this.phase !== 'lost') return;
+    if (this.input === 'camera') this.flow.pause();
+    if (this.session) this.session.isPaused = true;
+    this.enter('paused');
+  }
+
+  /** Goes on after a countdown. */
+  resume(now: number): void {
+    if (this.phase !== 'paused') return;
+    if (this.input === 'keyboard') this.beginCountdown(now);
+    else this.flow.resume();
+  }
+
+  /** A pose of the player. */
+  see(pose: Pose, now: number): void {
+    const { run } = this.session ?? {};
+    if (run) this.flow.runnerLane = (run.targetLane - 1) as -1 | 0 | 1;
+    const gesture = this.flow.process(pose, now);
+    if (this.phase === 'playing' && this.input === 'camera') {
+      if (gesture) this.press(COMMANDS[gesture]);
+      return;
+    }
+    const canConfirm = this.phase === 'result' || this.phase === 'paused' || this.phase === 'setup';
+    if (!canConfirm) this.confirm.reset();
+    else if (this.confirm.add(pose)) this.onEvent({ type: 'confirm' });
+  }
+
+  /** A key. In a run with the camera it helps to look for errors, and the run does not count any more. */
+  key(command: Command): void {
+    if (this.phase !== 'playing') return;
+    if (this.input === 'camera') this.session?.reportInputChange();
+    this.press(command);
+  }
+
+  duck(isDown: boolean): void {
+    if (this.input === 'keyboard') this.isDucking = isDown;
+  }
+
+  /** Call it for every drawn picture. */
+  update(now: number): void {
+    const seconds = Math.min(Math.max(now - this.lastUpdate, 0), LONGEST_FRAME);
+    this.lastUpdate = now;
+    this.flow.advance(now);
+    if (this.phase === 'crashed' && now - this.endedAt >= CRASH_SECONDS) this.enter('result');
+    if (!this.session || this.isRunOver || this.phase === 'idle') return;
+    if (this.input === 'camera') this.followPlayer(now);
+    else if (this.phase === 'countdown') this.countDown(this.countdownEnd - now, 'playing');
+    this.session.isPaused = this.phase !== 'playing';
+    if (this.isStarted) this.advance(this.session, seconds, now);
+  }
+
+  private advance(session: Session, seconds: number, now: number): void {
+    const { run } = session;
+    const { coins, cleared } = run;
+    if (this.phase === 'playing') {
+      const isMarching = this.input === 'keyboard' || this.isAlwaysRunning || this.flow.isMarching;
+      session.setMarching(isMarching);
+      session.setDucking(this.input === 'camera' ? this.flow.isCrouching : this.isDucking);
+    }
+    session.advance(seconds);
+    if (run.coins > coins) this.onEvent({ type: 'coins', count: run.coins - coins });
+    if (run.cleared > cleared) this.onEvent({ type: 'cleared' });
+    if (!run.isFinished) return;
+    this.endedAt = now;
+    this.isStarted = this.isDucking = false;
+    this.flow.endRun();
+    this.confirm.reset();
+    this.enter(run.isCrashed ? 'crashed' : 'result');
+  }
+
+  private followPlayer(now: number): void {
+    const { flow } = this;
+    if (!this.isStarted) {
+      if (flow.canStart && flow.startRun(now)) this.isStarted = true;
+      else {
+        this.enter('setup');
+        return;
+      }
+    }
+    const phase = PHASES[flow.stage];
+    if (phase === 'countdown') this.countDown(flow.countdown, 'countdown');
+    else if (phase !== 'setup') this.enter(phase);
+  }
+
+  private beginCountdown(now: number): void {
+    this.isStarted = true;
+    this.countdownEnd = now + COUNTDOWN;
+    this.countDown(COUNTDOWN, 'countdown');
+  }
+
+  private countDown(left: number, after: Phase): void {
+    this.countdown = Math.max(left, 0);
+    if (left <= 0) {
+      this.enter(after);
+      return;
+    }
+    const count = Math.ceil(left);
+    if (this.phase !== 'countdown') this.lastCount = 0;
+    this.enter('countdown');
+    if (count === this.lastCount) return;
+    this.lastCount = count;
+    this.onEvent({ type: 'count', left: count });
+  }
+
+  private press(command: Command): void {
+    // Ducking follows the body in every picture, because it lasts.
+    if (command !== Command.Duck && !this.session!.press(command)) return;
+    this.onEvent({ type: 'move', command });
+  }
+
+  private enter(phase: Phase): void {
+    if (phase === this.phase) return;
+    const before = this.phase;
+    this.phase = phase;
+    if (phase === 'paused' || phase === 'setup') this.confirm.reset();
+    this.onEvent({ type: 'phase', phase, before });
+  }
+}
+
+/** A seed for a run that is not ranked. */
+export const randomSeed = () => Math.floor(Math.random() * 0x7fffffff);
+
+export const RUN_SECONDS = RULES.durationTicks / RULES.tickRate;

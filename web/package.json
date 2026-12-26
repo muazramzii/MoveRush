@@ -8,10 +8,10 @@
   "scripts": {
     "assets": "node scripts/assets.mjs",
     "dev": "npm run assets && vite",
-    "build": "npm run assets && tsc --noEmit && vite build",
+    "build": "npm run assets && npm run types && vite build",
     "preview": "vite preview",
-    "types": "tsc --noEmit",
-    "lint": "eslint .",
+    "types": "tsc --noEmit --incremental --tsBuildInfoFile node_modules/.cache/types.json",
+    "lint": "eslint . --cache --cache-location node_modules/.cache/eslint",
     "test": "vitest run",
     "e2e": "node e2e/run.mjs"
   },
