@@ -127,7 +127,12 @@ export class SetupScreen {
       );
       this.seenCount = seenCount;
     }
-    for (const [move, mark] of this.marks) mark.className = practised.has(move) ? 'done' : move === next ? 'next' : '';
+    for (const [move, mark] of this.marks) {
+      const state = practised.has(move) ? 'done' : move === next ? 'next' : '';
+      if (mark.className.split(' ')[0] === state) continue;
+      mark.className = state;
+      mark.firstElementChild!.textContent = state === 'done' ? `${name(move)}, ${t.setup.done}` : name(move);
+    }
     if (seen && seenCount !== this.seenCount) replay(this.marks.get(seen)!, 'seen');
     this.seenCount = seenCount;
     return next;

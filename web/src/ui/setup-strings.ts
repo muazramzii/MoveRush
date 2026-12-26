@@ -11,6 +11,8 @@ const ms = {
   care: 'Pakai kasut yang tidak licin. Berhenti jika anda rasa sakit atau pening.',
   open: 'Buka kamera',
   practise: 'Uji gerakan',
+  /** Read out after the name of a movement. */
+  done: 'selesai',
   test: 'Uji gerakan dengan kamera'
 };
 
@@ -28,6 +30,7 @@ const en: SetupStrings = {
   care: 'Wear shoes that do not slip. Stop if you feel pain or dizziness.',
   open: 'Open the camera',
   practise: 'Try the movements',
+  done: 'done',
   test: 'Try the movements with the camera'
 };
 
