@@ -179,7 +179,7 @@ def test_time_running_backwards_is_rejected_for_good(
 def test_input_no_body_can_make_is_not_ranked_as_motion(
     account: Account, engine: Engine, clock: FakeClock, division: str, status: str
 ) -> None:
-    # On this course the runner collects something before the first hit. Without coins there is no rank.
+    # Without coins there is no rank, and here the runner collects some before the first hit.
     use_seed(engine, account, GUIDED[0].seed)
     ticket = start(account, division)
     clock.advance(seconds=121)
