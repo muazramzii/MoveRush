@@ -64,6 +64,7 @@ export const kampung: WorldPlan = {
   obstacles: { frame: '#3c2f2a', body: '#2b5f8a', cover: '#fff0d1', warning: '#f0573d', light: '#e0a860' },
   blocks: ['cart', 'crates'],
   dust: '#e6cda0',
+  flecks: '#83c063',
   vista: 4,
   portrait: 6,
   track: { base: '#d9a678', middle: '#e6b98b', line: '#ffffff', edge: '#fff0d1', pattern: 'pavers' },

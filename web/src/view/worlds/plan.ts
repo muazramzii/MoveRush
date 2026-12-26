@@ -71,6 +71,8 @@ export interface WorldPlan {
   readonly obstacles: ObstacleColors;
   readonly blocks: readonly BlockKind[];
   readonly dust: string;
+  /** What the shoes throw up where plants grow beside the track. */
+  readonly flecks?: string;
   /** Metres from the start to the best view behind the menus, where the runner stands in front of the right side. */
   readonly vista: number;
   /** The same for the picture on the card of the world, which looks straight ahead. */

@@ -233,7 +233,11 @@ export class Stage {
     if (this.wasAirborne && run && !run.isAirborne && !run.isFinished) this.effects.landing(x, dust);
     this.wasAirborne = run?.isAirborne ?? false;
     const step = Math.floor(Runner.cycleOf(metres) * 2);
-    if (step !== this.lastStep && run?.isMoving && !run.isAirborne && scene.isRunning) this.effects.dust(x, dust);
+    if (step !== this.lastStep && run?.isMoving && !run.isAirborne && scene.isRunning) {
+      this.effects.dust(x, dust);
+      const flecks = this.world?.flecks;
+      if (flecks && step % 2 === 0) this.effects.fleck(x, flecks);
+    }
     this.lastStep = step;
   }
 
