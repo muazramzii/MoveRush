@@ -22,6 +22,8 @@ import { LANGUAGES, type Strings } from './strings';
 
 /** A camera that has just started always looks slow. */
 const SLOW_SECONDS = 3;
+/** How long somebody may take to stand upright before the game asks for it. */
+const STAND_SECONDS = 0.6;
 const NOTICE_MS = 1600;
 
 const MOVES: Record<CueCommand, { readonly body: PracticeMove; readonly key: 'left' | 'right' | 'jump' | 'duck' }> = {
@@ -44,6 +46,7 @@ export class Presenter {
   /** What the runner beside the panel shows. */
   demo: PracticeMove | 'hands' | null = null;
   private slowSince = 0;
+  private agreedSince = 0;
 
   constructor(
     private readonly root: HTMLElement,
@@ -162,6 +165,7 @@ export class Presenter {
     if (phase === 'setup' || phase === 'lost') this.followPlayer();
     const now = performance.now() / 1000;
     if (phase !== 'setup' || tracking !== 'slow') this.slowSince = now;
+    if (phase !== 'setup' || game.isWaitingForPlayer) this.agreedSince = now;
     this.setup.warnAboutSpeed(now - this.slowSince > SLOW_SECONDS);
     this.preview.draw(pose, flow.issue === null, choices.isMirrored, flow.isMeasured);
     if (phase === 'result') this.root.querySelector<HTMLElement>('.hold')?.style.setProperty('--held', game.confirm.progress.toFixed(2));
@@ -226,15 +230,26 @@ export class Presenter {
         this.demo = setup.practise(flow);
         break;
       case 'ready':
-        this.showSetup();
-        setup.ready(game.isWaitingForPlayer ? game.confirm.progress : 1);
-        this.demo = 'hands';
+        if (game.isWaitingForPlayer) {
+          this.showSetup();
+          setup.ready(game.confirm.progress);
+          this.demo = 'hands';
+        } else this.askToStand();
         break;
       default: {
         const reason = flow.stage === 'no-camera' ? t.cameraGone : flow.isCovered ? t.coveredHint : flow.stage === 'returning' ? t.stand : t.lostHint;
         const name = `lost ${reason}`;
-        if (this.shown !== name) this.show(name, this.hud.root, lostScreen(t, this.wishes, reason));
+        if (this.shown !== name) this.show(name, this.hud.root, lostScreen(t, this.wishes, t.lostTitle, reason));
       }
+    }
+  }
+
+  /** The player wants to run and only has to stand upright. Most do so before they could read about it. */
+  private askToStand(): void {
+    const { t } = this;
+    if (this.shown === 'setup') this.setup.ready(null);
+    else if (this.shown !== 'stand' && performance.now() / 1000 - this.agreedSince > STAND_SECONDS) {
+      this.show('stand', this.hud.root, lostScreen(t, this.wishes, t.readyTitle, t.stand));
     }
   }
 }

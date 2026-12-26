@@ -133,9 +133,10 @@ export class SetupScreen {
     return next;
   }
 
-  ready(progress: number): void {
+  /** Waits for raised hands, or, without a progress, for somebody who stands upright. */
+  ready(progress: number | null): void {
     const { t, wishes } = this;
-    this.show('ready', t.readyTitle, t.readyHint, progress, () => [
+    this.show('ready', t.readyTitle, progress === null ? t.stand : t.readyHint, progress ?? 1, () => [
       button(t.go, wishes.go, 'main'),
       button(t.setup.practise, wishes.practise),
       button(t.recalibrate, wishes.recalibrate, 'plain'),

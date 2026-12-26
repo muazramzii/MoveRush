@@ -53,11 +53,11 @@ export function pauseScreen(t: Strings, wishes: Wishes, hasCamera: boolean, isMu
   );
 }
 
-export function lostScreen(t: Strings, wishes: Wishes, reason: string): HTMLElement {
+export function lostScreen(t: Strings, wishes: Wishes, title: string, reason: string): HTMLElement {
   return el(
     'section',
-    { class: 'panel', attr: { role: 'dialog', 'aria-label': t.lostTitle } },
-    el('h1', {}, t.lostTitle),
+    { class: 'panel', attr: { role: 'dialog', 'aria-label': title } },
+    el('h1', {}, title),
     el('p', { class: 'advice' }, reason),
     button(t.recalibrate, wishes.recalibrate),
     button(t.home, wishes.home, 'plain back')

@@ -15,7 +15,6 @@ export class Feedback {
     if (event.type === 'coins') stage.effects.coin(x, run?.isAirborne ? 2 : 1);
     if (event.type === 'missed') stage.effects.crash(x);
     if (event.type !== 'phase') return;
-    if (event.phase === 'setup') stage.show('lesson');
     if (event.phase === 'countdown') stage.show('run');
     if (event.phase === 'crashed') {
       this.crashedAt = now;

@@ -233,6 +233,7 @@ export class Stage {
     if (this.lesson !== (demo?.move ?? null)) {
       this.lesson = demo?.move ?? null;
       this.lessonStart = now;
+      if (demo) this.show('lesson');
     }
     return demo && demonstrate(demo, now - this.lessonStart);
   }

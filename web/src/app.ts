@@ -251,8 +251,8 @@ export class App {
     const { demo } = this.screens;
     const { jump, lanes } = this.choices;
     const scene = {
-      // Before the countdown the runner has nothing to run through yet.
-      session: game.phase === 'setup' ? null : game.session,
+      // Whoever sets up the camera sees the place and not the beginning of the course.
+      session: this.screens.name === 'setup' && game.phase === 'setup' ? null : game.session,
       crashedFor,
       isRunning: game.phase === 'playing',
       hasWon,
