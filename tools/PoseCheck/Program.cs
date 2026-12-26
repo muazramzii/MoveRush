@@ -12,7 +12,7 @@ namespace MoveRush.Tools.PoseCheck
     {
         // Difference in pace that a player would hardly notice.
         private const double PaceTolerance = 0.1;
-        private const int FirstSecond = 30;
+        private const int FirstSecond = (int)(1 / Session.FrameTime);
 
         // Camera noise as a share of full brightness.
         private const float NormalNoise = 0.02f;
