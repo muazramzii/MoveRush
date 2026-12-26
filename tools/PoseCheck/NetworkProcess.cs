@@ -8,7 +8,7 @@ using MoveRush.Motion.BlazePose;
 
 namespace MoveRush.Tools.PoseCheck
 {
-    /// <summary>Talks to networks.py, which draws the picture and runs the networks.</summary>
+    /// <summary>Talks to networks.py, which draws or takes a picture and runs the networks.</summary>
     internal sealed class NetworkProcess : IDisposable
     {
         private readonly Process process;
@@ -39,6 +39,15 @@ namespace MoveRush.Tools.PoseCheck
         public void Tell(string command, params float[] numbers)
         {
             Send(command, numbers);
+            Receive(new float[1]);
+        }
+
+        /// <summary>Hands over a picture instead of drawing one, with four bytes for each pixel.</summary>
+        public void Show(int width, int height, byte[] picture)
+        {
+            Send("picture", width, height);
+            process.StandardInput.BaseStream.Write(picture, 0, picture.Length);
+            process.StandardInput.BaseStream.Flush();
             Receive(new float[1]);
         }
 
