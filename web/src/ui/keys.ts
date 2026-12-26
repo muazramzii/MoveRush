@@ -19,6 +19,8 @@ export function listenToKeys(game: Game, screen: HTMLElement, toggleHitboxes: ()
   window.addEventListener('keydown', event => {
     if (event.ctrlKey || event.altKey || event.metaKey) return;
     const { code } = event;
+    // Letters and the arrows to the side belong to somebody who types.
+    if (event.target instanceof HTMLInputElement && code !== 'ArrowUp' && code !== 'ArrowDown') return;
     if (code === 'KeyH') toggleHitboxes();
     if (code === 'Escape' || code === 'KeyP') {
       if (game.phase === 'paused') game.resume(performance.now() / 1000);

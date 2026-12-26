@@ -1,8 +1,10 @@
+import { onlineStrings } from './online-strings';
 import type { PlaceIssue } from '../motion/calibrator';
 import type { PracticeMove } from '../motion/flow';
 import type { CameraProblem } from '../pose/camera';
 
 const ms = {
+  online: onlineStrings.ms,
   start: 'Mula lari',
   keyboard: 'Main dengan papan kekunci',
   settings: 'Tetapan',
@@ -112,6 +114,7 @@ const ms = {
 export type Strings = typeof ms;
 
 const en: Strings = {
+  online: onlineStrings.en,
   start: 'Start run',
   keyboard: 'Play with the keyboard',
   settings: 'Settings',

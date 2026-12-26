@@ -444,7 +444,7 @@ a {
 #screen > .panel {
   display: grid;
   gap: max(calc(var(--u) * 24), 10px);
-  align-content: center;
+  align-content: safe center;
   justify-items: stretch;
   inset: 0 auto 0 0;
   width: max(calc(var(--u) * 780), min(100%, 340px));
@@ -512,6 +512,160 @@ dd {
   height: 1.4em;
   border-radius: 50%;
   background: conic-gradient(var(--lime) calc(var(--held, 0) * 1turn), var(--forest) 0);
+}
+
+/* The challenge of the week and the account */
+
+#screen > .challenge {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: max(calc(var(--u) * 96), 24px);
+  align-content: safe center;
+  align-items: start;
+  overflow-y: auto;
+  background: var(--sea);
+}
+
+.challenge .invite {
+  align-self: start;
+}
+
+.challenge .button.plain {
+  background: var(--ink);
+}
+
+.challenge .button.plain:hover {
+  background: var(--forest);
+}
+
+.account {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: inherit;
+}
+
+.account p {
+  grid-column: 1 / -1;
+}
+
+.account .button {
+  padding-inline: 0.5em;
+}
+
+.board {
+  display: grid;
+  gap: max(calc(var(--u) * 28), 14px);
+  align-content: start;
+  min-height: max(calc(var(--u) * 900), 420px);
+}
+
+.tabs {
+  display: grid;
+  gap: max(calc(var(--u) * 12), 8px);
+}
+
+.table {
+  display: grid;
+  gap: 1em;
+  justify-items: start;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+th {
+  padding-bottom: 0.3em;
+  color: var(--slate);
+  font-weight: 500;
+  font-size: max(calc(var(--u) * 22), 13px);
+  text-align: left;
+}
+
+th::first-letter {
+  text-transform: uppercase;
+}
+
+td {
+  height: max(calc(var(--u) * 60), 38px);
+  border-top: 1px solid var(--forest);
+}
+
+.place {
+  width: 1%;
+  padding-right: 1em;
+}
+
+.number {
+  width: 1%;
+  padding-left: 1em;
+  text-align: right;
+}
+
+td.number {
+  color: var(--gold);
+  font: 750 max(calc(var(--u) * 34), 18px) / 1 var(--display);
+}
+
+.name {
+  max-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.me td:not(.number) {
+  color: var(--lime);
+  font-weight: 700;
+}
+
+.you {
+  margin-left: 0.6em;
+  color: var(--slate);
+  font-weight: 500;
+}
+
+.below td {
+  border-top: max(calc(var(--u) * 6), 4px) double var(--slate);
+}
+
+form,
+.field {
+  display: grid;
+  gap: max(calc(var(--u) * 24), 12px);
+}
+
+.field {
+  gap: 0.35em;
+}
+
+input {
+  width: 100%;
+  min-height: max(calc(var(--u) * 72), 46px);
+  padding: 0 0.7em;
+  border: 2px solid var(--slate);
+  border-radius: max(calc(var(--u) * 12), 8px);
+  background: var(--ink);
+  color: var(--ivory);
+  font: 500 max(calc(var(--u) * 30), 16px) / 1.2 var(--text);
+}
+
+.other {
+  display: flex;
+  gap: 1em;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.button.danger {
+  background: var(--coral);
+  color: var(--ink);
+}
+
+.button.danger:hover {
+  background: #ff8d76;
 }
 
 /* Settings */
@@ -596,6 +750,17 @@ legend {
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
     overflow-y: auto;
+  }
+
+  /* Rows of a grid would share the height of the screen. Here both parts keep theirs and the page scrolls. */
+  #screen > .challenge {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .challenge > * {
+    flex: none;
   }
 }
 
