@@ -577,6 +577,10 @@ legend {
     --u: min(100vw / 1100, 100vh / 1500);
   }
 
+  .invite {
+    width: 100%;
+  }
+
   #screen > .setup {
     grid-template-columns: minmax(0, 1fr);
     align-content: start;
