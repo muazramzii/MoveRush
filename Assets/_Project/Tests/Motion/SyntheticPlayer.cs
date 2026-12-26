@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using MoveRush.Motion;
 
 namespace MoveRush.Tests.Motion
@@ -144,6 +145,14 @@ namespace MoveRush.Tests.Motion
                 float dip = flying ? 0f : before(time) + after(time);
                 return (up - dip, up);
             };
+        }
+
+        /// <summary>Several jumps, one after the other.</summary>
+        public static Func<double, (float Hips, float Feet)> Jumps(float height, params double[] takeOffs)
+        {
+            Func<double, (float Hips, float Feet)>[] jumps =
+                takeOffs.Select(time => Jump(time, height)).ToArray();
+            return time => (jumps.Sum(jump => jump(time).Hips), jumps.Sum(jump => jump(time).Feet));
         }
 
         /// <summary>Writes the pose of a moment into a frame.</summary>

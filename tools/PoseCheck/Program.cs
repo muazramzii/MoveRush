@@ -117,7 +117,7 @@ namespace MoveRush.Tools.PoseCheck
                 SyntheticPlayer.Pulse(17, 0.3, 0.6f),
                 SyntheticPlayer.Pulse(18.5, 0.3, -0.6f),
                 SyntheticPlayer.Pulse(33, 0.3, -0.6f));
-            player.Hop = Jumps(6, 20.5);
+            player.Hop = SyntheticPlayer.Jumps(0.5f, 6, 20.5);
             player.Squat = Sum(SyntheticPlayer.Pulse(7, 0.4, 0.6f), SyntheticPlayer.Pulse(22.5, 0.4, 0.6f));
             player.Hidden = time => time > 25 && time < 26.5;
 
@@ -140,7 +140,7 @@ namespace MoveRush.Tools.PoseCheck
             player.Lean = Sum(SyntheticPlayer.Pulse(9, 0.3, 0.6f), SyntheticPlayer.Pulse(10.5, 0.3, -0.6f));
             player.Arms = Raise(reach, hold, 12.5, 14.5);
             player.Squat = SyntheticPlayer.Pulse(16.5, 0.4, 0.6f);
-            player.Hop = Jumps(18.5);
+            player.Hop = SyntheticPlayer.Jumps(0.5f, 18.5);
             var session = new Session(networks, player, NormalNoise, JumpStyle.RaisedHands);
             return (session, StartWithoutPractice(session, 20) && Reported(session, new[]
             {
@@ -158,7 +158,7 @@ namespace MoveRush.Tools.PoseCheck
             player.March(3, 100, 120, 0.35f, 0.04f);
             if (jump == JumpStyle.Hop)
             {
-                player.Hop = Jumps(9.5, 14.5);
+                player.Hop = SyntheticPlayer.Jumps(0.5f, 9.5, 14.5);
             }
             else
             {
@@ -188,7 +188,7 @@ namespace MoveRush.Tools.PoseCheck
             }
 
             player.Lean = Sum(SyntheticPlayer.Pulse(9, 0.3, 0.6f), SyntheticPlayer.Pulse(10.5, 0.3, -0.6f));
-            player.Hop = Jumps(12.5);
+            player.Hop = SyntheticPlayer.Jumps(0.5f, 12.5);
             player.Squat = SyntheticPlayer.Pulse(14.5, 0.4, 0.6f);
             var session = new Session(networks, player, noise);
             return (session, StartWithoutPractice(session, 17) && Reported(session, EachOnce));
@@ -215,7 +215,7 @@ namespace MoveRush.Tools.PoseCheck
             var player = new SyntheticPlayer();
             player.March(3, 100, 120, 0.35f, 0.04f);
             player.Lean = Sum(SyntheticPlayer.Pulse(23, 0.3, 0.6f), SyntheticPlayer.Pulse(24.5, 0.3, -0.6f));
-            player.Hop = Jumps(26.5);
+            player.Hop = SyntheticPlayer.Jumps(0.5f, 26.5);
             player.Squat = SyntheticPlayer.Pulse(28.5, 0.4, 0.6f);
             var stranger = new SyntheticPlayer { Scale = scale, Walk = time => (float)walk(time) };
             if (scale < 1f)
@@ -276,13 +276,6 @@ namespace MoveRush.Tools.PoseCheck
             Func<double, float> raise = Sum(
                 times.Select(time => SyntheticPlayer.Pulse(time, hold, reach, 0.35)).ToArray());
             return time => (raise(time), raise(time));
-        }
-
-        private static Func<double, (float, float)> Jumps(params double[] times)
-        {
-            Func<double, (float Hips, float Feet)>[] jumps =
-                times.Select(time => SyntheticPlayer.Jump(time, 0.5f)).ToArray();
-            return time => (jumps.Sum(jump => jump(time).Hips), jumps.Sum(jump => jump(time).Feet));
         }
 
         private static string Describe(List<(MotionGesture Gesture, double Time)> gestures) =>

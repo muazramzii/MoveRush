@@ -81,9 +81,7 @@ namespace MoveRush.Tests.Motion
         {
             SyntheticPlayer player = Marching(130);
             player.Stand(4, 100);
-            Func<double, (float Hips, float Feet)>[] hops =
-                Enumerable.Range(0, 6).Select(i => SyntheticPlayer.Jump(4.6 + (i * 1.2), 0.4f)).ToArray();
-            player.Hop = time => (hops.Sum(hop => hop(time).Hips), hops.Sum(hop => hop(time).Feet));
+            player.Hop = SyntheticPlayer.Jumps(0.4f, 4.6, 5.8, 7, 8.2, 9.4, 10.6);
             MotionSession session = Play(player, Move.Hop).Until(12);
             Assert.That(session.Seen.Count, Is.EqualTo(6));
             Assert.That(session.Paces.Where(item => item.Time > 7).Max(item => item.Pace), Is.Zero);
@@ -95,18 +93,14 @@ namespace MoveRush.Tests.Motion
             [Values(0.1f, 0.2f)] float higher,
             [Values(0.95f, 1f, 1.05f)] float size)
         {
-            var player = new SyntheticPlayer();
-            for (int i = 0; i < 6; i++)
+            double[] starts = { 5, 6.2, 7.4, 8.6, 9.8, 11 };
+            Func<double, float>[] foot =
+                starts.Select(start => SyntheticPlayer.Pulse(start, 0.2, higher, 0.1)).ToArray();
+            var player = new SyntheticPlayer
             {
-                double start = 5 + (i * 1.2);
-                Func<double, (float Hips, float Feet)> before = player.Hop;
-                Func<double, (float Hips, float Feet)> hop = SyntheticPlayer.Jump(start, 0.4f);
-                player.Hop = time => time < start ? before(time) : hop(time);
-                Func<double, (float Left, float Right)> legs = player.Legs;
-                Func<double, float> foot = SyntheticPlayer.Pulse(start, 0.2, higher, 0.1);
-                player.Legs = time => time < start ? legs(time) : (foot(time), 0f);
-            }
-
+                Hop = SyntheticPlayer.Jumps(0.4f, starts),
+                Legs = time => (foot.Sum(lift => lift(time)), 0f)
+            };
             MotionSession session = Play(player, Move.Hop, rate).Resize(size).Until(13);
             Assert.That(session.Seen.Count, Is.EqualTo(6));
             Assert.That(session.Paces.Max(item => item.Pace), Is.Zero);
