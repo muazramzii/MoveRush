@@ -12,6 +12,7 @@ namespace MoveRush.Tools.PoseCheck
     {
         // Difference in pace that a player would hardly notice.
         private const double PaceTolerance = 0.1;
+        private const int FirstSecond = (int)(1 / Session.FrameTime);
 
         // Camera noise as a share of full brightness.
         private const float NormalNoise = 0.02f;
@@ -84,6 +85,10 @@ namespace MoveRush.Tools.PoseCheck
                     return RaisedHands(networks, new SyntheticPlayer { Scale = 0.6f, ArmsAside = 0f }, 0.65f, 0.05);
                 case "raised-hands-close":
                     return RaisedHands(networks, new SyntheticPlayer { Scale = 1.15f }, 1f, 0.3);
+                case "interrupted":
+                    return Interrupted(networks, JumpStyle.Hop);
+                case "interrupted-hands":
+                    return Interrupted(networks, JumpStyle.RaisedHands);
                 case "waving":
                     return EachGesture(networks, new SyntheticPlayer { Arms = Raise(1f, 0.3, 8, 10, 14, 15.5) }, NormalNoise);
                 case "normal":
@@ -112,7 +117,7 @@ namespace MoveRush.Tools.PoseCheck
                 SyntheticPlayer.Pulse(17, 0.3, 0.6f),
                 SyntheticPlayer.Pulse(18.5, 0.3, -0.6f),
                 SyntheticPlayer.Pulse(33, 0.3, -0.6f));
-            player.Hop = Jumps(6, 20.5);
+            player.Hop = SyntheticPlayer.Jumps(0.5f, 6, 20.5);
             player.Squat = Sum(SyntheticPlayer.Pulse(7, 0.4, 0.6f), SyntheticPlayer.Pulse(22.5, 0.4, 0.6f));
             player.Hidden = time => time > 25 && time < 26.5;
 
@@ -135,12 +140,44 @@ namespace MoveRush.Tools.PoseCheck
             player.Lean = Sum(SyntheticPlayer.Pulse(9, 0.3, 0.6f), SyntheticPlayer.Pulse(10.5, 0.3, -0.6f));
             player.Arms = Raise(reach, hold, 12.5, 14.5);
             player.Squat = SyntheticPlayer.Pulse(16.5, 0.4, 0.6f);
-            player.Hop = Jumps(18.5);
+            player.Hop = SyntheticPlayer.Jumps(0.5f, 18.5);
             var session = new Session(networks, player, NormalNoise, JumpStyle.RaisedHands);
             return (session, StartWithoutPractice(session, 20) && Reported(session, new[]
             {
                 MotionGesture.Right, MotionGesture.Left, MotionGesture.Jump, MotionGesture.Jump, MotionGesture.Crouch
             }));
+        }
+
+        // The player stands on both feet for every jump and crouch. The runner may not stop with them.
+        private static (Session, bool) Interrupted(NetworkProcess networks, JumpStyle jump)
+        {
+            var player = new SyntheticPlayer
+            {
+                Squat = Sum(SyntheticPlayer.Pulse(12, 0.4, 0.6f), SyntheticPlayer.Pulse(17, 0.4, 0.6f))
+            };
+            player.March(3, 100, 120, 0.35f, 0.04f);
+            if (jump == JumpStyle.Hop)
+            {
+                player.Hop = SyntheticPlayer.Jumps(0.5f, 9.5, 14.5);
+            }
+            else
+            {
+                player.Arms = Raise(0.8f, 0.3, 9.5, 14.5);
+            }
+
+            double before = jump == JumpStyle.Hop ? 0.3 : 0;
+            double after = jump == JumpStyle.Hop ? 0.65 : 1;
+            player.Stand(9.5 - before, 9.5 + after);
+            player.Stand(12, 13);
+            player.Stand(14.5 - before, 14.5 + after, sameLeg: true);
+            player.Stand(17, 18, sameLeg: true);
+            var session = new Session(networks, player, NormalNoise, jump);
+            return (session, StartWithoutPractice(session, 20)
+                && Reported(session, new[]
+                {
+                    MotionGesture.Jump, MotionGesture.Crouch, MotionGesture.Jump, MotionGesture.Crouch
+                })
+                && session.Seen.Paces.Skip(FirstSecond).Min() > 0f);
         }
 
         private static (Session, bool) EachGesture(NetworkProcess networks, SyntheticPlayer player, float noise, bool marches = true)
@@ -151,7 +188,7 @@ namespace MoveRush.Tools.PoseCheck
             }
 
             player.Lean = Sum(SyntheticPlayer.Pulse(9, 0.3, 0.6f), SyntheticPlayer.Pulse(10.5, 0.3, -0.6f));
-            player.Hop = Jumps(12.5);
+            player.Hop = SyntheticPlayer.Jumps(0.5f, 12.5);
             player.Squat = SyntheticPlayer.Pulse(14.5, 0.4, 0.6f);
             var session = new Session(networks, player, noise);
             return (session, StartWithoutPractice(session, 17) && Reported(session, EachOnce));
@@ -178,7 +215,7 @@ namespace MoveRush.Tools.PoseCheck
             var player = new SyntheticPlayer();
             player.March(3, 100, 120, 0.35f, 0.04f);
             player.Lean = Sum(SyntheticPlayer.Pulse(23, 0.3, 0.6f), SyntheticPlayer.Pulse(24.5, 0.3, -0.6f));
-            player.Hop = Jumps(26.5);
+            player.Hop = SyntheticPlayer.Jumps(0.5f, 26.5);
             player.Squat = SyntheticPlayer.Pulse(28.5, 0.4, 0.6f);
             var stranger = new SyntheticPlayer { Scale = scale, Walk = time => (float)walk(time) };
             if (scale < 1f)
@@ -239,13 +276,6 @@ namespace MoveRush.Tools.PoseCheck
             Func<double, float> raise = Sum(
                 times.Select(time => SyntheticPlayer.Pulse(time, hold, reach, 0.35)).ToArray());
             return time => (raise(time), raise(time));
-        }
-
-        private static Func<double, (float, float)> Jumps(params double[] times)
-        {
-            Func<double, (float Hips, float Feet)>[] jumps =
-                times.Select(time => SyntheticPlayer.Jump(time, 0.5f)).ToArray();
-            return time => (jumps.Sum(jump => jump(time).Hips), jumps.Sum(jump => jump(time).Feet));
         }
 
         private static string Describe(List<(MotionGesture Gesture, double Time)> gestures) =>

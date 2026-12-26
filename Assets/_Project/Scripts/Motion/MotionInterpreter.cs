@@ -163,7 +163,10 @@ namespace MoveRush.Motion
                 return MotionGesture.None;
             }
 
-            if (legs)
+            // Somebody who jumps off with one foot higher than the other makes no step. The speed of the
+            // hips shows that. The height of the feet does not, because it changes with the distance.
+            bool jumped = HasJumped(frame, body, legs);
+            if (legs && jumps.IsGrounded && rise.Speed < settings.jumpSpeed)
             {
                 march.Update(body.LegLead, body.Lean, frame.Time, seconds);
             }
@@ -172,9 +175,10 @@ namespace MoveRush.Motion
                 march.Advance(frame.Time, seconds);
             }
 
-            if (HasJumped(frame, body, legs))
+            if (jumped)
             {
                 crouches.Interrupt();
+                march.Bridge(frame.Time);
                 return MotionGesture.Jump;
             }
 
@@ -184,6 +188,7 @@ namespace MoveRush.Motion
             }
             else if (crouches.Update(body, frame.Time))
             {
+                march.Bridge(frame.Time);
                 return MotionGesture.Crouch;
             }
 

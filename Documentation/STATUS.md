@@ -8,7 +8,7 @@ Live handoff. Update it with every pull request. States: **Verified** (evidence 
 | Gate | State | Evidence or blocker |
 | --- | --- | --- |
 | A — Working build | **Blocked** | No Unity Editor or licence on the development machine |
-| B — Motion slice | Recognition and the way from calibration to run verified with drawn poses, reading the pose model verified with a drawn figure, rest not started | [AI_MOTION_GUIDE.md](AI_MOTION_GUIDE.md): 348 tests in `rules-ci`, and nineteen scenarios with the real networks outside Unity. Drawn movements played a whole Coin Sprint, and a replay counted the same coins. Raising both hands can replace the jump. Somebody who walks past in front of the player no longer controls the game. No camera access, networks not run in Unity, no test with a person |
+| B — Motion slice | Recognition and the way from calibration to run verified with drawn poses, reading the pose model verified with a drawn figure, rest not started | [AI_MOTION_GUIDE.md](AI_MOTION_GUIDE.md): 451 tests in `rules-ci`, and twenty-one scenarios with the real networks outside Unity. Drawn movements played a whole Coin Sprint, and a replay counted the same coins. Raising both hands can replace the jump. Interrupting the steps for a jump or a crouch no longer stops the runner. Somebody who walks past in front of the player no longer controls the game. No camera access, networks not run in Unity, no test with a person |
 | C — Original game experience | Not started | Needs the editor; Blender is not installed |
 | D — Audio and competition rules | Rules verified, rest not started | [COIN_SPRINT_RULES.md](COIN_SPRINT_RULES.md): 1,000 courses proven reachable and 40 stored runs, both in `rules-ci`. Real time, pauses and trace recording are tested too. Not connected to the scene, no audio |
 | E — Backend, online, Docker | Server and client verified against each other, not connected to a screen | 149 server tests against PostgreSQL and 110 client tests. The client played a ranked run against the Docker stack, with a lost connection in between, and both sides counted the same coins; `smoke --full`, restart, backup and restore run on Docker. No public server. [API](API_DOCUMENTATION.md), [Docker](DOCKER_DEPLOYMENT.md), [security](SECURITY_REPORT.md) |
@@ -42,8 +42,7 @@ prefabs, config assets and `.meta` files, then add the PlayMode smoke test. Afte
 camera access, running the BlazePose networks for `PoseTracker` ([D14](DECISIONS.md)) and screens for the
 stages of `MotionFlow`.
 
-Without the editor: keeping the runner going during a jump
-([#22](https://github.com/muazramzii/MoveRush/issues/22)), and choosing the lane by position
+Without the editor: choosing the lane by position
 ([guide](AI_MOTION_GUIDE.md#still-to-do)).
 
 Not written because there is nothing true to say yet: art, audio, interface, camera and TV setup,

@@ -100,6 +100,10 @@ distance in centimetres is estimated.
 - Legs count as apart from 0.06 torso lengths. If the points shook during the calibration, this rises up
   to 0.12, which happens at point errors above 2.4%. Small steps are then lost.
 - Pace starts with the first step at 40% and reaches 100% at 150 steps a minute. More brings nothing.
+- Nobody steps during a jump or a crouch. If the last step was at most 1.1 seconds ago, the runner goes on
+  for 1.5 seconds after such a movement was recognised. That works once until the next step. So whoever
+  stops after a jump runs up to 1.5 seconds further. Jumping alone never starts the runner, because
+  nothing counts as a step while the hips shoot up, in the air or on landing.
 - The middle follows slow drift, but only while the player stands upright in the middle.
 - Without visible legs only lanes and raised hands are reported.
 - After half a second without a body everything stops. Control returns when the player stands upright
@@ -164,6 +168,19 @@ the pose model and the display, which will add to it.
 The hands took 0.35 seconds from hanging down to well above the head. The time for a jump does not
 include bending the knees before it, another 0.35 seconds here.
 
+**Interrupted steps.** Players stood on both feet for 0.8 to 1.4 seconds during a jump, raised hands or a
+crouch and then marched on. Before, the runner stopped in almost every try, for 0.4 to 0.9 seconds on
+average. Now it stopped in 4 of 360 tries, all with 150 steps a minute and a hop, for about 0.1 seconds:
+the player bent the knees so long that the pace was over before the hop. A whole Coin Sprint with ten jumps
+and ten crouches lost 37 of 512 metres before and loses none now.
+
+Six hops in a row without a step, one foot 0.1 or 0.2 torso lengths higher than the other, did not start
+the runner in any of 18 combinations of camera rate and distance. Before, they did in all of them.
+
+**Distance.** Players who walked back until they looked 5% or 10% smaller seemed to stay in the air for
+1.2 seconds after every jump, and a second jump one second later was lost. Now the hips end the jump too.
+Both jumps and a crouch after them were recognised at 0.9 to 1.1 times the size of the calibration.
+
 With point errors up to 8% of the torso length (standard deviation), 180 of 180 gestures were
 recognised while marching, with no extra one, and 60 minutes of marching gave no false gesture. At 12%
 the calibration refused 12 of 60 players and recognised everything from the others. At 16% it refused 33,
@@ -175,10 +192,10 @@ rules do what they are meant to do.
 [PoseCheck](../tools/PoseCheck/README.md) draws a figure, shows it to both networks and compares the
 result with the drawn joints. At 30 pictures a second:
 
-- All gestures of the nineteen scenarios were recognised and none was added. Leaning, jumping and raised
-  hands were reported on the same picture as with the drawn joints, crouching one picture later.
+- All gestures of the twenty-one scenarios were recognised and none was added. Leaning, jumping and raised
+  hands were reported on the same picture as with the drawn joints, crouching at most one picture later.
 - The networks show less than half of a small step. With the old threshold of 0.12 the pace was 0.29
-  instead of 0.74 for a camera on its side. With 0.06, and more while leaning, it is 0.69 to 0.73. A few
+  instead of 0.74 for a camera on its side. With 0.06, and more while leaning, it is 0.68 to 0.73. A few
   steps of the distant player are still missed there, and the runner paused once for about half a second
   in each of three runs. While somebody walks past behind the player, the pace is 0.76 instead of 0.83.
 - Shoulders, hips and knees were off by up to 0.06 torso lengths and ankles by up to 0.19, but steadily:
@@ -192,9 +209,9 @@ result with the drawn joints. At 30 pictures a second:
 **Raised hands.** Three scenarios and ten further tries with two raises each were all recognised: near and
 far, sideways and in front of the body, slow and quick, with a mirrored camera, a camera on its side and
 a noisy picture. Swinging arms, hands at the chin and one raised hand gave nothing in three tries. One
-thing goes wrong: a player who stands so close that they fill almost the whole height of the picture and
-keeps the hands up for a second seems to stop marching, and the runner pauses for about half a second. A
-short raise from the same place changed nothing.
+thing is hard to see: a player who stands so close that they fill almost the whole height of the picture
+and keeps the hands up for a second seems to stop marching. The runner goes on nevertheless, like during
+every jump.
 
 **Somebody in front of the player.** Without `PlayerGuard` the points jumped to a second figure in every
 try, and the game reported movements that nobody made. With it, 42 further tries gave no false gesture.

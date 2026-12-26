@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using MoveRush.Motion;
 using MoveRush.Motion.Flow;
 using MoveRush.Simulation.CoinSprint;
@@ -56,6 +57,15 @@ namespace MoveRush.Tests.Motion
         }
 
         [Test]
+        public void InterruptingTheStepsForAMovementCostsNoDistance()
+        {
+            CoinSprintSession steady = PlayWithMovements(pauses: false);
+            CoinSprintSession interrupted = PlayWithMovements(pauses: true);
+            Assert.That(interrupted.Run.DistanceMm, Is.EqualTo(steady.Run.DistanceMm));
+            Assert.That(interrupted.Run.Coins, Is.EqualTo(steady.Run.Coins));
+        }
+
+        [Test]
         public void StandingStillCollectsNothing()
         {
             FlowSession camera = new FlowSession(new SyntheticPlayer()).Start();
@@ -65,6 +75,37 @@ namespace MoveRush.Tests.Motion
             Assert.That(game.Run.IsFinished, Is.True);
             Assert.That(game.Run.DistanceMm, Is.Zero);
             Assert.That(game.Trace.Entries, Is.Empty);
+        }
+
+        // Ten jumps and ten crouches in turn, one every four seconds.
+        private static CoinSprintSession PlayWithMovements(bool pauses)
+        {
+            var player = new SyntheticPlayer();
+            FlowSession camera = new FlowSession(player).Start();
+            var game = new CoinSprintSession(Seed);
+            double start = camera.Now;
+            player.March(start, start + 200, 130, 0.3f, 0.05f);
+            player.Hop = SyntheticPlayer.Jumps(
+                0.4f, Enumerable.Range(0, 10).Select(i => start + 6 + (i * 8)).ToArray());
+            for (int i = 0; i < 10; i++)
+            {
+                double jump = start + 6 + (i * 8);
+                double crouch = jump + 4;
+                Func<double, float> squat = player.Squat;
+                Func<double, float> low = SyntheticPlayer.Pulse(crouch, 0.4, 0.6f);
+                player.Squat = time => time < crouch - 1 ? squat(time) : low(time);
+                if (pauses)
+                {
+                    player.Stand(jump - 0.3, jump + 0.65);
+                    player.Stand(crouch, crouch + 1);
+                }
+            }
+
+            Connect(camera, game);
+            camera.Until(start + 125);
+            Assert.That(game.Run.IsFinished, Is.True);
+            Assert.That(camera.Gestures.Count, Is.EqualTo(20));
+            return game;
         }
 
         private static void Connect(FlowSession camera, CoinSprintSession game)
