@@ -37,6 +37,11 @@ export class Run {
     this.limit = course.rules.speedAt(0);
   }
 
+  /** Coins of the course that are behind the runner, taken or not. */
+  get coinsPassed(): number {
+    return this.nextCoin;
+  }
+
   /** Millimetres for each tick, without what a hit costs. */
   get pace(): number {
     const { rules } = this.course;

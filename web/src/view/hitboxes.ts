@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { Hazard, RULES } from '../sim/rules';
 import type { Run } from '../sim/run';
 import { GATE_CLEARANCE, HURDLE_HEIGHT } from './obstacles';
-import { AHEAD, BEHIND, LANE_WIDTH, laneX, METRES } from './scale';
+import { AHEAD, BEHIND, LANE_WIDTH, laneX, METRES, ROWS_BEHIND } from './scale';
 
 const HEIGHTS: Record<Exclude<Hazard, 0>, readonly [low: number, high: number]> = {
   [Hazard.Block]: [0, 2.2],
@@ -42,7 +42,9 @@ export class Hitboxes {
     // The runner is a line in the rules: the lane that counts, and standing, low or in the air.
     const [low, high] = run.isAirborne ? [HURDLE_HEIGHT + 0.05, 2.3] : [0, run.isLow ? 1.1 : 1.75];
     put(laneX(run.lane), low, high, 0, 0.12, this.own);
-    for (const row of run.course.rows) {
+    const { rows } = run.course;
+    for (let index = Math.max(run.cleared - ROWS_BEHIND, 0); index < rows.length; index++) {
+      const row = rows[index]!;
       const ahead = (row.mm - mm) * METRES;
       if (ahead < -BEHIND) continue;
       if (ahead > AHEAD / 2) break;

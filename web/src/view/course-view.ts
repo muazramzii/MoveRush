@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { Hazard, RULES } from '../sim/rules';
 import type { Run } from '../sim/run';
 import { coinShape, type ObstacleKit } from './obstacles';
-import { AHEAD, BEHIND, laneX, METRES } from './scale';
+import { AHEAD, BEHIND, laneX, METRES, ROWS_BEHIND } from './scale';
 import { matt } from './material';
 
 const COIN_HEIGHT = 0.95;
@@ -11,6 +11,7 @@ const MOST_COINS = 160;
 const MOST_OBSTACLES = 40;
 /** Things grow out of the ground in the distance instead of appearing. */
 const RISE = 14;
+const COINS_BEHIND = 24;
 
 /** Draws the part of the course around the runner with a handful of draw calls and no new objects. */
 export class CourseView {
@@ -55,7 +56,10 @@ export class CourseView {
 
   private drawRows(run: Run, mm: number): void {
     for (const kind of this.kinds) kind.count = 0;
-    for (const [index, row] of run.course.rows.entries()) {
+    const { rows } = run.course;
+    // An endless course has thousands of rows behind the runner.
+    for (let index = Math.max(run.cleared - ROWS_BEHIND, 0); index < rows.length; index++) {
+      const row = rows[index]!;
       const ahead = (row.mm - mm) * METRES;
       if (ahead < -BEHIND) continue;
       if (ahead > AHEAD) break;
@@ -73,7 +77,9 @@ export class CourseView {
 
   private drawCoins(run: Run, mm: number, time: number): void {
     let count = 0;
-    for (const coin of run.course.coins) {
+    const { coins } = run.course;
+    for (let index = Math.max(run.coinsPassed - COINS_BEHIND, 0); index < coins.length; index++) {
+      const coin = coins[index]!;
       const ahead = (coin.mm - mm) * METRES;
       if (ahead < -BEHIND) continue;
       if (ahead > AHEAD * 0.75 || count === MOST_COINS) break;
