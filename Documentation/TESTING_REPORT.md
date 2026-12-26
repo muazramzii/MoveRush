@@ -7,7 +7,7 @@ runs are on the [Actions page](https://github.com/muazramzii/MoveRush/actions). 
 
 | Suite | Tests | Result | Runs in |
 | --- | --- | --- | --- |
-| Browser game: rules, recognition, run, camera attempts, storage, accounts, waiting runs, way to the server | 141 | Passed | `web-ci` |
+| Browser game: rules, recognition, run, camera attempts, storage, accounts, waiting runs, way to the server | 145 | Passed | `web-ci` |
 | Browser game in Chrome: crash and result, 20 restarts, camera to run, refused camera, privacy, phone to 4K | 8 scenarios | Passed | `web-ci` without, by hand with a graphics card |
 | Ranked runs in Chrome: new account, keys and drawn camera, lost connection, board, deleted account, server away | 3 scenarios | Passed | `compose-smoke` through the Docker stack |
 | 15 minutes of runs with the drawn camera ([numbers](POSE_BENCHMARK.md#a-quarter-of-an-hour)) | 84 runs | Passed | By hand |
