@@ -152,6 +152,10 @@ namespace MoveRush.Gameplay.Run
             input?.SetEnabled(true);
 
             Log.Info($"RunDirector: run started with seed {seed}.", this);
+            if (repeatTrack)
+            {
+                Log.Warning("RunDirector: every run has the same track. Switch off repeatTrack before a build.", this);
+            }
         }
 
         /// <summary>Stops run activity and suppresses input.</summary>
