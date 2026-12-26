@@ -32,9 +32,9 @@ export function runnerScreen(t: Strings, choices: Choices, change: (part: Partia
     press.append(text.runners[id].name);
     return press;
   });
-  const tones = SKIN_IDS.map((id, i) => {
-    const press = option('tone', '', { skin: id }, () => lookOf(choices).skin === SKINS[i], text.tones[i]);
-    press.style.setProperty('--tone', SKINS[i]!);
+  const tones = SKIN_IDS.map(id => {
+    const press = option('tone', '', { skin: id }, () => lookOf(choices).skin === SKINS[id], text.tones[id]);
+    press.style.setProperty('--tone', SKINS[id]);
     return press;
   });
   const wear = HEADWEAR.map(id => option('option', text.headwear[id], { headwear: id }, () => lookOf(choices).headwear === id));

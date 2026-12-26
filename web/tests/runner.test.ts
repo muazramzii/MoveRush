@@ -54,8 +54,8 @@ it('gives everybody clothes of their own', () => {
 });
 
 it('wears what was chosen, and what suits the runner without a choice', () => {
-  expect(lookOf({ runner: 'nia', skin: '4', headwear: 'scarf' })).toMatchObject({ skin: SKINS[3], headwear: 'scarf', jacket: CAST.nia.jacket });
-  expect(lookOf({ runner: 'nia', skin: 'own', headwear: 'own' })).toMatchObject({ skin: SKINS[0], headwear: 'band' });
+  expect(lookOf({ runner: 'nia', skin: 'dark', headwear: 'scarf' })).toMatchObject({ skin: SKINS.dark, headwear: 'scarf', jacket: CAST.nia.jacket });
+  expect(lookOf({ runner: 'nia', skin: 'own', headwear: 'own' })).toMatchObject({ skin: SKINS.light, headwear: 'band' });
 });
 
 it('keeps a spring calm when a picture takes very long', () => {

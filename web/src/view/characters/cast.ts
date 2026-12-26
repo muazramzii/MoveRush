@@ -6,9 +6,9 @@ export const HEADWEAR = ['cap', 'band', 'scarf'] as const;
 export type Headwear = (typeof HEADWEAR)[number];
 
 /** From light to dark. */
-export const SKINS = ['#eec39a', '#d49b6c', '#b0713f', '#7d4a2b'] as const;
-export const SKIN_IDS = ['1', '2', '3', '4'] as const;
-export type SkinId = (typeof SKIN_IDS)[number];
+export const SKINS = { light: '#eec39a', golden: '#d49b6c', brown: '#b0713f', dark: '#7d4a2b' } as const;
+export type SkinId = keyof typeof SKINS;
+export const SKIN_IDS = Object.keys(SKINS) as SkinId[];
 
 export interface Look {
   readonly skin: string;
@@ -45,7 +45,7 @@ export const CAST: Readonly<Record<RunnerId, Own>> = {
     back: 'hood',
     height: 1,
     shoulders: 1,
-    wears: { skin: '2', headwear: 'cap' }
+    wears: { skin: 'golden', headwear: 'cap' }
   },
   nia: {
     hair: '#231a22',
@@ -60,7 +60,7 @@ export const CAST: Readonly<Record<RunnerId, Own>> = {
     back: 'pouch',
     height: 0.97,
     shoulders: 0.93,
-    wears: { skin: '1', headwear: 'band' }
+    wears: { skin: 'light', headwear: 'band' }
   },
   rafi: {
     hair: '#1f1512',
@@ -75,7 +75,7 @@ export const CAST: Readonly<Record<RunnerId, Own>> = {
     back: 'pack',
     height: 1.03,
     shoulders: 1.07,
-    wears: { skin: '3', headwear: 'band' }
+    wears: { skin: 'brown', headwear: 'band' }
   }
 };
 
@@ -88,6 +88,5 @@ export interface LookChoice {
 
 export function lookOf({ runner, skin, headwear }: LookChoice): Look {
   const { wears, ...own } = CAST[runner];
-  const tone = SKINS[SKIN_IDS.indexOf(skin === 'own' ? wears.skin : skin)]!;
-  return { ...own, skin: tone, headwear: headwear === 'own' ? wears.headwear : headwear };
+  return { ...own, skin: SKINS[skin === 'own' ? wears.skin : skin], headwear: headwear === 'own' ? wears.headwear : headwear };
 }
