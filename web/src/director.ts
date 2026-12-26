@@ -69,6 +69,12 @@ export class Director {
     void this.playAgain();
   }
 
+  /** Both hands up after a run mean the main button, which leads out of a training. */
+  confirm(): void {
+    if (this.isTraining) this.goOn();
+    else void this.playAgain();
+  }
+
   /** Takes over how the player wants to move. In the middle of a run it would change what the run is worth. */
   adopt(): void {
     const { game, flow, tracker, camera, choices } = this.cast;

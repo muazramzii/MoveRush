@@ -383,6 +383,13 @@ export async function sameCourse({ open }) {
 export async function training({ open, out, isWithoutCard }) {
   const page = await open({ hasCamera: true, choices: { world: 'metro', quality: isWithoutCard ? 'low' : 'auto' } });
   const kept = () => page.evaluate(() => JSON.parse(localStorage.getItem('moverush.choices.1')).world);
+  const place = () => page.evaluate(() => window.moverush.traveller.goal);
+  await press(page, 'Latihan');
+  await stage(page, 'practice');
+  assert.equal(await place(), 'kampung');
+  await press(page, 'Kalibrasi semula');
+  await page.evaluate(() => window.moverush.goHome());
+  assert.equal(await place(), 'metro', 'the menu shows the chosen world again');
   await press(page, 'Latihan');
   await stage(page, 'practice');
   await press(page, 'Langkau latihan');
@@ -418,9 +425,11 @@ export async function training({ open, out, isWithoutCard }) {
   assert.ok(cleared - missed >= 11, 'nearly every movement works');
   assert.equal(await page.evaluate(() => localStorage.getItem('moverush.records.1')), null, 'nothing is counted');
   assert.equal(await kept(), 'metro');
-  await press(page, 'Mula lari');
+  // Both hands up are the main button, and that is a real run now.
+  await page.evaluate(() => window.drawn.person.move('hands', 1.5));
+  await page.waitForFunction(() => window.moverush.game.session?.mode === 'quick', null, { timeout: 10000 });
   await phase(page, 'countdown');
-  assert.equal(await page.evaluate(() => window.moverush.game.session.mode), 'quick');
+  assert.equal(await place(), 'metro');
   assert.deepEqual(page.problems, []);
 }
 

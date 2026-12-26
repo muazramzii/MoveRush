@@ -216,7 +216,7 @@ export class App {
     } else if (event.type === 'count') {
       screens.count(event.left);
     } else if (event.type === 'confirm') {
-      if (game.phase === 'result') void this.director.playAgain();
+      if (game.phase === 'result') this.director.confirm();
       else if (game.phase === 'paused') this.resume();
       else game.go();
     } else if (event.type === 'missed') {
