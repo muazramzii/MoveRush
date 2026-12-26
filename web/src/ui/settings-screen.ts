@@ -9,7 +9,9 @@ export function settingsScreen(
   choices: Choices,
   cameras: readonly { id: string; name: string }[],
   change: (choices: Partial<Choices>) => void,
-  close: () => void
+  close: () => void,
+  /** Tries the movements in front of the camera, or null while a run is waiting. */
+  test: (() => void) | null
 ): HTMLElement {
   const pick = <K extends keyof Choices>(name: string, key: K, options: readonly (readonly [Choices[K], string])[]) =>
     el('fieldset', {}, el('legend', {}, name), optionRow(options, choices[key], value => change({ [key]: value })));
@@ -55,6 +57,7 @@ export function settingsScreen(
           ['normal', t.normal],
           ['firm', t.firm]
         ]),
+        test && button(t.setup.test, test),
         pick(t.jumpStyle, 'jump', [
           ['hop', t.hop],
           ['hands', t.hands]

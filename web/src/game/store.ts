@@ -28,6 +28,8 @@ export interface Choices extends Volumes {
   isCalm: boolean;
   hasPreview: boolean;
   hasDiagnostics: boolean;
+  /** Whether the camera was set up here before. The place and the movements are explained only once. */
+  hasSetUp: boolean;
 }
 
 export interface Best {
@@ -81,7 +83,8 @@ export class Store {
       quality: 'auto',
       isCalm: prefersCalm,
       hasPreview: false,
-      hasDiagnostics: false
+      hasDiagnostics: false,
+      hasSetUp: false
     };
     this.takeOver(this.read(CHOICES) as Record<string, unknown>);
   }

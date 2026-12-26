@@ -223,3 +223,20 @@ describe('both hands held up', () => {
     expect(table.events.filter(event => event.type === 'confirm')).toHaveLength(0);
   });
 });
+
+describe('going back to the movements', () => {
+  it('takes back that the player wanted to run', () => {
+    const table = new Table();
+    table.game.flow.setCamera(true);
+    table.game.play(deadly, 'camera', table.now);
+    table.until(() => table.game.flow.stage === 'practice');
+    table.game.flow.endPractice();
+    table.game.go();
+    table.game.practise();
+    expect(table.game.flow.stage).toBe('practice');
+    table.until(table.now + 1);
+    table.game.flow.endPractice();
+    table.until(table.now + 3);
+    expect([table.game.phase, table.game.isWaitingForPlayer]).toEqual(['setup', true]);
+  });
+});

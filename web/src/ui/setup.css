@@ -1,0 +1,345 @@
+/* From an empty room to somebody who is ready to run. The words are on the right of the picture, until the
+   runner has something to show. Then everything moves into a panel and leaves the right to the runner. */
+
+.sheet {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: max(calc(var(--u) * 44), 16px) max(calc(var(--u) * 64), 20px);
+  align-items: center;
+  padding: var(--safe-y) var(--safe-x);
+  overflow-y: auto;
+  background: var(--sea);
+}
+
+.steps {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: max(calc(var(--u) * 48), 14px);
+  padding: 0;
+  color: var(--slate);
+  font: 650 max(calc(var(--u) * 28), 13px) / 1.2 var(--text);
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps li {
+  display: flex;
+  white-space: nowrap;
+  gap: 0.5em;
+  align-items: center;
+  counter-increment: step;
+}
+
+.steps li::before {
+  display: grid;
+  place-items: center;
+  width: 1.7em;
+  height: 1.7em;
+  border-radius: 50%;
+  background: var(--ink);
+  content: counter(step);
+}
+
+.steps [aria-current] {
+  color: var(--ivory);
+}
+
+.steps [aria-current]::before {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.steps .done {
+  color: var(--ivory);
+}
+
+.steps .done::before {
+  background: var(--forest);
+  color: var(--lime);
+  content: '\2713';
+}
+
+/* The picture of the player is what counts here. */
+[data-part='place'] .sheet {
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+}
+
+.view {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: max(calc(var(--u) * 20), 10px);
+  background: var(--ink);
+}
+
+.view > * {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.view canvas {
+  object-fit: contain;
+}
+
+.distance {
+  font: 750 34px / 1 var(--display);
+}
+
+.extra {
+  display: grid;
+  gap: max(calc(var(--u) * 24), 12px);
+  width: 100%;
+}
+
+.extra:empty {
+  display: none;
+}
+
+.tips {
+  display: grid;
+  gap: max(calc(var(--u) * 12), 6px);
+  padding-left: 1.1em;
+  text-wrap: pretty;
+}
+
+.tips ::marker {
+  color: var(--lime);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: max(calc(var(--u) * 16), 8px);
+}
+
+.sheet .actions .button:not(.main) {
+  padding-inline: max(calc(var(--u) * 28), 14px);
+}
+
+.progress {
+  width: 100%;
+  height: max(calc(var(--u) * 20), 10px);
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--forest);
+}
+
+.progress i {
+  display: block;
+  height: 100%;
+  background: var(--lime);
+  transform-origin: left;
+}
+
+/* A sign and a colour say the same as the sentence. */
+[data-part='place'] .advice {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.6em;
+}
+
+[data-part='place'] .advice::before {
+  display: grid;
+  place-items: center;
+  width: 1.5em;
+  height: 1.5em;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--ink);
+  font-weight: 800;
+  content: '!';
+}
+
+[data-part='place'][data-good='true'] .advice::before {
+  background: var(--lime);
+  content: '\2713';
+}
+
+.swap {
+  display: grid;
+  gap: 0.6em;
+  padding: max(calc(var(--u) * 24), 12px);
+  border-radius: max(calc(var(--u) * 14), 8px);
+  background: var(--ink);
+}
+
+/* The runner shows, the player follows */
+
+.shows .sheet {
+  inset: 0 auto 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: max(calc(var(--u) * 26), 10px);
+  align-items: stretch;
+  justify-content: center;
+  width: max(calc(var(--u) * 1060), 460px);
+  padding-right: max(calc(var(--u) * 200), 70px);
+  clip-path: polygon(0 0, 100% 0, calc(100% - max(var(--u) * 150, 52px)) 100%, 0 100%);
+}
+
+.shows .view {
+  flex: 0 1 auto;
+  order: 1;
+  min-height: 0;
+}
+
+/* The movement stands above the picture, everything else below it. */
+.shows .guide {
+  display: contents;
+}
+
+.shows .guide > * {
+  order: 2;
+}
+
+.shows .guide > h1,
+.shows .guide > .advice {
+  order: 0;
+}
+
+.shows .steps {
+  gap: max(calc(var(--u) * 18), 10px);
+  font-size: max(calc(var(--u) * 26), 13px);
+  margin-bottom: max(calc(var(--u) * 12), 2px);
+}
+
+[data-part='practice'] h1 {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+[data-part='practice'] .advice {
+  max-width: none;
+  font: 800 max(calc(var(--u) * 72), 28px) / 1.05 var(--display);
+  letter-spacing: -0.015em;
+}
+
+.marks {
+  display: flex;
+  gap: max(calc(var(--u) * 16), 8px);
+  padding: 0;
+  list-style: none;
+}
+
+.marks li {
+  display: grid;
+  place-items: center;
+  width: max(calc(var(--u) * 64), 34px);
+  height: max(calc(var(--u) * 64), 34px);
+  border: max(calc(var(--u) * 5), 3px) solid transparent;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--slate);
+  font-weight: 700;
+}
+
+.marks i {
+  font-style: normal;
+}
+
+.marks .next {
+  border-color: var(--lime);
+  color: var(--ivory);
+}
+
+.marks .done {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.marks .seen {
+  animation: seen 320ms ease-out;
+}
+
+@keyframes seen {
+  40% {
+    transform: scale(1.22);
+  }
+}
+
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) {
+  .sheet {
+    gap: 10px 20px;
+  }
+
+  .sheet .guide {
+    gap: 8px;
+  }
+
+  .sheet h1 {
+    font-size: 24px;
+  }
+
+  /* The drawing and the list say the same, and there is only room for one line of choices. */
+  [data-part='space'] .sheet {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  }
+
+  [data-part='space'] h1 {
+    display: none;
+  }
+
+  [data-part='space'] .option {
+    min-height: 38px;
+    font-size: 13px;
+  }
+
+  .extra legend {
+    margin-bottom: 2px;
+    font-size: 12px;
+  }
+
+  .extra {
+    gap: 6px;
+  }
+
+  .shows .feel {
+    display: none;
+  }
+
+  .tips {
+    font-size: 13px;
+    line-height: 1.3;
+  }
+
+  .shows .steps {
+    font-size: 12px;
+  }
+
+  .sheet .actions .button {
+    min-height: 44px;
+    padding-inline: 12px;
+    font-size: 14px;
+  }
+}
+
+@media (max-aspect-ratio: 1/1) {
+  .sheet {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .sheet > * {
+    flex: none;
+  }
+
+  /* Three names do not fit beside each other. The numbers show the others. */
+  .steps li:not([aria-current]) span {
+    display: none;
+  }
+
+  .shows .sheet {
+    inset: auto 0 0;
+    width: auto;
+    max-height: 64%;
+    padding: max(calc(var(--u) * 110), 40px) var(--safe-x) var(--safe-y);
+    clip-path: polygon(0 max(calc(var(--u) * 80), 28px), 100% 0, 100% 100%, 0 100%);
+  }
+}

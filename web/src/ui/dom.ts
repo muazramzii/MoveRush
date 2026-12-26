@@ -80,3 +80,10 @@ export function moveFocus(root: HTMLElement, key: string): boolean {
   best?.item.focus();
   return best !== undefined;
 }
+
+/** Starts a short animation again from the beginning. */
+export function replay(element: HTMLElement, name: string): void {
+  element.classList.remove(name);
+  element.getBoundingClientRect();
+  element.classList.add(name);
+}

@@ -27,6 +27,8 @@ export interface Cast {
   readonly ticket: () => Ticket | null;
   /** Gets another ticket. False when there is none. */
   readonly renewTicket: (input: Input) => Promise<boolean>;
+  /** Remembers that the player knows where to stand and how to move. */
+  readonly finishSetup: () => void;
   /** Shows the world that belongs to the next run. */
   readonly travel: (world: WorldId) => void;
 }
@@ -60,7 +62,7 @@ export class Director {
   train(): void {
     this.isTraining = true;
     this.cast.travel(this.world);
-    void this.startCamera();
+    this.startCamera();
   }
 
   /** Leaves the training for a real run, with the player measured as they are. */
@@ -89,8 +91,22 @@ export class Director {
     if (camera.isOpen) flow.recalibrate();
   }
 
-  /** The way to a run with the camera, from asking for it to the measuring of the player. */
-  async startCamera(): Promise<void> {
+  /** The way to a run with the camera. Whoever is new here first hears where to stand. */
+  startCamera(): void {
+    const { screens, choices, flow } = this.cast;
+    flow.wantsPractice = !choices.hasSetUp;
+    if (choices.hasSetUp) void this.openCamera();
+    else screens.prepare();
+  }
+
+  /** Opens the camera only to try the movements, for example with another sensitivity. */
+  testMoves(): void {
+    this.cast.flow.beginPractice();
+    void this.openCamera();
+  }
+
+  /** From asking for the camera to the measuring of the player. */
+  async openCamera(): Promise<void> {
     const { game, flow, camera, tracker, screens, choices } = this.cast;
     game.quit();
     flow.setCamera(false);
@@ -125,7 +141,7 @@ export class Director {
     if (ticket() && !(await renewTicket(game.input))) return;
     const isOtherCamera = game.input === 'camera' && choices.camera !== '' && camera.deviceId !== choices.camera;
     if (isOtherCamera) {
-      void this.startCamera();
+      void this.openCamera();
       return;
     }
     this.play(game.input);
@@ -134,7 +150,7 @@ export class Director {
   recalibrate(): void {
     const { camera, flow } = this.cast;
     if (!camera.isOpen) {
-      void this.startCamera();
+      void this.openCamera();
       return;
     }
     flow.recalibrate();
@@ -156,8 +172,9 @@ export class Director {
 
   /** Watches whether left and right are the wrong way round. */
   see(pose: Pose): void {
-    const { game, flow, screens } = this.cast;
+    const { game, flow, screens, choices, finishSetup } = this.cast;
     game.see(pose, clock());
+    if (flow.stage === 'ready' && !choices.hasSetUp) finishSetup();
     if (this.sides.see(flow)) screens.offerSwap(true);
   }
 

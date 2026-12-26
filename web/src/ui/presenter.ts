@@ -15,12 +15,15 @@ import { Preview } from './preview';
 import { homeScreen, worldScreen } from './home-screen';
 import { runnerScreen } from './runner-screen';
 import { resultScreen, titleOf } from './result-screen';
-import { lostScreen, moveName, pauseScreen, SetupScreen, type Wishes } from './screens';
+import { lostScreen, moveName, pauseScreen, type Wishes } from './screens';
+import { SetupScreen } from './setup-screen';
 import { settingsScreen } from './settings-screen';
 import { LANGUAGES, type Strings } from './strings';
 
 /** A camera that has just started always looks slow. */
 const SLOW_SECONDS = 3;
+/** How long somebody may take to stand upright before the game asks for it. */
+const STAND_SECONDS = 0.6;
 const NOTICE_MS = 1600;
 
 const MOVES: Record<CueCommand, { readonly body: PracticeMove; readonly key: 'left' | 'right' | 'jump' | 'duck' }> = {
@@ -40,7 +43,10 @@ export class Presenter {
   private shown = '';
   /** Whether the last run was the best one so far. */
   hasRecord = false;
+  /** What the runner beside the panel shows. */
+  demo: PracticeMove | 'hands' | null = null;
   private slowSince = 0;
+  private agreedSince = 0;
 
   constructor(
     private readonly root: HTMLElement,
@@ -65,7 +71,7 @@ export class Presenter {
     this.t = LANGUAGES[this.choices.language];
     document.documentElement.lang = this.choices.language;
     this.hud = new Hud(this.t, this.wishes.pause);
-    this.setup = new SetupScreen(this.t, this.wishes);
+    this.setup = new SetupScreen(this.t, this.wishes, this.choices, this.preview.canvas);
     this.shown = '';
   }
 
@@ -82,7 +88,15 @@ export class Presenter {
   }
 
   settings(cameras: readonly { id: string; name: string }[], change: (part: Partial<Choices>) => void, close: () => void): void {
-    this.show('settings', settingsScreen(this.t, this.choices, cameras, change, close));
+    // Somebody in a pause would lose the run with it.
+    const test = this.game.phase === 'idle' ? this.wishes.testMoves : null;
+    this.show('settings', settingsScreen(this.t, this.choices, cameras, change, close, test));
+  }
+
+  /** Where to stand and how to move, before the browser asks for the camera. */
+  prepare(): void {
+    this.showSetup();
+    this.setup.prepare();
   }
 
   waitForCamera(): void {
@@ -147,11 +161,13 @@ export class Presenter {
     const { session, phase, flow } = game;
     if (session) this.hud.update(session, tracking);
     if (session?.mode === 'training') this.guide(session.run);
+    this.demo = null;
     if (phase === 'setup' || phase === 'lost') this.followPlayer();
     const now = performance.now() / 1000;
     if (phase !== 'setup' || tracking !== 'slow') this.slowSince = now;
+    if (phase !== 'setup' || game.isWaitingForPlayer) this.agreedSince = now;
     this.setup.warnAboutSpeed(now - this.slowSince > SLOW_SECONDS);
-    this.preview.draw(pose, flow.issue === null, choices.isMirrored);
+    this.preview.draw(pose, flow.issue === null, choices.isMirrored, flow.isMeasured);
     if (phase === 'result') this.root.querySelector<HTMLElement>('.hold')?.style.setProperty('--held', game.confirm.progress.toFixed(2));
   }
 
@@ -177,7 +193,6 @@ export class Presenter {
 
   private showSetup(): void {
     if (this.shown === 'setup') return;
-    this.setup.view.replaceChildren(this.preview.canvas);
     this.show('setup', this.setup.root);
   }
 
@@ -201,7 +216,7 @@ export class Presenter {
 
   /** Before a run, and whenever the player has to be found again. */
   private followPlayer(): void {
-    const { game, setup, choices, t } = this;
+    const { game, setup, t } = this;
     const { flow } = game;
     switch (flow.stage) {
       case 'searching':
@@ -212,17 +227,29 @@ export class Presenter {
         break;
       case 'practice':
         this.showSetup();
-        setup.practise(flow.practised, choices.jump, choices.lanes);
+        this.demo = setup.practise(flow);
         break;
       case 'ready':
-        this.showSetup();
-        setup.ready(game.isWaitingForPlayer ? game.confirm.progress : 1);
+        if (game.isWaitingForPlayer) {
+          this.showSetup();
+          setup.ready(game.confirm.progress);
+          this.demo = 'hands';
+        } else this.askToStand();
         break;
       default: {
         const reason = flow.stage === 'no-camera' ? t.cameraGone : flow.isCovered ? t.coveredHint : flow.stage === 'returning' ? t.stand : t.lostHint;
         const name = `lost ${reason}`;
-        if (this.shown !== name) this.show(name, this.hud.root, lostScreen(t, this.wishes, reason));
+        if (this.shown !== name) this.show(name, this.hud.root, lostScreen(t, this.wishes, t.lostTitle, reason));
       }
+    }
+  }
+
+  /** The player wants to run and only has to stand upright. Most do so before they could read about it. */
+  private askToStand(): void {
+    const { t } = this;
+    if (this.shown === 'setup') this.setup.ready(null);
+    else if (this.shown !== 'stand' && performance.now() / 1000 - this.agreedSince > STAND_SECONDS) {
+      this.show('stand', this.hud.root, lostScreen(t, this.wishes, t.readyTitle, t.stand));
     }
   }
 }

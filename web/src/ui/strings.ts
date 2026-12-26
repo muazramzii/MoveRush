@@ -2,6 +2,7 @@ import { runnerStrings } from './runner-strings';
 import { soundStrings } from './sound-strings';
 import { onlineStrings } from './online-strings';
 import { playStrings } from './play-strings';
+import { setupStrings } from './setup-strings';
 import { worldStrings } from './world-strings';
 import type { PlaceIssue } from '../motion/calibrator';
 import type { PracticeMove } from '../motion/flow';
@@ -10,6 +11,7 @@ import type { CameraProblem } from '../pose/camera';
 const ms = {
   online: onlineStrings.ms,
   play: playStrings.ms,
+  setup: setupStrings.ms,
   travel: worldStrings.ms,
   cast: runnerStrings.ms,
   sound: soundStrings.ms,
@@ -19,7 +21,6 @@ const ms = {
   settings: 'Tetapan',
   privacy: 'Gambar kamera diproses dalam komputer ini sahaja. Tiada rakaman, tiada muat naik.',
   setupTitle: 'Semak posisi',
-  setupHint: 'Berdiri 2 hingga 3 meter dari kamera, di kawasan yang lapang.',
   loading: 'Menyediakan pengesan gerakan',
   askCamera: 'Benarkan kamera dalam pelayar',
   measuring: 'Berdiri diam sekejap',
@@ -93,7 +94,7 @@ const ms = {
   done: 'Selesai',
   keysHelp: 'Anak panah untuk bergerak, melompat dan tunduk. Esc untuk jeda.',
   issues: {
-    'no-body': 'Berdiri supaya seluruh badan kelihatan.',
+    'no-body': 'Berdiri dalam bentuk ini, 2 hingga 3 meter dari kamera.',
     'no-legs': 'Undur sedikit supaya lutut dan kaki kelihatan.',
     'too-close': 'Undur sedikit. Anda terlalu dekat.',
     'too-far': 'Datang dekat sedikit.',
@@ -127,6 +128,7 @@ export type Strings = typeof ms;
 const en: Strings = {
   online: onlineStrings.en,
   play: playStrings.en,
+  setup: setupStrings.en,
   travel: worldStrings.en,
   cast: runnerStrings.en,
   sound: soundStrings.en,
@@ -136,7 +138,6 @@ const en: Strings = {
   settings: 'Settings',
   privacy: 'Camera pictures are processed on this computer only. Nothing is recorded or uploaded.',
   setupTitle: 'Check your position',
-  setupHint: 'Stand 2 to 3 metres from the camera, with free space around you.',
   loading: 'Getting the motion tracking ready',
   askCamera: 'Allow the camera in your browser',
   measuring: 'Stand still for a moment',
@@ -210,7 +211,7 @@ const en: Strings = {
   done: 'Done',
   keysHelp: 'Arrow keys to move, jump and duck. Esc to pause.',
   issues: {
-    'no-body': 'Stand so that your whole body is visible.',
+    'no-body': 'Stand inside this shape, 2 to 3 metres from the camera.',
     'no-legs': 'Step back a little so that your knees and feet are visible.',
     'too-close': 'Step back a little. You are too close.',
     'too-far': 'Come a little closer.',

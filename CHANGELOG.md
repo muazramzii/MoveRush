@@ -43,6 +43,9 @@ Nothing has been released yet. Each entry links the pull request with the detail
 - Endless runs with a gentle start, runs of 60 and 120 seconds, and a training that says which movement comes next.
   Each has a record of its own, and settings can be opened from a paused run
   ([#48](https://github.com/muazramzii/MoveRush/pull/48)).
+- The camera is set up in three steps: clear a space, check the position inside an outline, and try the movements that
+  the runner shows. Players who have done it go straight to a run, and the settings lead back to the movements
+  ([#51](https://github.com/muazramzii/MoveRush/pull/51)).
 
 ### Changed
 

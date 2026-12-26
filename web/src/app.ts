@@ -56,7 +56,7 @@ export class App {
     this.sound = new Soundscape(this.game, this.choices, () => new Worker(new URL('./sound/worker.ts', import.meta.url), { type: 'module' }));
     const { game } = this;
     this.screens = new Presenter(screen, spoken, this.diagnostics.root, video, game, this.choices, {
-      start: () => void this.director.startCamera(),
+      start: () => this.director.startCamera(),
       train: () => this.director.train(),
       goOn: () => this.director.goOn(),
       keyboard: () => this.director.playWithKeys(),
@@ -72,14 +72,17 @@ export class App {
       pause: () => game.pause(),
       resume: () => this.resume(),
       again: () => void this.director.playAgain(),
-      retryCamera: () => void this.director.startCamera(),
+      openCamera: () => void this.director.openCamera(),
+      practise: () => game.practise(),
+      testMoves: () => this.director.testMoves(),
+      choose: part => this.change(part),
       mute: () => this.mute()
     });
     this.challenge = new Challenge(safeStorage(), {
       text: () => this.screens.t,
       show: (name, content) => this.screens.show(name, content),
       home: () => this.goHome(),
-      run: input => (input === 'camera' ? void this.director.startCamera() : this.director.playWithKeys()),
+      run: input => (input === 'camera' ? this.director.startCamera() : this.director.playWithKeys()),
       bodyDivision: () => (this.choices.jump === 'hands' ? 'motion_assisted' : 'motion')
     });
     this.director = new Director({
@@ -93,6 +96,7 @@ export class App {
       choices: this.choices,
       ticket: () => this.challenge.ticket,
       renewTicket: input => this.challenge.prepare(input),
+      finishSetup: () => this.change({ hasSetUp: true }),
       travel: world => this.traveller.to(world)
     });
     this.connect();
@@ -244,7 +248,17 @@ export class App {
     this.sound.update(this.director.world, this.screens.name, now);
     const crashedFor = this.feedback.crashedFor(game.session?.run, now);
     const hasWon = game.isRunOver && crashedFor === null;
-    this.stage.draw({ session: game.session, crashedFor, isRunning: game.phase === 'playing', hasWon }, now);
+    const { demo } = this.screens;
+    const { jump, lanes } = this.choices;
+    const scene = {
+      // Whoever sets up the camera sees the place and not the beginning of the course.
+      session: this.screens.name === 'setup' && game.phase === 'setup' ? null : game.session,
+      crashedFor,
+      isRunning: game.phase === 'playing',
+      hasWon,
+      demo: demo && { move: demo, jump, lanes }
+    };
+    this.stage.draw(scene, now);
     this.diagnostics.drawn(now);
     if (this.tracker.state !== 'loading') this.quality.add((now - this.lastDraw) * 1000);
     this.lastDraw = now;

@@ -3,16 +3,16 @@ import { chestParts, hipParts, lowerArmParts, shinParts, shoeParts, SIZES, thigh
 import type { Look } from './characters/cast';
 import { EYES_AT, eyeParts, headParts, TAIL_AT, tailParts } from './characters/head';
 import { matt } from './material';
-import { blend, cheering, ducking, greeting, jumping, running, stumbling, waiting, type BodyPose } from './poses';
+import { blend, cheering, ducking, greeting, jumping, raising, running, squatting, stumbling, waiting, type BodyPose } from './poses';
 import { Spring } from './spring';
 import { build, type Part } from './shapes';
 
 /** What the runner does. The rules of the run decide, the figure only follows. */
 export interface Action {
-  readonly kind: 'waiting' | 'running' | 'ducking' | 'jumping' | 'stumbling' | 'cheering' | 'greeting';
+  readonly kind: 'waiting' | 'running' | 'ducking' | 'jumping' | 'stumbling' | 'cheering' | 'greeting' | 'raising' | 'squatting';
   /** Metres run, progress of the jump, or seconds. */
   readonly progress: number;
-  /** From a jog at one to a sprint above it. */
+  /** From a jog at one to a sprint above it, or the share of a full jump. */
   readonly energy?: number;
 }
 
@@ -31,7 +31,9 @@ const SPEED: Readonly<Record<Action['kind'], number>> = {
   running: 17,
   waiting: 10,
   cheering: 12,
-  greeting: 10
+  greeting: 10,
+  raising: 9,
+  squatting: 9
 };
 /** Speed with which the body stretches (above zero) or gives way when something begins or ends. */
 const PUSH = { takeOff: 2.4, landing: -3.6, crouch: -1.4, rise: 1.6 };
@@ -90,10 +92,10 @@ export class Runner {
   }
 
   show(action: Action, tilt: number, seconds: number): void {
-    const { kind, progress } = action;
+    const { kind, progress, energy = 1 } = action;
     this.time += seconds;
     blend(this.current, poseOf(action), 1 - Math.exp(-SPEED[kind] * seconds));
-    this.height = kind === 'jumping' ? 4 * JUMP_HEIGHT * progress * (1 - progress) : 0;
+    this.height = kind === 'jumping' ? 4 * JUMP_HEIGHT * energy * progress * (1 - progress) : 0;
     this.feel(kind, tilt, seconds);
     this.apply(tilt);
     this.last = kind;
@@ -218,6 +220,10 @@ function poseOf({ kind, progress, energy }: Action): BodyPose {
       return cheering(progress);
     case 'greeting':
       return greeting(progress);
+    case 'raising':
+      return raising(progress);
+    case 'squatting':
+      return squatting(progress);
     case 'waiting':
       return waiting(progress);
   }

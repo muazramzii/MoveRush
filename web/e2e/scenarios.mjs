@@ -13,8 +13,10 @@ const move = (page, name, hold) => page.evaluate(([what, time]) => window.drawn.
 const makeHarmless = page =>
   page.evaluate(() => Object.defineProperty(window.moverush.game.session.run, 'isHitBy', { value: () => false, configurable: true }));
 
-async function startWithCamera(page) {
-  await press(page, 'Mula lari');
+/** The way of somebody who has never been here: first the room, then the camera. */
+async function startWithCamera(page, way = 'Mula lari') {
+  await press(page, way);
+  await press(page, 'Buka kamera');
   await stage(page, 'practice');
 }
 
@@ -79,6 +81,7 @@ export async function replays({ open }) {
 
 export async function refusedCamera({ open }) {
   const page = await open({ hasCamera: true });
+  await press(page, 'Mula lari');
   for (const [refusal, text] of [
     ['NotAllowedError', 'Kamera tidak dibenarkan'],
     ['NotFoundError', 'Tiada kamera dijumpai'],
@@ -86,7 +89,7 @@ export async function refusedCamera({ open }) {
   ]) {
     await page.evaluate(name => (window.drawn.refusal = name), refusal);
     const again = page.getByRole('button', { name: 'Cuba lagi', exact: true });
-    await (await again.count() ? again : page.getByRole('button', { name: 'Mula lari' })).click();
+    await (await again.count() ? again : page.getByRole('button', { name: 'Buka kamera' })).click();
     await page.getByText(text).waitFor({ timeout: 5000 });
   }
   await press(page, 'Main dengan papan kekunci');
@@ -137,6 +140,61 @@ export async function camera({ open, out, isWithoutCard }) {
   await phase(page, 'playing', 12000);
   await page.evaluate(() => window.drawn.unplug());
   await page.getByText('Kamera berhenti').waitFor({ timeout: 3000 });
+  assert.deepEqual(page.problems, []);
+}
+
+/** The setup is explained once. Afterwards the way leads straight to a run, and the movements can be tried on request. */
+export async function setup({ open }) {
+  const page = await open({ hasCamera: true, viewport: { width: 1280, height: 720 }, choices: { quality: 'low' } });
+  const isOpen = () => page.evaluate(() => window.moverush.camera.isOpen);
+  const step = name => page.locator('.steps [aria-current]', { hasText: name }).waitFor({ timeout: 40000 });
+  const learnt = () => page.evaluate(() => [...window.moverush.game.flow.practised]);
+  await press(page, 'Mula lari');
+  await step('Sediakan ruang');
+  await press(page, 'Bergerak ke sisi');
+  assert.equal(await isOpen(), false, 'the camera waits for the player');
+  await page.evaluate(() => (window.drawn.person.isHidden = true));
+  await press(page, 'Buka kamera');
+  await step('Semak posisi');
+  await page.getByText('Berdiri dalam bentuk ini').waitFor({ timeout: 40000 });
+  await page.evaluate(() => (window.drawn.person.isHidden = false));
+  await step('Uji gerakan');
+  assert.equal(await page.evaluate(() => window.moverush.game.flow.lanes), 'position');
+  await press(page, 'Langkau latihan');
+  await page.getByRole('heading', { name: 'Sedia?' }).waitFor();
+  await press(page, 'Uji gerakan');
+  await page.getByText('Bergerak ke kiri', { exact: true }).first().waitFor();
+  await press(page, 'Menu utama');
+  assert.equal(await isOpen(), false);
+
+  await page.reload();
+  await press(page, 'Mula lari');
+  await page.getByRole('heading', { name: 'Sedia?' }).waitFor({ timeout: 40000 });
+  assert.deepEqual(await learnt(), []);
+  await press(page, 'Menu utama');
+  await press(page, 'Tetapan');
+  await press(page, 'Uji gerakan dengan kamera');
+  await step('Uji gerakan');
+  await press(page, 'Gerakan kecil');
+  await page.waitForTimeout(700);
+  await move(page, 'jump');
+  await page.waitForFunction(() => window.moverush.game.flow.practised.has('jump'), null, { timeout: 4000 });
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('moverush.choices.1')).sensitivity), 'gentle');
+  await press(page, 'Langkau latihan');
+  await press(page, 'Mula');
+  await phase(page, 'playing');
+
+  // From one run to the next, the camera stays behind the runner and no screen of the setup comes up.
+  await page.evaluate(() => Object.defineProperty(window.moverush.game.session.run, 'isHitBy', { value: () => true }));
+  await phase(page, 'result', 20000);
+  await page.evaluate(() => {
+    window.looks = new Set();
+    window.setInterval(() => window.looks.add(`${document.body.dataset.screen} ${window.moverush.stage.work.view}`), 8);
+  });
+  await move(page, 'hands', 1.5);
+  await phase(page, 'countdown', 10000);
+  const looks = await page.evaluate(() => [...window.looks]);
+  assert.ok(looks.every(look => look.endsWith(' run') && !look.startsWith('setup')), looks.join(', '));
   assert.deepEqual(page.problems, []);
 }
 
@@ -217,8 +275,7 @@ export async function rankedCamera({ open }) {
   await page.getByText(`Bermain sebagai ${name}`).waitFor();
   const sent = [];
   page.on('request', request => request.method() !== 'GET' && sent.push([new URL(request.url()).pathname, request.postDataJSON()]));
-  await press(page, 'Lari dengan kamera');
-  await stage(page, 'practice');
+  await startWithCamera(page, 'Lari dengan kamera');
   await press(page, 'Langkau latihan');
   await press(page, 'Mula');
   await phase(page, 'playing');
@@ -384,13 +441,11 @@ export async function training({ open, out, isWithoutCard }) {
   const page = await open({ hasCamera: true, choices: { world: 'metro', quality: isWithoutCard ? 'low' : 'auto' } });
   const kept = () => page.evaluate(() => JSON.parse(localStorage.getItem('moverush.choices.1')).world);
   const place = () => page.evaluate(() => window.moverush.traveller.goal);
-  await press(page, 'Latihan');
-  await stage(page, 'practice');
+  await startWithCamera(page, 'Latihan');
   assert.equal(await place(), 'kampung');
   await page.evaluate(() => window.moverush.goHome());
   assert.equal(await place(), 'metro', 'the menu shows the chosen world again');
-  await press(page, 'Latihan');
-  await stage(page, 'practice');
+  await startWithCamera(page, 'Latihan');
   await press(page, 'Langkau latihan');
   await page.evaluate(() => {
     const moves = { 'Condong ke kiri': 'left', 'Condong ke kanan': 'right', Lompat: 'jump', Tunduk: 'duck' };
@@ -493,7 +548,7 @@ async function sizes({ open, out }, ...all) {
         [...document.querySelectorAll('button')]
           .filter(item => {
             const box = item.getBoundingClientRect();
-            const scrolls = item.closest('.choices, .panel, .setup, .challenge');
+            const scrolls = item.closest('.choices, .panel, .challenge');
             const isWide = !item.closest('.journey') && (box.left < 0 || box.right > innerWidth + 1);
             return isWide || (!scrolls && (box.top < 0 || box.bottom > innerHeight + 1));
           })
@@ -503,6 +558,9 @@ async function sizes({ open, out }, ...all) {
       assert.deepEqual(outside, [], `${name} at ${width}x${height}`);
     };
     await check('home');
+    await press(page, 'Mula lari');
+    await check('setup');
+    await press(page, 'Menu utama');
     await press(page, 'Pilih dunia');
     await check('worlds');
     await press(page, 'Menu utama');

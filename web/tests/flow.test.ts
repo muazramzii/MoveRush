@@ -91,6 +91,50 @@ describe('calibration', () => {
   });
 });
 
+describe('the practice', () => {
+  const measured = (wantsPractice: boolean) => {
+    const player = new DrawnPlayer();
+    const session = new FlowSession(player);
+    session.flow.wantsPractice = wantsPractice;
+    session.flow.setCamera(true);
+    session.until(() => session.flow.stage === (wantsPractice ? 'practice' : 'ready'));
+    return { player, session, flow: session.flow };
+  };
+
+  it('is left out for somebody who has done it before', () => {
+    const { session } = measured(false);
+    expect(session.stages).toEqual(['searching', 'calibrating', 'ready']);
+  });
+
+  it('can be repeated from the first movement, without another measuring', () => {
+    const { player, session, flow } = measured(true);
+    player.lean = pulse(session.now + 0.2, 0.3, -0.55);
+    session.until(session.now + 1.5);
+    expect([...flow.practised]).toEqual(['left']);
+    flow.endPractice();
+    session.until(session.now + 0.5);
+    flow.beginPractice();
+    expect([flow.stage, flow.practised.size, flow.isMeasured]).toEqual(['practice', 0, true]);
+    player.lean = pulse(session.now + 0.3, 0.3, 0.55);
+    session.until(session.now + 1.5);
+    expect([...flow.practised]).toEqual(['right']);
+  });
+
+  it('tells of every movement, also of one that was seen before', () => {
+    const { player, session, flow } = measured(true);
+    player.lean = sum(pulse(session.now + 0.3, 0.3, -0.55), pulse(session.now + 1.8, 0.3, -0.55));
+    session.until(session.now + 3.2);
+    expect([flow.seen, flow.seenCount, flow.practised.size]).toEqual(['left', 2, 1]);
+  });
+
+  it('never begins in the middle of a run', () => {
+    const session = new FlowSession(new DrawnPlayer()).start();
+    session.flow.beginPractice();
+    session.until(session.now + 0.5);
+    expect(session.flow.stage).toBe('running');
+  });
+});
+
 describe('a player who leaves the picture', () => {
   it('gets a countdown when they are back', () => {
     const player = new DrawnPlayer().march(5, 100, 130);

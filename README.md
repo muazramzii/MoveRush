@@ -26,9 +26,9 @@ npm --prefix web run dev
 Then open <http://localhost:5180> in Chrome or Edge. The first start fetches the pose model from Google, 6 MB.
 [With Docker](Documentation/DOCKER_DEPLOYMENT.md) nothing else has to be installed.
 
-Stand 2 to 3 metres from the webcam, with your whole body in the picture. The game measures you, lets you try every
-movement and starts when you hold up both hands. **The camera pictures stay in the browser. Nothing is recorded
-or sent.**
+The first time, the game sets up the camera with you in three steps: clear a space, stand inside the outline 2 to 3
+metres from the webcam, and try every movement while the runner shows it. A run starts when you hold up both hands.
+After that the game only measures you. **The camera pictures stay in the browser. Nothing is recorded or sent.**
 
 | Action | Body | Keyboard |
 | --- | --- | --- |
@@ -44,8 +44,8 @@ or sent.**
 | Training | Twelve obstacles, with words that say what to do. A hit does not end it and nothing is counted |
 | Challenge of the week | The first hit or two minutes. Everybody has the same course, and the server counts again |
 
-Settings has the sensitivity, a switch for mirrored cameras, and less movement on the
-screen.
+Settings has the sensitivity, which can be tried in front of the camera, a switch for mirrored cameras, and less
+movement on the screen.
 
 ## What exists
 
