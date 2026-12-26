@@ -12,7 +12,7 @@
   <div id="score" class="score" hidden>
     <div class="time"><b id="left">120</b><span>saat</span></div>
     <div class="coins"><b id="coins">0</b><span>syiling</span></div>
-    <div class="combo"><b id="combo">0</b><span>berturut-turut</span></div>
+    <div class="cleared"><b id="cleared">0</b><span>halangan dielak</span></div>
   </div>
 
   <section id="message" class="message" role="status" hidden>
@@ -37,7 +37,7 @@
 
   <main id="menu" class="menu">
     <h1>MoveRush</h1>
-    <p>Lari selama dua minit, kutip syiling dan elak halangan. Peraturan dan pengecaman gerakan ialah kod
+    <p>Kutip syiling sehingga dua minit. Pelanggaran pertama menamatkan larian. Peraturan dan pengecaman gerakan ialah kod
       permainan yang sebenar. Lukisannya hanya untuk ujian.</p>
 
     <form id="choices">
@@ -58,10 +58,11 @@
     <button id="keyboard" type="button">Main dengan papan kekunci</button>
     <p id="note" class="note">Gambar kamera diproses pada komputer ini sahaja dan tidak disimpan. Berdiri
       2 hingga 3 meter dari kamera, dengan kaki kelihatan.</p>
-    <p class="note">Papan kekunci: anak panah kiri dan kanan untuk lorong, atas untuk lompat, bawah untuk tunduk.</p>
+    <p class="note">Papan kekunci: anak panah kiri dan kanan untuk lorong, atas untuk lompat. Tahan bawah untuk tunduk.</p>
   </main>
 
   <section id="result" class="menu" hidden>
+    <p id="why"></p>
     <h1 id="resultCoins"></h1>
     <dl id="numbers"></dl>
     <button id="again" class="go" type="button">Main sekali lagi</button>

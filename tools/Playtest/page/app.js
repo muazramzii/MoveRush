@@ -13,6 +13,9 @@ let socket, state = {}, before = {}, isPlaying = false, asked = false, rate = { 
 let sound = null, isLoud = true, slow = 0;
 // True from "play again" until the game stops reporting the finished run.
 let isOver = false;
+// Milliseconds for which the hit stays visible before the result covers it, and when it happened.
+const SHOW_HIT = 1100;
+let ended = 0;
 // With fewer than 15 poses a second, quick movements are easily missed.
 const SLOW = 65;
 
@@ -134,7 +137,7 @@ function messageOf({ body, run }) {
     }
   }
   if (run?.paused) return ['Dijeda', 'Tekan P untuk sambung.'];
-  if (run?.countdown > 0) return [String(Math.ceil(run.countdown)), 'Anak panah untuk lorong, lompat dan tunduk.'];
+  if (run?.countdown > 0) return [String(Math.ceil(run.countdown)), 'Anak panah untuk lorong dan lompat. Tahan anak panah bawah untuk tunduk.'];
   return null;
 }
 
@@ -161,7 +164,7 @@ function show() {
   $('pause').hidden = !run || run.done;
   set('pause', run?.paused || body?.stage === 'Paused' ? 'Sambung (P)' : 'Jeda (P)');
   $('score').hidden = !isPlaying || !run || run.done;
-  if (run) { set('left', String(Math.ceil(run.left))); set('coins', String(run.coins)); set('combo', String(run.combo)); }
+  if (run) { set('left', String(Math.ceil(run.left))); set('coins', String(run.coins)); set('cleared', String(run.cleared)); }
   $('mirror').hidden = !isPlaying || !body;
   if (body) {
     const now = performance.now();
@@ -170,12 +173,17 @@ function show() {
     set('eyes', `${Math.max(rate.value, 0)} pose sesaat, model ${Math.round(body.milliseconds)} ms${slow > 0.5 ? '. Komputer perlahan: sambungkan pengecas dan tutup program lain.' : ''}`);
     drawBody(body);
   }
-  if (isPlaying && run?.done && $('result').hidden) finish(state);
+  if (!run?.done) ended = 0;
+  else if (isPlaying && $('result').hidden) {
+    ended ||= performance.now();
+    if (!run.crashed || performance.now() - ended > SHOW_HIT) finish(state);
+  }
 }
 
 function finish({ run, body }) {
+  $('why').textContent = run.crashed ? 'Anda terlanggar halangan' : 'Masa tamat';
   $('resultCoins').textContent = `${run.coins} syiling`;
-  const rows = [['Halangan dielak', run.cleared], ['Terlanggar', run.hits], ['Terbanyak berturut-turut', run.best], ['Jarak dalam permainan', `${Math.floor(run.mm / 1000)} m`]];
+  const rows = [['Halangan dielak', run.cleared], ['Masa bermain', `${Math.round(120 - run.left)} saat`], ['Jarak dalam permainan', `${Math.floor(run.mm / 1000)} m`]];
   if (body) rows.push(['Kiri / kanan dikesan', `${body.gestures[1]} / ${body.gestures[2]}`], ['Lompat dikesan', body.gestures[3]], ['Tunduk dikesan', body.gestures[4]]);
   $('numbers').replaceChildren(...rows.flatMap(([name, value]) => {
     const dt = document.createElement('dt'), dd = document.createElement('dd');
@@ -206,7 +214,7 @@ function listen(run, body, old) {
   if (body && old.body && body.practised !== old.body.practised) note(660, 990, 0.2);
   if (!run || !last || run.mm < last.mm) return;
   if (run.coins > last.coins) note(1180, 1560, 0.1);
-  if (run.hits > last.hits) note(190, 70, 0.35, 'sawtooth', 0.16);
+  if (run.crashed && !last.crashed) note(190, 70, 0.35, 'sawtooth', 0.16);
   if (run.air && !last.air) note(300, 620, 0.2);
   if (run.slide && !last.slide) note(420, 200, 0.22);
 }
@@ -259,6 +267,8 @@ function frame(now) {
 }
 
 const KEYS = { ArrowLeft: 'Left', KeyA: 'Left', ArrowRight: 'Right', KeyD: 'Right', ArrowUp: 'Jump', KeyW: 'Jump', Space: 'Jump', ArrowDown: 'Slide', KeyS: 'Slide' };
+addEventListener('keyup', event => { if (KEYS[event.code] === 'Slide') tell('press SlideEnd'); });
+addEventListener('blur', () => tell('press SlideEnd'));
 addEventListener('keydown', event => {
   if (!isPlaying || !$('result').hidden || event.repeat) return;
   if (event.code === 'KeyP' || event.code === 'Escape') { pause(); return; }
