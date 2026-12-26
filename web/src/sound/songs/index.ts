@@ -1,5 +1,6 @@
 import type { WorldId } from '../../view/worlds/plan';
 import type { Song } from '../score';
+import { heritage } from './heritage';
 import { home } from './home';
 import { kampung } from './kampung';
 import { metro } from './metro';
@@ -7,4 +8,4 @@ import { sawah } from './sawah';
 
 export type SongId = WorldId | 'home';
 
-export const SONGS: Readonly<Record<SongId, Song>> = { home, sawah, kampung, metro };
+export const SONGS: Readonly<Record<SongId, Song>> = { home, sawah, kampung, metro, heritage };

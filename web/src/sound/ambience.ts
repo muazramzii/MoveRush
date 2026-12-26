@@ -20,7 +20,8 @@ interface Place {
 const PLACES: Readonly<Record<WorldId, Place>> = {
   sawah: { wind: 0.5, insects: 0.5, birds: [{ calls: 12, pitch: 3100, syllables: 3 }] },
   kampung: { wind: 0.3, insects: 0.28, birds: [{ calls: 10, pitch: 2300, syllables: 2 }, { calls: 14, pitch: 3700, syllables: 5 }] },
-  metro: { wind: 0.35, insects: 0.06, hum: 0.5, birds: [{ calls: 4, pitch: 2600, syllables: 2 }] }
+  metro: { wind: 0.35, insects: 0.06, hum: 0.5, birds: [{ calls: 4, pitch: 2600, syllables: 2 }] },
+  heritage: { wind: 0.22, insects: 0.03, hum: 0.12, stream: 0.22, birds: [{ calls: 12, pitch: 2900, syllables: 2 }, { calls: 5, pitch: 2100, syllables: 3 }] }
 };
 
 /** Length of the loop. */
