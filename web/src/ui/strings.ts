@@ -75,6 +75,7 @@ const ms = {
   on: 'Ya',
   off: 'Tidak',
   nextRun: 'Kepekaan dan cara gerakan berubah pada larian seterusnya.',
+  licences: 'Lesen perisian',
   done: 'Selesai',
   keysHelp: 'Anak panah untuk bergerak, melompat dan tunduk. Esc untuk jeda.',
   issues: {
@@ -182,6 +183,7 @@ const en: Strings = {
   on: 'Yes',
   off: 'No',
   nextRun: 'Sensitivity and movement choices change with the next run.',
+  licences: 'Software licences',
   done: 'Done',
   keysHelp: 'Arrow keys to move, jump and duck. Esc to pause.',
   issues: {

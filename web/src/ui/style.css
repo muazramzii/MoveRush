@@ -74,6 +74,10 @@ h1 {
   font-size: max(calc(var(--u) * 22), 13px);
 }
 
+a {
+  color: var(--ivory);
+}
+
 .advice {
   max-width: 34ch;
   font-size: max(calc(var(--u) * 34), 17px);

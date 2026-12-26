@@ -83,6 +83,6 @@ export function settingsScreen(
       pick(t.preview, 'hasPreview', yesNo),
       pick(t.diagnostics, 'hasDiagnostics', yesNo)
     ),
-    el('p', { class: 'small' }, t.nextRun)
+    el('p', { class: 'small' }, `${t.nextRun} `, el('a', { attr: { href: `${import.meta.env.BASE_URL}pose/licences.txt`, target: '_blank' } }, t.licences))
   );
 }
