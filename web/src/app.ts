@@ -1,11 +1,11 @@
-import { Game, randomSeed, type GameEvent } from './game/game';
+import { Director } from './director';
+import { Game, type GameEvent } from './game/game';
 import { safeStorage, Store, type Choices } from './game/store';
 import type { Pose } from './motion/body';
 import { MotionFlow } from './motion/flow';
 import { Challenge } from './online/challenge';
 import { motionSettings } from './motion/settings';
-import { SideCheck } from './motion/side-check';
-import { Camera, CameraError } from './pose/camera';
+import { Camera } from './pose/camera';
 import { PoseTracker } from './pose/tracker';
 import { Soundscape } from './sound/soundscape';
 import { Awake } from './ui/awake';
@@ -37,10 +37,9 @@ export class App {
   private readonly challenge: Challenge;
   private readonly sound: Soundscape;
   private readonly awake = new Awake(() => this.camera.isOpen);
+  private readonly director: Director;
   private pose: Pose | null = null;
-  private isOpening = false;
   private lastDraw = 0;
-  private readonly sides = new SideCheck();
   private readonly traveller = new Traveller(openWorld, world => this.stage.setWorld(world));
 
   constructor(screen: HTMLElement, spoken: HTMLElement, canvas: HTMLCanvasElement, video: HTMLVideoElement) {
@@ -57,8 +56,8 @@ export class App {
     this.sound = new Soundscape(this.game, this.choices, () => new Worker(new URL('./sound/worker.ts', import.meta.url), { type: 'module' }));
     const { game } = this;
     this.screens = new Presenter(screen, spoken, this.diagnostics.root, video, game, this.choices, {
-      start: () => void this.startCamera(),
-      keyboard: () => this.playWithKeys(),
+      start: () => void this.director.startCamera(),
+      keyboard: () => this.director.playWithKeys(),
       challenge: () => this.openChallenge(),
       settings: () => void this.openSettings(),
       worlds: () => this.openWorlds(),
@@ -66,20 +65,32 @@ export class App {
       home: () => this.goHome(),
       go: () => game.go(),
       skipPractice: () => game.flow.endPractice(),
-      recalibrate: () => this.recalibrate(),
+      recalibrate: () => this.director.recalibrate(),
       swapSides: () => this.swapSides(),
       pause: () => game.pause(),
       resume: () => game.resume(clock()),
-      again: () => void this.playAgain(),
-      retryCamera: () => void this.startCamera(),
+      again: () => void this.director.playAgain(),
+      retryCamera: () => void this.director.startCamera(),
       mute: () => this.mute()
     });
     this.challenge = new Challenge(safeStorage(), {
       text: () => this.screens.t,
       show: (name, content) => this.screens.show(name, content),
       home: () => this.goHome(),
-      run: input => (input === 'camera' ? void this.startCamera() : this.playWithKeys()),
+      run: input => (input === 'camera' ? void this.director.startCamera() : this.director.playWithKeys()),
       bodyDivision: () => (this.choices.jump === 'hands' ? 'motion_assisted' : 'motion')
+    });
+    this.director = new Director({
+      game,
+      flow: this.flow,
+      camera: this.camera,
+      tracker: this.tracker,
+      stage: this.stage,
+      screens: this.screens,
+      awake: this.awake,
+      choices: this.choices,
+      ticket: () => this.challenge.ticket,
+      renewTicket: input => this.challenge.prepare(input)
     });
     this.connect();
     listenToKeys(game, screen, {
@@ -102,11 +113,10 @@ export class App {
       tracker.offer(time);
     };
     camera.onEnd = () => this.flow.setCamera(false);
-    tracker.onPose = pose => this.see(pose);
-    tracker.onState = state => {
-      if (!this.isOpening || !camera.isOpen) return;
-      if (state === 'failed') this.screens.problem('model');
-      else if (state === 'ready') this.beginWithCamera();
+    tracker.onPose = pose => {
+      if (!camera.isOpen) return;
+      this.pose = pose;
+      this.director.see(pose);
     };
     game.onEvent = event => this.hear(event);
     window.addEventListener('resize', () => this.stage.resize());
@@ -144,35 +154,20 @@ export class App {
   }
 
   private goHome(): void {
-    this.stop();
+    this.director.stop();
     this.challenge.leave();
     this.screens.home(this.store.best);
   }
 
   private openWorlds(): void {
-    this.stop();
+    this.director.stop();
     this.challenge.leave();
     this.screens.worlds(this.store, world => this.change({ world }));
   }
 
   private openChallenge(): void {
-    this.stop();
+    this.director.stop();
     this.challenge.open();
-  }
-
-  private stop(): void {
-    this.isOpening = false;
-    this.game.quit();
-    this.flow.setCamera(false);
-    this.camera.close();
-    this.stage.reset();
-    this.stage.show('portrait');
-    this.awake.release();
-  }
-
-  /** Everybody runs the same course in the challenge. */
-  private get seed(): number {
-    return this.challenge.ticket?.seed ?? randomSeed();
   }
 
   private async openSettings(): Promise<void> {
@@ -185,75 +180,9 @@ export class App {
     });
   }
 
-  private async startCamera(): Promise<void> {
-    this.game.quit();
-    this.flow.setCamera(false);
-    Object.assign(this.flow.settings, motionSettings(this.choices.sensitivity));
-    this.isOpening = true;
-    this.screens.waitForCamera();
-    this.tracker.start();
-    try {
-      await this.camera.open(this.choices.camera);
-    } catch (error) {
-      this.isOpening = false;
-      this.screens.problem(error instanceof CameraError ? error.problem : 'failed');
-      return;
-    }
-    if (!this.camera.isOpen) return;
-    if (this.tracker.state === 'ready') this.beginWithCamera();
-    else if (this.tracker.state === 'failed') this.screens.problem('model');
-    else this.screens.waitForModel();
-  }
-
-  private beginWithCamera(): void {
-    this.isOpening = false;
-    this.expectSides();
-    this.flow.setCamera(true);
-    this.stage.reset();
-    this.game.play(this.seed, 'camera', clock());
-    void this.awake.hold();
-  }
-
-  private playWithKeys(): void {
-    this.isOpening = false;
-    this.tracker.interruptLoading();
-    this.camera.close();
-    this.flow.setCamera(false);
-    this.stage.reset();
-    this.game.play(this.seed, 'keyboard', clock());
-  }
-
-  private async playAgain(): Promise<void> {
-    const { game } = this;
-    if (this.challenge.ticket && !(await this.challenge.prepare(game.input))) return;
-    this.stage.reset();
-    game.play(this.seed, game.input, clock());
-  }
-
-  private recalibrate(): void {
-    if (!this.camera.isOpen) {
-      void this.startCamera();
-      return;
-    }
-    this.flow.recalibrate();
-    this.expectSides();
-  }
-
   private swapSides(): void {
     this.change({ isMirrored: !this.choices.isMirrored });
-    this.recalibrate();
-  }
-
-  private expectSides(): void {
-    this.sides.restart();
-    this.screens.offerSwap(false);
-  }
-
-  private see(pose: Pose): void {
-    if (!this.camera.isOpen) return;
-    this.pose = pose;
-    this.game.see(pose, clock());
-    if (this.sides.see(this.flow)) this.screens.offerSwap(true);
+    this.director.recalibrate();
   }
 
   private hear(event: GameEvent): void {
@@ -265,7 +194,7 @@ export class App {
     } else if (event.type === 'count') {
       screens.count(event.left);
     } else if (event.type === 'confirm') {
-      if (game.phase === 'result') void this.playAgain();
+      if (game.phase === 'result') void this.director.playAgain();
       else if (game.phase === 'paused') game.resume(clock());
       else game.go();
     } else if (event.type === 'phase') {
