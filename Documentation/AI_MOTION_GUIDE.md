@@ -117,7 +117,8 @@ replaces the hop with raising both hands to the head. It works while marching.
 - During a run the choice is fixed. The result belongs on the board for assisted play, `motion_assisted`.
   Whoever connects the online client has to choose the division from `MotionFlow.Jump`.
 - Only the chosen way counts. Throwing up the arms while hopping is one jump.
-- The hands have to be seen below the shoulders before they count, also at the start of a run.
+- The hands have to be seen below the shoulders before they count, also at the start of a run and after
+  they were out of sight for a quarter of a second. So a jump is missed rather than reported late.
 
 Raised hands were preferred to a raised knee after a measurement ([D15](DECISIONS.md)). They need both
 arms. Whoever can raise only one still needs the keyboard.
@@ -214,7 +215,8 @@ were found, but left and right legs were swapped compared with the picture's own
 
 1. Camera access with permission, device choice and release of the camera when it is not needed.
 2. Running the two networks inside Unity and measuring the delay ([D14](DECISIONS.md)).
-3. Connection to `IInputProvider`, and screens for the stages.
+3. Connection to `IInputProvider`, and screens for the stages and for choosing the way to jump. Runs with
+   `JumpStyle.RaisedHands` have to be started with `Division.MotionAssisted`. No code checks that yet.
 4. At least 20 repetitions of each gesture by several consenting people, with misses and false
    triggers counted, and the thresholds adjusted to the result.
 5. Choosing the lane by position instead of by lean.

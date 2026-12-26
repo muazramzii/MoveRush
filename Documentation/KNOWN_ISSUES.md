@@ -20,6 +20,7 @@
 | Somebody of similar size who stays in front of the player for about 6 seconds is taken for the player | They control the run until they leave |
 | Somebody of similar size right beside or behind the player counts as being in the way, up to 1.4 torso lengths from hips to hips | The run waits until they step aside |
 | Raising the hands instead of jumping needs both arms | Whoever can raise only one needs the keyboard to jump |
+| Hands raised quickly above a picture that cuts off the player's head are not seen | No jump. The calibration refuses such a place, but the camera or the player can move later |
 | Holding both hands up for a second while standing very close to the camera looks like standing still | The runner pauses for about half a second ([guide](AI_MOTION_GUIDE.md#measured-with-the-real-networks)) |
 | Whoever stops stepping for a jump stops the runner for about half a second, with both ways to jump | Lost distance ([#22](https://github.com/muazramzii/MoveRush/issues/22)) |
 | A mirrored camera that is not declared as mirrored swaps left and right | The camera screen needs a switch ([guide](AI_MOTION_GUIDE.md#directions)) |
