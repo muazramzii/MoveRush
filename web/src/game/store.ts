@@ -3,8 +3,9 @@ import { OPEN_MODES, type Mode, type OpenMode } from '../sim/modes';
 import { LOUDEST, type Volumes } from '../sound/mixer';
 import type { Language } from '../ui/strings';
 import type { Quality } from '../view/stage';
-import { HEADWEAR, RUNNER_IDS, SKIN_IDS, type LookChoice } from '../view/characters/cast';
+import { HEADWEAR, OUTFIT_IDS, RUNNER_IDS, SKIN_IDS, type LookChoice } from '../view/characters/cast';
 import { WORLD_IDS, type WorldId } from '../view/worlds/plan';
+import { isEarned, missingStamps, outfitAt, type Reward } from './stamps';
 
 export interface Choices extends Volumes {
   master: number;
@@ -18,6 +19,7 @@ export interface Choices extends Volumes {
   runner: LookChoice['runner'];
   skin: LookChoice['skin'];
   headwear: LookChoice['headwear'];
+  outfit: LookChoice['outfit'];
   sensitivity: Sensitivity;
   jump: JumpStyle;
   lanes: LaneStyle;
@@ -37,6 +39,13 @@ export interface Best {
   score: number;
 }
 
+export interface Finish extends Reward {
+  /** The best run in this way to play, over all worlds. */
+  readonly isRecord: boolean;
+}
+
+export const NOTHING: Finish = { isRecord: false, stamp: null, outfit: null };
+
 const CHOICES = 'moverush.choices.1';
 /** What can be chosen. Anything else in the storage is from another version or another hand. */
 const OFFERED: Partial<Record<keyof Choices, readonly string[]>> = {
@@ -46,6 +55,7 @@ const OFFERED: Partial<Record<keyof Choices, readonly string[]>> = {
   runner: RUNNER_IDS,
   skin: ['own', ...SKIN_IDS],
   headwear: ['own', ...HEADWEAR],
+  outfit: ['own', ...OUTFIT_IDS],
   sensitivity: ['gentle', 'normal', 'firm'],
   jump: ['hop', 'hands'],
   lanes: ['lean', 'position'],
@@ -69,6 +79,7 @@ export class Store {
       runner: 'ari',
       skin: 'own',
       headwear: 'own',
+      outfit: 'own',
       sensitivity: 'normal',
       jump: 'hop',
       lanes: 'lean',
@@ -87,21 +98,31 @@ export class Store {
       hasSetUp: false
     };
     this.takeOver(this.read(CHOICES) as Record<string, unknown>);
+    const { outfit } = this.choices;
+    if (outfit !== 'own' && missingStamps(outfit, this.stamps.length) > 0) this.choices.outfit = 'own';
   }
 
   save(): void {
     this.write(CHOICES, this.choices);
   }
 
-  /** Returns true for a new record in this way to play, over all worlds. Training leaves no trace. */
-  finish(coins: number, score: number, world: WorldId, mode: Mode): boolean {
-    if (mode === 'training') return false;
+  /** Keeps what a run has earned. Training leaves no trace. */
+  finish(coins: number, score: number, world: WorldId, mode: Mode): Finish {
+    if (mode === 'training') return NOTHING;
     const run = { coins, score };
+    const before = this.stamps.length;
     if (isBetter(run, this.bestIn(world))) this.write(BEST_IN, { ...this.read(BEST_IN), [world]: run });
+    const stamps = this.stamps.length;
+    const reward: Reward = stamps > before ? { stamp: world, outfit: outfitAt(stamps) } : { stamp: null, outfit: null };
     const kind = kindOf(mode);
-    if (!isBetter(run, this.best(kind))) return false;
+    if (!isBetter(run, this.best(kind))) return { isRecord: false, ...reward };
     this.write(BEST, { ...this.read(BEST), [kind]: run });
-    return coins > 0;
+    return { isRecord: coins > 0, ...reward };
+  }
+
+  /** The worlds with a stamp. It follows from the best run there, so runs from before count as well. */
+  get stamps(): WorldId[] {
+    return WORLD_IDS.filter(world => isEarned(this.bestIn(world)?.coins ?? 0));
   }
 
   best(mode: OpenMode): Best | null {

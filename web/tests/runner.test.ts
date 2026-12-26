@@ -6,7 +6,7 @@ import { Runner, type Action } from '../src/view/runner';
 import { Spring } from '../src/view/spring';
 
 const PICTURE = 1 / 60;
-const dressed = (choice: Partial<LookChoice>) => new Runner(lookOf({ runner: 'ari', skin: 'own', headwear: 'own', ...choice }));
+const dressed = (choice: Partial<LookChoice>) => new Runner(lookOf({ runner: 'ari', skin: 'own', headwear: 'own', outfit: 'own', ...choice }));
 
 /** Moves for a while and returns the space that the body fills. */
 function after(runner: Runner, seconds: number, action: (time: number) => Action): THREE.Box3 {
@@ -54,8 +54,8 @@ it('gives everybody clothes of their own', () => {
 });
 
 it('wears what was chosen, and what suits the runner without a choice', () => {
-  expect(lookOf({ runner: 'nia', skin: 'dark', headwear: 'scarf' })).toMatchObject({ skin: SKINS.dark, headwear: 'scarf', jacket: CAST.nia.jacket });
-  expect(lookOf({ runner: 'nia', skin: 'own', headwear: 'own' })).toMatchObject({ skin: SKINS.light, headwear: 'band' });
+  expect(lookOf({ runner: 'nia', skin: 'dark', headwear: 'scarf', outfit: 'own' })).toMatchObject({ skin: SKINS.dark, headwear: 'scarf', jacket: CAST.nia.jacket });
+  expect(lookOf({ runner: 'nia', skin: 'own', headwear: 'own', outfit: 'own' })).toMatchObject({ skin: SKINS.light, headwear: 'band' });
 });
 
 it('keeps a spring calm when a picture takes very long', () => {
