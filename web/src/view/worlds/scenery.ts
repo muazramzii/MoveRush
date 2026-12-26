@@ -26,6 +26,7 @@ export class Scenery implements World {
   readonly obstacles: World['obstacles'];
   readonly dust: string;
   readonly vista: number;
+  readonly portrait: number;
   private readonly route: Route;
   private readonly segments: THREE.Group[];
   private readonly track: Track;
@@ -41,6 +42,7 @@ export class Scenery implements World {
     this.obstacles = plan.obstacles;
     this.dust = plan.dust;
     this.vista = plan.vista;
+    this.portrait = plan.portrait;
     this.track = new Track(plan.track);
     const fog = new THREE.Fog(plan.weather.fog, plan.weather.fogFrom, plan.weather.fogTo);
     this.water = plan.water && new Water(plan.water.level, plan.water.deep, plan.water.shine, fog);

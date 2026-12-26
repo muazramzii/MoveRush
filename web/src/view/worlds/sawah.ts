@@ -85,6 +85,7 @@ export const sawah: WorldPlan = {
   obstacles: { frame: '#5b4030', body: '#1f6f78', cover: '#fff1cf', warning: '#f0573d', light: '#d9a94f' },
   dust: '#ead09a',
   vista: 74,
+  portrait: 74,
   track: { base: '#c9946a', middle: '#d8a77b', line: '#fff8e6', edge: TEAK, pattern: 'earth' },
   water: { level: -0.44, deep: '#5f8f8a', shine: '#f3e3b6' },
   clouds: { color: '#fffaf0', count: 9 },

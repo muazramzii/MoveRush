@@ -64,8 +64,10 @@ export interface WorldPlan {
   readonly weather: Weather;
   readonly obstacles: ObstacleColors;
   readonly dust: string;
-  /** Metres from the start to the best view, for the menus and the picture of the world. */
+  /** Metres from the start to the best view behind the menus, where the runner stands in front of the right side. */
   readonly vista: number;
+  /** The same for the picture on the card of the world, which looks straight ahead. */
+  readonly portrait: number;
   readonly track: TrackLook;
   readonly water: { readonly level: number; readonly deep: string; readonly shine: string } | null;
   readonly props: Readonly<Record<string, Prop>>;

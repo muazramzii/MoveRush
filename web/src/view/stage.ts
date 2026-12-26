@@ -54,7 +54,7 @@ export class Stage {
   private lastX = 0;
   private wasAirborne = false;
   private lastStep = 0;
-  private photographed: number | null = null;
+  private isPhotographed = false;
   /** When to prepare what only appears in a run. Infinity while everything is ready. */
   private rehearsal = Infinity;
 
@@ -132,10 +132,10 @@ export class Stage {
   }
 
   /** Shows a place without the runner, for the pictures of the worlds. */
-  photograph(metres: number): void {
+  photograph(): void {
     this.runner.root.visible = false;
     this.work.show('run', true);
-    this.photographed = metres;
+    this.isPhotographed = true;
   }
 
   /** Forgets everything that moved in the last run. */
@@ -153,7 +153,7 @@ export class Stage {
     const run = session?.run;
     const moves = run?.isMoving && scene.isRunning && !run.isFinished;
     const mm = run ? run.mm + (moves ? speedAt(run.mm) * session.tickProgress : 0) : 0;
-    const metres = run ? mm * METRES : (this.photographed ?? this.world?.vista ?? 0);
+    const metres = run ? mm * METRES : ((this.isPhotographed ? this.world?.portrait : this.world?.vista) ?? 0);
     const x = run ? laneX(run.lanePlace) : 0;
     this.follow(scene, metres, x, seconds, now);
     air.bend.value.set(this.isCalm ? 0 : Math.sin(metres * BEND.often) * BEND.side, BEND.down);

@@ -27,6 +27,8 @@ export interface World {
   readonly dust: string;
   /** Metres from the start to the place that is shown behind the menus. */
   readonly vista: number;
+  /** The same for the picture on its card. */
+  readonly portrait: number;
   /** Shows the surroundings after so many metres. */
   update(metres: number, time: number): void;
   /** Leaves out a part of the small things on slow computers. One shows everything. */
