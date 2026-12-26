@@ -4,14 +4,12 @@ import { ball, box, build, rod, type Part } from './shapes';
 
 const FRONT = BLOCK_DEPTH / 2;
 
+/** Four wheels, so far in from the sides and so far from the middle as a share of the length. */
+const wheels = (radius: number, wide: number, inset: number, reach: number, color = INK, height = radius): Part[] =>
+  [-1, 1].flatMap(side => [-reach, reach].map((along): Part => ({ shape: rod(radius, radius, wide, 16), color, at: [side * (WIDTH / 2 - inset), height, along * BLOCK_DEPTH], turn: [0, 0, Math.PI / 2] })));
+
 /** A covered service cart. It fills its lane, so there is no way but around it. */
 function cart(colors: ObstacleColors): THREE.BufferGeometry {
-  const wheels = [-1, 1].flatMap(side =>
-    [-0.32, 0.32].flatMap((along): Part[] => [
-      { shape: rod(0.3, 0.3, 0.16, 18), color: INK, at: [side * (WIDTH / 2 - 0.1), 0.3, along * BLOCK_DEPTH], turn: [0, 0, Math.PI / 2] },
-      { shape: rod(0.14, 0.14, 0.18, 12), color: colors.light, at: [side * (WIDTH / 2 - 0.09), 0.3, along * BLOCK_DEPTH], turn: [0, 0, Math.PI / 2] }
-    ])
-  );
   const load = [-1, 0, 1].map((place): Part => {
     const height = [0.62, 0.78, 0.55][place + 1]!;
     return { shape: box(WIDTH - 0.32, height, BLOCK_DEPTH / 3 - 0.16, 0.07), color: place === 0 ? colors.cover : colors.light, at: [0, 1.05 + height / 2, (place * BLOCK_DEPTH) / 3] };
@@ -21,7 +19,8 @@ function cart(colors: ObstacleColors): THREE.BufferGeometry {
     { shape: box(WIDTH + 0.06, 0.1, BLOCK_DEPTH - 0.04, 0.04), color: colors.frame, at: [0, 0.42, 0] },
     { shape: box(WIDTH + 0.06, 0.09, BLOCK_DEPTH - 0.04, 0.04), color: colors.frame, at: [0, 1.1, 0] },
     ...load,
-    ...wheels,
+    ...wheels(0.3, 0.16, 0.1, 0.32),
+    ...wheels(0.14, 0.18, 0.09, 0.32, colors.light, 0.3),
     { shape: box(WIDTH, 1.45, 0.12, 0.06), color: colors.frame, at: [0, 1.05, FRONT - 0.06] },
     ...stripes(WIDTH - 0.16, 0.5, 0.78, FRONT + 0.012, 7, [colors.warning, '#fff7e6']),
     { shape: ball(0.09), color: '#fff3bd', at: [-WIDTH / 2 + 0.24, 1.48, FRONT], scale: [1, 1, 0.5] },
@@ -33,13 +32,9 @@ function cart(colors: ObstacleColors): THREE.BufferGeometry {
 function crates(colors: ObstacleColors): THREE.BufferGeometry {
   const parts: Part[] = [
     { shape: box(WIDTH, 0.16, BLOCK_DEPTH - 0.06, 0.05), color: colors.frame, at: [0, 0.3, 0] },
-    { shape: box(WIDTH, 0.34, 0.1, 0.04), color: colors.warning, at: [0, 0.32, FRONT - 0.05] }
+    { shape: box(WIDTH, 0.34, 0.1, 0.04), color: colors.warning, at: [0, 0.32, FRONT - 0.05] },
+    ...wheels(0.18, 0.12, 0.16, 0.36)
   ];
-  for (const side of [-1, 1]) {
-    for (const along of [-0.36, 0.36]) {
-      parts.push({ shape: rod(0.18, 0.18, 0.12, 14), color: INK, at: [side * (WIDTH / 2 - 0.16), 0.18, along * BLOCK_DEPTH], turn: [0, 0, Math.PI / 2] });
-    }
-  }
   const crate = (x: number, y: number, z: number, width: number, height: number, depth: number, color: string) => {
     parts.push({ shape: box(width, height, depth, 0.04), color, at: [x, y + height / 2, z] });
     for (const level of [0.2, 0.5, 0.8]) {
@@ -89,7 +84,7 @@ function wagon(colors: ObstacleColors): THREE.BufferGeometry {
     parts.push({ shape: box(0.72, 0.62 + i * 0.16, BLOCK_DEPTH * 0.4, 0.06), color: i === 0 ? colors.light : colors.warning, at: [x, 1.2 + i * 0.08, -FRONT + BLOCK_DEPTH * 0.24] });
     parts.push({ shape: ball(0.09), color: '#fff3bd', at: [x * 1.7, 1.02, FRONT - 0.02], scale: [1, 1, 0.5] });
   }
-  for (const side of [-1, 1]) for (const along of [-0.3, 0.3]) parts.push({ shape: rod(0.25, 0.25, 0.14, 16), color: INK, at: [side * (WIDTH / 2 - 0.08), 0.25, along * BLOCK_DEPTH], turn: [0, 0, Math.PI / 2] });
+  parts.push(...wheels(0.25, 0.14, 0.08, 0.3));
   return build(parts);
 }
 
@@ -131,7 +126,7 @@ function barrels(colors: ObstacleColors): THREE.BufferGeometry {
     for (const side of [-1, 1]) barrel(side * (WIDTH / 4), 0.38, z, side < 0 ? colors.body : colors.cover);
     barrel((i - 1) * 0.12, 1.22, z, i % 2 === 0 ? colors.cover : colors.body);
   }
-  for (const side of [-1, 1]) for (const along of [-0.36, 0.36]) parts.push({ shape: rod(0.18, 0.18, 0.12, 14), color: INK, at: [side * (WIDTH / 2 - 0.16), 0.18, along * BLOCK_DEPTH], turn: [0, 0, Math.PI / 2] });
+  parts.push(...wheels(0.18, 0.12, 0.16, 0.36));
   return build(parts);
 }
 
@@ -157,7 +152,7 @@ function dinghy(colors: ObstacleColors): THREE.BufferGeometry {
     ...stripes(WIDTH - 0.2, 0.3, 0.6, FRONT - 0.04, 7, [colors.warning, '#fff7e6']),
     { shape: box(WIDTH - 0.16, 0.34, 0.08, 0.03), color: colors.frame, at: [0, 0.6, FRONT - 0.1] }
   ];
-  for (const side of [-1, 1]) for (const along of [-0.3, 0.3]) parts.push({ shape: rod(0.27, 0.27, 0.14, 16), color: INK, at: [side * (WIDTH / 2 - 0.08), 0.27, along * BLOCK_DEPTH], turn: [0, 0, Math.PI / 2] });
+  parts.push(...wheels(0.27, 0.14, 0.08, 0.3));
   return build(parts);
 }
 
