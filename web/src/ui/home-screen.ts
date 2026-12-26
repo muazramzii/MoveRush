@@ -12,7 +12,7 @@ const record = (label: string, best: Best | null) =>
 
 /** The first screen: the world and the runner on the right, everything to press on the left. */
 export function homeScreen(t: Strings, wishes: Wishes, world: WorldId, best: Best | null): HTMLElement {
-  const { name, place } = t.travel.worlds[world];
+  const { name } = t.travel.worlds[world];
   return el(
     'section',
     { class: 'home' },
@@ -20,7 +20,7 @@ export function homeScreen(t: Strings, wishes: Wishes, world: WorldId, best: Bes
       'div',
       { class: 'lead' },
       mark(),
-      el('div', { class: 'title' }, el('h1', {}, t.travel.explore), el('p', { class: 'where' }, `${name}, ${place}`), record(t.record, best)),
+      el('div', { class: 'title' }, el('h1', {}, t.travel.explore), el('p', { class: 'where' }, name), record(t.record, best)),
       el(
         'div',
         { class: 'doors' },
@@ -58,7 +58,7 @@ export function worldScreen(t: Strings, wishes: Wishes, chosen: WorldId, bestOf:
     shown = id;
     const text = t.travel.worlds[id];
     name.textContent = text.name;
-    place.textContent = text.place;
+    place.textContent = `${t.travel.inspired} ${text.place}`;
     mood.textContent = text.mood;
     best.replaceChildren(...[record(t.travel.best, bestOf(id))].filter(each => each !== null));
     for (const other of cards) other.card.setAttribute('aria-pressed', String(other.id === id));
