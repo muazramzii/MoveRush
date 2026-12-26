@@ -211,8 +211,11 @@ export class App {
 
   /** Nobody touches the computer during a run, so the screen would go dark. */
   private async stayAwake(): Promise<void> {
-    if (!this.camera.isOpen || !('wakeLock' in navigator)) return;
-    this.wake = await navigator.wakeLock.request('screen').catch(() => null);
+    const isWanted = () => this.camera.isOpen;
+    if (!isWanted() || !('wakeLock' in navigator)) return;
+    const wake = await navigator.wakeLock.request('screen').catch(() => null);
+    if (isWanted()) this.wake = wake;
+    else void wake?.release();
   }
 
   private see(pose: Pose): void {
