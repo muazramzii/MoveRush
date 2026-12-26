@@ -175,11 +175,12 @@ rules do what they are meant to do.
 [PoseCheck](../tools/PoseCheck/README.md) draws a figure, shows it to both networks and compares the
 result with the drawn joints. At 30 pictures a second:
 
-- All gestures of the fifteen scenarios were recognised and none was added. Leaning and jumping were
-  reported on the same picture as with the drawn joints, crouching one picture later.
+- All gestures of the nineteen scenarios were recognised and none was added. Leaning, jumping and raised
+  hands were reported on the same picture as with the drawn joints, crouching one picture later.
 - The networks show less than half of a small step. With the old threshold of 0.12 the pace was 0.29
-  instead of 0.74 for a camera on its side. With 0.06, and more while leaning, it is 0.73. The largest
-  remaining loss is 0.74 instead of 0.83, while somebody walks past behind the player.
+  instead of 0.74 for a camera on its side. With 0.06, and more while leaning, it is 0.69 to 0.73. A few
+  steps of the distant player are still missed there, and the runner paused once for about half a second
+  in each of three runs. While somebody walks past behind the player, the pace is 0.76 instead of 0.83.
 - Shoulders, hips and knees were off by up to 0.06 torso lengths and ankles by up to 0.19, but steadily:
   noise in the picture moved them by 0.013 at most.
 - Players were found when they filled at least 31% of the height from shoulders to feet. The calibration
@@ -188,7 +189,7 @@ result with the drawn joints. At 30 pictures a second:
   network 12 ms (median). Every picture needs both. Unity uses another runtime, so its time still has to
   be measured.
 
-**Raised hands.** Two scenarios and ten further tries with two raises each were all recognised: near and
+**Raised hands.** Three scenarios and ten further tries with two raises each were all recognised: near and
 far, sideways and in front of the body, slow and quick, with a mirrored camera, a camera on its side and
 a noisy picture. Swinging arms, hands at the chin and one raised hand gave nothing in three tries. One
 thing goes wrong: a player who stands so close that they fill almost the whole height of the picture and
