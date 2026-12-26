@@ -1,6 +1,7 @@
 import { runnerStrings } from './runner-strings';
 import { soundStrings } from './sound-strings';
 import { onlineStrings } from './online-strings';
+import { playStrings } from './play-strings';
 import { worldStrings } from './world-strings';
 import type { PlaceIssue } from '../motion/calibrator';
 import type { PracticeMove } from '../motion/flow';
@@ -8,6 +9,7 @@ import type { CameraProblem } from '../pose/camera';
 
 const ms = {
   online: onlineStrings.ms,
+  play: playStrings.ms,
   travel: worldStrings.ms,
   cast: runnerStrings.ms,
   sound: soundStrings.ms,
@@ -86,7 +88,7 @@ const ms = {
   off: 'Tidak',
   movement: 'Kamera dan gerakan',
   picture: 'Gambar',
-  nextRun: 'Kepekaan dan cara gerakan berubah pada larian seterusnya.',
+  nextRun: 'Kamera, kepekaan dan cara gerakan berubah pada larian seterusnya.',
   licences: 'Lesen perisian',
   done: 'Selesai',
   keysHelp: 'Anak panah untuk bergerak, melompat dan tunduk. Esc untuk jeda.',
@@ -124,6 +126,7 @@ export type Strings = typeof ms;
 
 const en: Strings = {
   online: onlineStrings.en,
+  play: playStrings.en,
   travel: worldStrings.en,
   cast: runnerStrings.en,
   sound: soundStrings.en,
@@ -202,7 +205,7 @@ const en: Strings = {
   off: 'No',
   movement: 'Camera and movement',
   picture: 'Picture',
-  nextRun: 'Sensitivity and movement choices change with the next run.',
+  nextRun: 'The camera, the sensitivity and the movements change with the next run.',
   licences: 'Software licences',
   done: 'Done',
   keysHelp: 'Arrow keys to move, jump and duck. Esc to pause.',

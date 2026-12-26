@@ -3,6 +3,9 @@ import { Hazard, RULES, speedAt } from './rules';
 /** The ways to play. Only `ranked` runs are handed in, and training is never counted. */
 export const MODES = ['quick', 'timed60', 'timed120', 'training', 'ranked'] as const;
 export type Mode = (typeof MODES)[number];
+/** The ways to play that can be chosen for a run of one's own. */
+export const OPEN_MODES = ['quick', 'timed60', 'timed120'] as const satisfies readonly Mode[];
+export type OpenMode = (typeof OPEN_MODES)[number];
 
 /** How crowded a part of the course is. Chances are out of a hundred. */
 export interface Density {

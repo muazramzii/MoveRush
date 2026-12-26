@@ -57,6 +57,8 @@ export class App {
     const { game } = this;
     this.screens = new Presenter(screen, spoken, this.diagnostics.root, video, game, this.choices, {
       start: () => void this.director.startCamera(),
+      train: () => this.director.train(),
+      goOn: () => this.director.goOn(),
       keyboard: () => this.director.playWithKeys(),
       challenge: () => this.openChallenge(),
       settings: () => void this.openSettings(),
@@ -68,7 +70,7 @@ export class App {
       recalibrate: () => this.director.recalibrate(),
       swapSides: () => this.swapSides(),
       pause: () => game.pause(),
-      resume: () => game.resume(clock()),
+      resume: () => this.resume(),
       again: () => void this.director.playAgain(),
       retryCamera: () => void this.director.startCamera(),
       mute: () => this.mute()
@@ -90,12 +92,15 @@ export class App {
       awake: this.awake,
       choices: this.choices,
       ticket: () => this.challenge.ticket,
-      renewTicket: input => this.challenge.prepare(input)
+      renewTicket: input => this.challenge.prepare(input),
+      travel: world => this.traveller.to(world)
     });
     this.connect();
     listenToKeys(game, screen, {
       KeyH: () => this.stage.hitboxes.toggle(this.choices.hasDiagnostics),
-      KeyM: () => this.mute()
+      KeyM: () => this.mute(),
+      KeyP: () => this.rest(),
+      Escape: () => this.rest()
     });
     this.apply();
     this.goHome();
@@ -128,18 +133,15 @@ export class App {
 
   /** What is heard and seen changes at once, the movements with the next measuring. */
   private apply(): void {
-    const { choices, stage, flow } = this;
+    const { choices, stage } = this;
     document.documentElement.classList.toggle('calm', choices.isCalm);
-    this.tracker.isMirrored = choices.isMirrored;
-    this.traveller.to(choices.world);
+    this.traveller.to(this.director.world);
     stage.dress(lookOf(choices));
     stage.isCalm = stage.effects.isQuiet = choices.isCalm;
     this.sound.set(choices);
     this.quality.choose(choices.quality);
     this.diagnostics.root.hidden = !choices.hasDiagnostics;
-    this.game.isAlwaysRunning = choices.isAlwaysRunning;
-    flow.jump = choices.jump;
-    flow.lanes = choices.lanes;
+    this.director.adopt();
   }
 
   private change(part: Partial<Choices>): void {
@@ -156,7 +158,19 @@ export class App {
   private goHome(): void {
     this.director.stop();
     this.challenge.leave();
-    this.screens.home(this.store.best);
+    this.screens.home(this.store, mode => this.change({ mode }));
+  }
+
+  private resume(): void {
+    // Somebody who changes the settings in a pause is not ready to run.
+    if (this.screens.name === 'paused') this.game.resume(clock());
+  }
+
+  /** One key pauses, goes on, and leaves the settings. */
+  private rest(): void {
+    if (this.screens.name === 'settings') this.closeSettings();
+    else if (this.game.phase === 'paused') this.resume();
+    else this.game.pause();
   }
 
   private openWorlds(): void {
@@ -170,14 +184,22 @@ export class App {
     this.challenge.open();
   }
 
+  /** Settings can be opened from the menu and from a run that rests. */
   private async openSettings(): Promise<void> {
-    this.screens.settings(await Camera.list(), part => {
+    const cameras = await Camera.list();
+    const change = (part: Partial<Choices>) => {
       const { language } = this.choices;
       this.change(part);
       if (language === this.choices.language) return;
       this.screens.translate();
       void this.openSettings();
-    });
+    };
+    this.screens.settings(cameras, change, () => this.closeSettings());
+  }
+
+  private closeSettings(): void {
+    if (this.game.phase === 'paused') this.screens.pause();
+    else this.goHome();
   }
 
   private swapSides(): void {
@@ -195,8 +217,10 @@ export class App {
       screens.count(event.left);
     } else if (event.type === 'confirm') {
       if (game.phase === 'result') void this.director.playAgain();
-      else if (game.phase === 'paused') game.resume(clock());
+      else if (game.phase === 'paused') this.resume();
       else game.go();
+    } else if (event.type === 'cleared' || event.type === 'missed') {
+      if (game.session?.mode === 'training') this.assess(event.type === 'missed');
     } else if (event.type === 'phase') {
       const note = game.isRunOver && game.session ? this.challenge.finish(game.session) : null;
       screens.changePhase(event.phase, event.before, this.store, note);
@@ -204,13 +228,22 @@ export class App {
     this.sound.hear(event, clock(), screens.hasRecord);
   }
 
+  /** Says once for every obstacle of the training how it went. */
+  private assess(wasHit: boolean): void {
+    const { run } = this.game.session!;
+    if (wasHit) this.screens.answer(false);
+    else if (!run.missed.has(run.course.rows[run.cleared - 1]!)) this.screens.answer(true);
+  }
+
   private draw(): void {
     requestAnimationFrame(() => this.draw());
     const now = clock();
     const { game } = this;
     game.update(now);
-    this.screens.update(this.pose, trackingOf(game, this.tracker, now));
-    this.sound.update(this.choices.world, this.screens.name, now);
+    const tracking = trackingOf(game, this.tracker, now);
+    if (game.session) game.session.run.isHeldBack = tracking === 'slow';
+    this.screens.update(this.pose, tracking);
+    this.sound.update(this.director.world, this.screens.name, now);
     const crashedFor = this.feedback.crashedFor(game.session?.run, now);
     const hasWon = game.isRunOver && crashedFor === null;
     this.stage.draw({ session: game.session, crashedFor, isRunning: game.phase === 'playing', hasWon }, now);

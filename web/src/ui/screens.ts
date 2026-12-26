@@ -2,13 +2,15 @@ import type { PlaceIssue } from '../motion/calibrator';
 import { PRACTICE_MOVES, type PracticeMove } from '../motion/flow';
 import type { JumpStyle, LaneStyle } from '../motion/settings';
 import type { CameraProblem } from '../pose/camera';
-import { Hazard } from '../sim/rules';
 import { button, el, muteButton } from './dom';
 import type { Strings } from './strings';
 
 /** What a player can ask for on the screens. */
 export interface Wishes {
   readonly start: () => void;
+  readonly train: () => void;
+  /** From the training to a real run. */
+  readonly goOn: () => void;
   readonly keyboard: () => void;
   readonly settings: () => void;
   readonly challenge: () => void;
@@ -26,28 +28,12 @@ export interface Wishes {
   readonly mute: () => void;
 }
 
-export interface Result {
-  readonly coins: number;
-  readonly score: number;
-  readonly metres: number;
-  readonly seconds: number;
-  readonly obstacle: Hazard;
-  readonly isRecord: boolean;
-  readonly hasCamera: boolean;
-  /** What became of the run on the server, for a run of the challenge. */
-  readonly note: HTMLElement | null;
+/** What the player has to do for a movement, in the way they chose. */
+export function moveName(t: Strings, move: PracticeMove, jump: JumpStyle, lanes: LaneStyle): string {
+  if (move === 'jump' && jump === 'hands') return t.raise;
+  if (lanes === 'position' && move === 'left') return t.stepLeft;
+  return lanes === 'position' && move === 'right' ? t.stepRight : t.moves[move];
 }
-
-const HITS: Partial<Record<Hazard, 'hitBlock' | 'hitLow' | 'hitHigh'>> = {
-  [Hazard.Block]: 'hitBlock',
-  [Hazard.Low]: 'hitLow',
-  [Hazard.High]: 'hitHigh'
-};
-
-export const clock = (seconds: number) => {
-  const whole = Math.max(0, Math.ceil(seconds));
-  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
-};
 
 /** Shows the player and what to do, one thing at a time. */
 export class SetupScreen {
@@ -88,7 +74,10 @@ export class SetupScreen {
   }
 
   waitFor(text: string): void {
-    this.show('wait', this.t.setupTitle, text, 0, () => [button(this.t.cancel, this.wishes.home, 'plain back')]);
+    this.show('wait', this.t.setupTitle, text, 0, () => [
+      button(this.t.keyboard, this.wishes.keyboard),
+      button(this.t.cancel, this.wishes.home, 'plain back')
+    ]);
   }
 
   problem(problem: CameraProblem | 'model'): void {
@@ -109,12 +98,7 @@ export class SetupScreen {
 
   practise(done: ReadonlySet<PracticeMove>, jump: JumpStyle, lanes: LaneStyle): PracticeMove | null {
     const next = PRACTICE_MOVES.find(move => !done.has(move)) ?? null;
-    const name = (move: PracticeMove) =>
-      move === 'jump' && jump === 'hands'
-        ? this.t.raise
-        : lanes === 'position' && (move === 'left' || move === 'right')
-          ? this.t[move === 'left' ? 'stepLeft' : 'stepRight']
-          : this.t.moves[move];
+    const name = (move: PracticeMove) => moveName(this.t, move, jump, lanes);
     this.show('practice', this.t.practiceTitle, next ? name(next) : '', 0, () => [
       button(this.t.skip, this.wishes.skipPractice),
       button(this.t.recalibrate, this.wishes.recalibrate, 'plain')
@@ -160,6 +144,7 @@ export function pauseScreen(t: Strings, wishes: Wishes, hasCamera: boolean, isMu
     button(t.resume, wishes.resume, 'main'),
     button(t.restart, wishes.again),
     hasCamera ? button(t.recalibrate, wishes.recalibrate) : null,
+    button(t.settings, wishes.settings),
     muteButton(isMuted, t.sound, wishes.mute),
     button(t.home, wishes.home, 'plain back')
   );
@@ -172,31 +157,6 @@ export function lostScreen(t: Strings, wishes: Wishes, reason: string): HTMLElem
     el('h1', {}, t.lostTitle),
     el('p', { class: 'advice' }, reason),
     button(t.recalibrate, wishes.recalibrate),
-    button(t.home, wishes.home, 'plain back')
-  );
-}
-
-export function resultScreen(t: Strings, wishes: Wishes, result: Result): HTMLElement {
-  const hint = HITS[result.obstacle];
-  const fact = (name: string, value: string) => el('div', {}, el('dt', {}, name), el('dd', {}, value));
-  return el(
-    'section',
-    { class: 'panel result', attr: { role: 'dialog', 'aria-label': hint ? t.overTitle : t.doneTitle } },
-    el('h1', {}, hint ? t.overTitle : t.doneTitle),
-    el('p', { class: 'total' }, el('b', {}, String(result.coins)), el('span', {}, t.coins)),
-    result.isRecord ? el('p', { class: 'badge' }, t.best) : null,
-    hint ? el('p', { class: 'advice' }, t[hint]) : null,
-    result.note,
-    el(
-      'dl',
-      {},
-      fact(t.score, String(result.score)),
-      fact(t.distance, `${Math.round(result.metres)} m`),
-      fact(t.time, clock(result.seconds))
-    ),
-    button(t.again, wishes.again, 'main'),
-    result.note ? button(t.online.challenge, wishes.challenge) : button(t.travel.choose, wishes.worlds),
-    result.hasCamera ? el('p', { class: 'small hands' }, el('i', { class: 'hold' }), t.handsAgain) : null,
     button(t.home, wishes.home, 'plain back')
   );
 }

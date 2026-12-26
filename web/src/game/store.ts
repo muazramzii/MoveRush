@@ -1,4 +1,5 @@
 import type { JumpStyle, LaneStyle, Sensitivity } from '../motion/settings';
+import { OPEN_MODES, type Mode, type OpenMode } from '../sim/modes';
 import { LOUDEST, type Volumes } from '../sound/mixer';
 import type { Language } from '../ui/strings';
 import type { Quality } from '../view/stage';
@@ -13,6 +14,7 @@ export interface Choices extends Volumes {
   isMuted: boolean;
   language: Language;
   world: WorldId;
+  mode: OpenMode;
   runner: LookChoice['runner'];
   skin: LookChoice['skin'];
   headwear: LookChoice['headwear'];
@@ -38,6 +40,7 @@ const CHOICES = 'moverush.choices.1';
 const OFFERED: Partial<Record<keyof Choices, readonly string[]>> = {
   language: ['ms', 'en'],
   world: WORLD_IDS,
+  mode: OPEN_MODES,
   runner: RUNNER_IDS,
   skin: ['own', ...SKIN_IDS],
   headwear: ['own', ...HEADWEAR],
@@ -46,7 +49,9 @@ const OFFERED: Partial<Record<keyof Choices, readonly string[]>> = {
   lanes: ['lean', 'position'],
   quality: ['auto', 'low', 'medium', 'high']
 };
-const BEST = 'moverush.best.1';
+/** The best of all runs from the time when every run took two minutes. */
+const BEST_BEFORE = 'moverush.best.1';
+const BEST = 'moverush.records.1';
 const BEST_IN = 'moverush.worlds.1';
 
 /** Keeps the settings and the own record in this browser. Neither poses nor measurements are stored. */
@@ -58,6 +63,7 @@ export class Store {
     this.choices = {
       language: 'ms',
       world: 'sawah',
+      mode: 'quick',
       runner: 'ari',
       skin: 'own',
       headwear: 'own',
@@ -84,17 +90,20 @@ export class Store {
     this.write(CHOICES, this.choices);
   }
 
-  /** Returns true for a new record over all worlds. */
-  finish(coins: number, score: number, world: WorldId): boolean {
+  /** Returns true for a new record in this way to play, over all worlds. Training leaves no trace. */
+  finish(coins: number, score: number, world: WorldId, mode: Mode): boolean {
+    if (mode === 'training') return false;
     const run = { coins, score };
     if (isBetter(run, this.bestIn(world))) this.write(BEST_IN, { ...this.read(BEST_IN), [world]: run });
-    if (!isBetter(run, this.best)) return false;
-    this.write(BEST, run);
+    const kind = kindOf(mode);
+    if (!isBetter(run, this.best(kind))) return false;
+    this.write(BEST, { ...this.read(BEST), [kind]: run });
     return coins > 0;
   }
 
-  get best(): Best | null {
-    return toBest(this.read(BEST));
+  best(mode: OpenMode): Best | null {
+    const own = toBest((this.read(BEST) as Partial<Record<OpenMode, unknown>>)[mode]);
+    return own ?? (mode === 'timed120' ? toBest(this.read(BEST_BEFORE)) : null);
   }
 
   bestIn(world: WorldId): Best | null {
@@ -127,6 +136,9 @@ export class Store {
     }
   }
 }
+
+/** A run of the challenge has the rules of two minutes. */
+const kindOf = (mode: Exclude<Mode, 'training'>): OpenMode => (mode === 'ranked' ? 'timed120' : mode);
 
 const isVolume = (value: number) => Number.isInteger(value) && value >= 0 && value <= LOUDEST;
 

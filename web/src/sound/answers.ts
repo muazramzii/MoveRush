@@ -12,6 +12,8 @@ const COIN_GAP = 0.05;
 /** Seconds before the end that are counted aloud. */
 const LAST_SECONDS = 5;
 const LAST_GAIN = 0.45;
+/** A hit in training is no loss, so it is only half as loud. */
+const MISSED_GAIN = 0.5;
 
 const semitones = (count: number) => 2 ** (count / 12);
 
@@ -34,9 +36,11 @@ export class Answers {
   hear(event: GameEvent, now: number, isRecord: boolean): void {
     if (event.type === 'coins') this.ring(now);
     else if (event.type === 'move') this.move(event.command);
+    else if (event.type === 'missed') this.effects.play('hit', { gain: MISSED_GAIN });
+    else if (event.type === 'cleared') this.praise();
     else if (event.type === 'count') this.effects.play('count');
     else if (event.type === 'confirm') this.ui.play('confirm');
-    else if (event.type === 'phase') this.enter(event.phase, event.before, isRecord);
+    else this.enter(event.phase, event.before, isRecord);
   }
 
   /** Things that begin without an event. Call it for every drawn picture. */
@@ -67,6 +71,12 @@ export class Answers {
   focus(target: EventTarget | null): void {
     // Only for somebody who moves with keys. A mouse needs no sound to be followed.
     if (target instanceof Element && target.matches(':focus-visible')) this.ui.play('focus');
+  }
+
+  /** In training, a chime says that the movement worked. */
+  private praise(): void {
+    const { mode, run } = this.game.session!;
+    if (mode === 'training' && !run.missed.has(run.course.rows[run.cleared - 1]!)) this.effects.play('gesture');
   }
 
   private ring(now: number): void {

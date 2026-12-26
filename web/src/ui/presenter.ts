@@ -1,7 +1,12 @@
 import type { Game } from '../game/game';
-import type { Best, Choices, Store } from '../game/store';
+import { cueOf, type CueCommand } from '../game/cue';
+import type { Choices, Store } from '../game/store';
+import type { PracticeMove } from '../motion/flow';
 import type { Pose } from '../motion/body';
 import type { CameraProblem } from '../pose/camera';
+import type { OpenMode } from '../sim/modes';
+import { Command } from '../sim/rules';
+import type { Run } from '../sim/run';
 import type { LookChoice } from '../view/characters/cast';
 import type { WorldId } from '../view/worlds/plan';
 import { el, showMute } from './dom';
@@ -9,13 +14,21 @@ import { Hud, type Tracking } from './hud';
 import { Preview } from './preview';
 import { homeScreen, worldScreen } from './home-screen';
 import { runnerScreen } from './runner-screen';
-import { lostScreen, pauseScreen, resultScreen, SetupScreen, type Wishes } from './screens';
+import { resultScreen, titleOf } from './result-screen';
+import { lostScreen, moveName, pauseScreen, SetupScreen, type Wishes } from './screens';
 import { settingsScreen } from './settings-screen';
 import { LANGUAGES, type Strings } from './strings';
 
 /** A camera that has just started always looks slow. */
 const SLOW_SECONDS = 3;
 const NOTICE_MS = 1600;
+
+const MOVES: Record<CueCommand, { readonly body: PracticeMove; readonly key: 'left' | 'right' | 'jump' | 'duck' }> = {
+  [Command.Left]: { body: 'left', key: 'left' },
+  [Command.Right]: { body: 'right', key: 'right' },
+  [Command.Jump]: { body: 'jump', key: 'jump' },
+  [Command.Duck]: { body: 'crouch', key: 'duck' }
+};
 
 /** Decides which screen is shown. It follows the game and never changes it. */
 export class Presenter {
@@ -56,8 +69,8 @@ export class Presenter {
     this.shown = '';
   }
 
-  home(best: Best | null): void {
-    this.show('home', homeScreen(this.t, this.wishes, this.choices.world, best, this.choices.isMuted));
+  home(store: Store, choose: (mode: OpenMode) => void): void {
+    this.show('home', homeScreen(this.t, this.wishes, this.choices, mode => store.best(mode), choose));
   }
 
   worlds(store: Store, choose: (world: WorldId) => void): void {
@@ -68,8 +81,8 @@ export class Presenter {
     this.show('runners', runnerScreen(this.t, this.choices, change, this.wishes.home));
   }
 
-  settings(cameras: readonly { id: string; name: string }[], change: (part: Partial<Choices>) => void): void {
-    this.show('settings', settingsScreen(this.t, this.choices, cameras, change, this.wishes.home));
+  settings(cameras: readonly { id: string; name: string }[], change: (part: Partial<Choices>) => void, close: () => void): void {
+    this.show('settings', settingsScreen(this.t, this.choices, cameras, change, close));
   }
 
   waitForCamera(): void {
@@ -113,17 +126,27 @@ export class Presenter {
       this.showRun();
       if (before === 'countdown') this.hud.showCount(this.t.jom);
     } else if (phase === 'paused') {
-      this.show('paused', this.hud.root, pauseScreen(this.t, this.wishes, this.game.input === 'camera', this.choices.isMuted));
+      this.pause();
     } else if (phase === 'result') {
       this.showResult(store, note);
     }
+  }
+
+  pause(): void {
+    this.show('paused', this.hud.root, pauseScreen(this.t, this.wishes, this.game.input === 'camera', this.choices.isMuted));
+  }
+
+  /** How a movement of the training went. */
+  answer(wasGood: boolean): void {
+    this.hud.answer(wasGood ? this.t.play.good : this.t.play.later, wasGood);
   }
 
   /** Call it for every drawn picture. */
   update(pose: Pose | null, tracking: Tracking): void {
     const { game, choices } = this;
     const { session, phase, flow } = game;
-    if (session) this.hud.update(session.run.coins, session.secondsLeft, tracking);
+    if (session) this.hud.update(session, tracking);
+    if (session?.mode === 'training') this.guide(session.run);
     if (phase === 'setup' || phase === 'lost') this.followPlayer();
     const now = performance.now() / 1000;
     if (phase !== 'setup' || tracking !== 'slow') this.slowSince = now;
@@ -137,6 +160,18 @@ export class Presenter {
     document.body.dataset.screen = name.split(' ')[0];
     this.root.replaceChildren(...content, this.diagnostics, this.notice);
     if (name !== 'run') content.at(-1)?.querySelector<HTMLElement>('input, .main')?.focus();
+  }
+
+  private guide(run: Run): void {
+    const { game, choices, t } = this;
+    if (game.phase !== 'playing') {
+      this.hud.hush();
+      return;
+    }
+    const cue = cueOf(run);
+    const move = cue && MOVES[cue.command];
+    const hasKeys = game.input === 'keyboard';
+    this.hud.tell(cue, move ? (hasKeys ? t.play.keys[move.key] : moveName(t, move.body, choices.jump, choices.lanes)) : '', hasKeys);
   }
 
   private showSetup(): void {
@@ -153,12 +188,14 @@ export class Presenter {
 
   private showResult(store: Store, note: HTMLElement | null): void {
     const { t, game } = this;
-    const { run, seconds } = game.session!;
-    const { coins, score, obstacle } = run;
-    this.hasRecord = store.finish(coins, score, this.choices.world);
-    const result = { coins, score, obstacle, metres: run.mm / 1000, seconds, isRecord: this.hasRecord, hasCamera: game.input === 'camera', note };
-    this.show('result', resultScreen(t, this.wishes, result));
-    this.spoken.textContent = `${run.isCrashed ? t.overTitle : t.doneTitle} ${coins} ${t.coins}`;
+    const { run, seconds, mode } = game.session!;
+    const { coins, score, obstacle, missed, course } = run;
+    const { world } = this.choices;
+    this.hasRecord = store.finish(coins, score, world, mode);
+    const { hasRecord: isRecord } = this;
+    const own = { mode, world, coins, score, obstacle, missed: missed.size, rows: course.rows.length };
+    this.show('result', resultScreen(t, this.wishes, { ...own, metres: run.mm / 1000, seconds, isRecord, hasCamera: game.input === 'camera', note }));
+    this.spoken.textContent = mode === 'training' ? t.play.trained : `${titleOf(t, own)} ${coins} ${t.coins}`;
   }
 
   /** Before a run, and whenever the player has to be found again. */
