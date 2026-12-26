@@ -3,9 +3,11 @@ import type { Best, Choices, Store } from '../game/store';
 import type { Pose } from '../motion/body';
 import type { CameraProblem } from '../pose/camera';
 import { RUN_SECONDS } from '../game/game';
+import type { WorldId } from '../view/worlds/plan';
 import { Hud, type Tracking } from './hud';
 import { Preview } from './preview';
-import { homeScreen, lostScreen, pauseScreen, resultScreen, SetupScreen, type Wishes } from './screens';
+import { homeScreen, worldScreen } from './home-screen';
+import { lostScreen, pauseScreen, resultScreen, SetupScreen, type Wishes } from './screens';
 import { settingsScreen } from './settings-screen';
 import { LANGUAGES, type Strings } from './strings';
 
@@ -44,7 +46,11 @@ export class Presenter {
   }
 
   home(best: Best | null): void {
-    this.show('home', homeScreen(this.t, this.wishes, best));
+    this.show('home', homeScreen(this.t, this.wishes, this.choices.world, best));
+  }
+
+  worlds(store: Store, choose: (world: WorldId) => void): void {
+    this.show('worlds', worldScreen(this.t, this.wishes, this.choices.world, world => store.bestIn(world), choose));
   }
 
   settings(cameras: readonly { id: string; name: string }[], change: (part: Partial<Choices>) => void): void {
@@ -124,7 +130,7 @@ export class Presenter {
     const { t, game } = this;
     const { run, secondsLeft } = game.session!;
     const { coins, score, obstacle } = run;
-    const result = { coins, score, obstacle, metres: run.mm / 1000, seconds: RUN_SECONDS - secondsLeft, isRecord: store.finish(coins, score), hasCamera: game.input === 'camera', note };
+    const result = { coins, score, obstacle, metres: run.mm / 1000, seconds: RUN_SECONDS - secondsLeft, isRecord: store.finish(coins, score, this.choices.world), hasCamera: game.input === 'camera', note };
     this.show('result', resultScreen(t, this.wishes, result));
     this.spoken.textContent = `${run.isCrashed ? t.overTitle : t.doneTitle} ${coins} ${t.coins}`;
   }

@@ -1,4 +1,3 @@
-import type { Best } from '../game/store';
 import type { PlaceIssue } from '../motion/calibrator';
 import { PRACTICE_MOVES, type PracticeMove } from '../motion/flow';
 import type { JumpStyle, LaneStyle } from '../motion/settings';
@@ -13,6 +12,7 @@ export interface Wishes {
   readonly keyboard: () => void;
   readonly settings: () => void;
   readonly challenge: () => void;
+  readonly worlds: () => void;
   readonly home: () => void;
   readonly go: () => void;
   readonly skipPractice: () => void;
@@ -46,31 +46,6 @@ export const clock = (seconds: number) => {
   const whole = Math.max(0, Math.ceil(seconds));
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
 };
-
-/** The wordmark: letters that lean into the run. */
-const mark = () => el('p', { class: 'mark', attr: { 'aria-label': 'MoveRush' } }, el('span', {}, 'Move'), el('b', {}, 'Rush'));
-
-export function homeScreen(t: Strings, wishes: Wishes, best: Best | null): HTMLElement {
-  return el(
-    'section',
-    { class: 'home' },
-    el(
-      'header',
-      { class: 'edge' },
-      mark(),
-      button(t.settings, wishes.settings, 'plain')
-    ),
-    el(
-      'div',
-      { class: 'invite' },
-      best ? el('p', { class: 'record' }, el('b', {}, String(best.coins)), ` ${t.coins}`) : null,
-      button(t.start, wishes.start, 'main'),
-      button(t.online.challenge, wishes.challenge),
-      button(t.keyboard, wishes.keyboard),
-      el('p', { class: 'small' }, t.privacy)
-    )
-  );
-}
 
 /** Shows the player and what to do, one thing at a time. */
 export class SetupScreen {
@@ -217,7 +192,7 @@ export function resultScreen(t: Strings, wishes: Wishes, result: Result): HTMLEl
       fact(t.time, clock(result.seconds))
     ),
     button(t.again, wishes.again, 'main'),
-    result.note ? button(t.online.challenge, wishes.challenge) : null,
+    result.note ? button(t.online.challenge, wishes.challenge) : button(t.travel.choose, wishes.worlds),
     result.hasCamera ? el('p', { class: 'small hands' }, el('i', { class: 'hold' }), t.handsAgain) : null,
     button(t.home, wishes.home, 'plain')
   );

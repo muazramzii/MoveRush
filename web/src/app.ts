@@ -4,6 +4,7 @@ import type { Pose } from './motion/body';
 import { MotionFlow } from './motion/flow';
 import { Challenge } from './online/challenge';
 import { motionSettings } from './motion/settings';
+import { SideCheck } from './motion/side-check';
 import { Camera, CameraError } from './pose/camera';
 import { PoseTracker } from './pose/tracker';
 import { Awake } from './ui/awake';
@@ -12,14 +13,12 @@ import type { Tracking } from './ui/hud';
 import { listenToKeys } from './ui/keys';
 import { Presenter } from './ui/presenter';
 import { AdaptiveQuality } from './view/adaptive';
-import { laneX } from './view/scale';
+import { Feedback } from './view/feedback';
 import { Stage } from './view/stage';
 import { openWorld, type WorldId } from './view/worlds';
 
 const MOVES = ['', 'left', 'right', 'jump', 'duck'];
 const SLOW_POSES = 14;
-/** After so many leans to the wrong side, the camera is probably mirrored. */
-const WRONG_SIDES = 2;
 
 const clock = () => performance.now() / 1000;
 
@@ -31,6 +30,7 @@ export class App {
   private readonly store = new Store(safeStorage());
   private readonly camera: Camera;
   private readonly stage: Stage;
+  private readonly feedback: Feedback;
   private readonly screens: Presenter;
   private readonly flow: MotionFlow;
   private readonly quality: AdaptiveQuality;
@@ -38,10 +38,8 @@ export class App {
   private readonly awake = new Awake(() => this.camera.isOpen);
   private pose: Pose | null = null;
   private isOpening = false;
-  private crashedAt = 0;
   private lastDraw = 0;
-  private wrongSides = 0;
-  private lastSide = 0;
+  private readonly sides = new SideCheck();
   private world: WorldId | null = null;
 
   constructor(screen: HTMLElement, spoken: HTMLElement, canvas: HTMLCanvasElement, video: HTMLVideoElement) {
@@ -50,16 +48,18 @@ export class App {
     this.game = new Game(this.flow, settings);
     this.camera = new Camera(video);
     this.stage = new Stage(canvas);
+    this.feedback = new Feedback(this.stage);
     this.quality = new AdaptiveQuality(({ quality, pixels }) => this.stage.setQuality(quality, pixels));
     const path = `${location.origin}${import.meta.env.BASE_URL}pose`;
     this.tracker = new PoseTracker(video, path, () => new Worker(new URL('./pose/worker.ts', import.meta.url), { type: 'module' }));
     this.diagnostics = new Diagnostics(this.game, this.tracker, this.stage);
     const { game } = this;
     this.screens = new Presenter(screen, spoken, this.diagnostics.root, video, game, this.choices, {
-      start: () => this.playForFun(() => void this.startCamera()),
-      keyboard: () => this.playForFun(() => this.playWithKeys()),
+      start: () => void this.startCamera(),
+      keyboard: () => this.playWithKeys(),
       challenge: () => this.openChallenge(),
       settings: () => void this.openSettings(),
+      worlds: () => this.openWorlds(),
       home: () => this.goHome(),
       go: () => game.go(),
       skipPractice: () => game.flow.endPractice(),
@@ -83,6 +83,7 @@ export class App {
       root.visible = this.choices.hasDiagnostics && !root.visible;
     });
     this.apply();
+    this.showWorld();
     this.goHome();
     requestAnimationFrame(() => this.draw());
   }
@@ -117,8 +118,6 @@ export class App {
     const { choices, stage, flow } = this;
     document.documentElement.classList.toggle('calm', choices.isCalm);
     this.tracker.isMirrored = choices.isMirrored;
-    if (choices.world !== this.world) stage.setWorld(openWorld(choices.world));
-    this.world = choices.world;
     stage.isCalm = stage.effects.isQuiet = choices.isCalm;
     if (choices.quality === 'auto') this.quality.restart();
     else stage.setQuality(choices.quality);
@@ -134,6 +133,22 @@ export class App {
     this.screens.home(this.store.best);
   }
 
+  private openWorlds(): void {
+    this.stop();
+    this.challenge.leave();
+    this.screens.worlds(this.store, world => {
+      this.choices.world = world;
+      this.store.save();
+      this.showWorld();
+    });
+  }
+
+  private showWorld(): void {
+    const { world } = this.choices;
+    if (world !== this.world) this.stage.setWorld(openWorld(world));
+    this.world = world;
+  }
+
   private openChallenge(): void {
     this.stop();
     this.challenge.open();
@@ -145,12 +160,8 @@ export class App {
     this.flow.setCamera(false);
     this.camera.close();
     this.stage.reset();
+    this.stage.show('portrait');
     this.awake.release();
-  }
-
-  private playForFun(play: () => void): void {
-    this.challenge.leave();
-    play();
   }
 
   /** Everybody runs the same course in the challenge. */
@@ -239,7 +250,7 @@ export class App {
   }
 
   private expectSides(): void {
-    this.wrongSides = this.lastSide = 0;
+    this.sides.restart();
     this.screens.offerSwap(false);
   }
 
@@ -247,21 +258,14 @@ export class App {
     if (!this.camera.isOpen) return;
     this.pose = pose;
     this.game.see(pose, clock());
-    const { side, stage, practised } = this.flow;
-    if (side !== this.lastSide && side === 1 && stage === 'practice' && !practised.has('left')) {
-      if (++this.wrongSides >= WRONG_SIDES) this.screens.offerSwap(true);
-    }
-    this.lastSide = side;
+    if (this.sides.see(this.flow)) this.screens.offerSwap(true);
   }
 
   private hear(event: GameEvent): void {
-    const { game, stage, screens } = this;
-    const run = game.session?.run;
-    const x = run ? laneX(run.lanePlace) : 0;
+    const { game, screens } = this;
+    this.feedback.hear(event, game.session?.run, clock());
     if (event.type === 'move' && game.input === 'camera' && this.pose) {
       this.diagnostics.moved(MOVES[event.command] ?? '', this.pose.time);
-    } else if (event.type === 'coins') {
-      stage.effects.coin(x, run?.isAirborne ? 2 : 1);
     } else if (event.type === 'count') {
       screens.count(event.left);
     } else if (event.type === 'confirm') {
@@ -269,10 +273,6 @@ export class App {
       else if (game.phase === 'paused') game.resume(clock());
       else game.go();
     } else if (event.type === 'phase') {
-      if (event.phase === 'crashed') {
-        this.crashedAt = clock();
-        stage.effects.crash(x);
-      }
       const note = game.isRunOver && game.session ? this.challenge.finish(game.session) : null;
       screens.changePhase(event.phase, event.before, this.store, note);
     }
@@ -284,7 +284,7 @@ export class App {
     const { game } = this;
     game.update(now);
     this.screens.update(this.pose, this.tracking(now));
-    const crashedFor = game.session?.run.isCrashed ? now - this.crashedAt : null;
+    const crashedFor = this.feedback.crashedFor(game.session?.run, now);
     const hasWon = game.isRunOver && crashedFor === null;
     this.stage.draw({ session: game.session, crashedFor, isRunning: game.phase === 'playing', hasWon }, now);
     this.diagnostics.drawn(now);

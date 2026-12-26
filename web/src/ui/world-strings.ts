@@ -1,0 +1,40 @@
+import type { WorldId } from '../view/worlds/plan';
+
+interface WorldText {
+  /** A name of its own, the same in every language. */
+  readonly name: string;
+  readonly place: string;
+  readonly mood: string;
+}
+
+export interface WorldStrings {
+  readonly explore: string;
+  readonly choose: string;
+  readonly runHere: string;
+  readonly best: string;
+  readonly worlds: Readonly<Record<WorldId, WorldText>>;
+}
+
+const ms: WorldStrings = {
+  explore: 'Jelajah Malaysia',
+  choose: 'Pilih dunia',
+  runHere: 'Lari di sini',
+  best: 'Terbaik di sini',
+  worlds: {
+    sawah: { name: 'Sawah Sprint', place: 'Kedah', mood: 'Dari stesen kecil ke lautan padi pada waktu pagi.' },
+    kampung: { name: 'Kampung Express', place: 'Selangor', mood: 'Rumah kayu, gerai buah dan jalan di bawah pokok kelapa.' }
+  }
+};
+
+const en: WorldStrings = {
+  explore: 'Explore Malaysia',
+  choose: 'Choose a world',
+  runHere: 'Run here',
+  best: 'Your best here',
+  worlds: {
+    sawah: { name: 'Sawah Sprint', place: 'Kedah', mood: 'From a small station into a sea of rice at sunrise.' },
+    kampung: { name: 'Kampung Express', place: 'Selangor', mood: 'Wooden houses, fruit stalls and a road under coconut palms.' }
+  }
+};
+
+export const worldStrings = { ms, en };
