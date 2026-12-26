@@ -183,6 +183,18 @@ export async function setup({ open }) {
   await press(page, 'Langkau latihan');
   await press(page, 'Mula');
   await phase(page, 'playing');
+
+  // From one run to the next, the camera stays behind the runner and no screen of the setup comes up.
+  await page.evaluate(() => Object.defineProperty(window.moverush.game.session.run, 'isHitBy', { value: () => true }));
+  await phase(page, 'result', 20000);
+  await page.evaluate(() => {
+    window.looks = new Set();
+    window.setInterval(() => window.looks.add(`${document.body.dataset.screen} ${window.moverush.stage.work.view}`), 8);
+  });
+  await move(page, 'hands', 1.5);
+  await phase(page, 'countdown', 10000);
+  const looks = await page.evaluate(() => [...window.looks]);
+  assert.ok(looks.every(look => look.endsWith(' run') && !look.startsWith('setup')), looks.join(', '));
   assert.deepEqual(page.problems, []);
 }
 
