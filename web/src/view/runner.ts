@@ -33,6 +33,11 @@ const SPEED: Readonly<Record<Action['kind'], number>> = {
   cheering: 12,
   greeting: 10
 };
+/** Speed with which the body stretches (above zero) or gives way when something begins or ends. */
+const PUSH = { takeOff: 2.4, landing: -3.6, crouch: -1.4, rise: 1.6 };
+/** How far the wind of a movement lifts the hair. */
+const LIFT: Partial<Record<Action['kind'], number>> = { jumping: 0.9, running: 0.42, ducking: 0.15 };
+const STILL = 0.05;
 /** Seconds between two blinks, and for one of them. */
 const BLINK = { every: 3.7, for: 0.13 };
 
@@ -104,13 +109,12 @@ export class Runner {
   /** What follows from the weight of the body: it gives way on the ground, and the hair arrives late. */
   private feel(kind: Action['kind'], tilt: number, seconds: number): void {
     const { last } = this;
-    if (kind === 'jumping' && last !== 'jumping') this.squash.push(2.4);
-    if (kind !== 'jumping' && last === 'jumping') this.squash.push(-3.6);
-    if (kind === 'ducking' && last !== 'ducking') this.squash.push(-1.4);
-    if (kind === 'running' && last === 'ducking') this.squash.push(1.6);
+    if (kind === 'jumping' && last !== 'jumping') this.squash.push(PUSH.takeOff);
+    if (kind !== 'jumping' && last === 'jumping') this.squash.push(PUSH.landing);
+    if (kind === 'ducking' && last !== 'ducking') this.squash.push(PUSH.crouch);
+    if (kind === 'running' && last === 'ducking') this.squash.push(PUSH.rise);
     this.squash.follow(0, seconds);
-    const lift = kind === 'jumping' ? 0.9 : kind === 'running' ? 0.42 : kind === 'ducking' ? 0.15 : 0.05;
-    this.swing.follow(lift + this.current.spine * 0.6 + Math.abs(tilt) * 0.2, seconds);
+    this.swing.follow((LIFT[kind] ?? STILL) + this.current.spine * 0.6 + Math.abs(tilt) * 0.2, seconds);
     const isBlinking = this.time % BLINK.every < BLINK.for;
     this.eyes.scale.y = isBlinking ? 0.12 : 1;
   }
