@@ -31,6 +31,12 @@ export class Boards {
     private readonly account: Account
   ) {}
 
+  /** When the challenge of this week ends. */
+  async end(): Promise<Date> {
+    const { ends_at } = await this.api.call<{ ends_at: string }>('/challenges/current');
+    return new Date(ends_at);
+  }
+
   async read(division: Division, scope: Scope): Promise<Board> {
     const choice = `division=${division}&scope=${scope}`;
     const [page, standing] = await Promise.all([

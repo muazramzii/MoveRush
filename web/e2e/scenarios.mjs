@@ -534,6 +534,7 @@ async function pretendServer(page) {
   const answers = {
     '/auth/login': { access_token: 'x', refresh_token: null, expires_in: 900, player_id: 'p', display_name: 'Pelari Paling Pantas' },
     '/leaderboards': { items: Array.from({ length: 10 }, (_, index) => entry(index + 1)) },
+    '/challenges/current': { ends_at: '2030-01-07T00:00:00Z' },
     '/leaderboards/me': { me: { rank: 1384, display_name: 'Pelari Paling Pantas', coins: 7 } }
   };
   await page.route('**/api/v1/**', route => route.fulfill({ json: answers[new URL(route.request().url()).pathname.replace('/api/v1', '')] }));
@@ -579,6 +580,7 @@ async function sizes({ open, out }, ...all) {
     await page.getByLabel('Kata laluan').fill('rahsia');
     await page.keyboard.press('Enter');
     await page.getByRole('row', { name: '1384' }).waitFor();
+    await page.getByText('Minggu ini tamat pada').waitFor();
     await check('challenge');
     await press(page, 'Menu utama');
     await press(page, 'Tetapan');

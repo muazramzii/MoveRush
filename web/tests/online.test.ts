@@ -289,4 +289,9 @@ describe('playing online', () => {
     server.answers['/leaderboards/me'] = () => [200, { me: row(2, 'Chong') }];
     expect((await boards.read('motion', 'week')).me).toBeNull();
   });
+
+  it('knows when the week ends', async () => {
+    server.answers['/challenges/current'] = () => [200, { ends_at: '2026-12-28T00:00:00Z' }];
+    expect((await new Boards(new Api('/api/v1', server.fetch), account).end()).getTime()).toBe(Date.UTC(2026, 11, 28));
+  });
 });

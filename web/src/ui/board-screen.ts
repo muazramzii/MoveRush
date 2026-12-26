@@ -22,6 +22,7 @@ const SCOPES: readonly Scope[] = ['week', 'all_time'];
 export class BoardScreen {
   readonly root: HTMLElement;
   private readonly table = el('div', { class: 'table', attr: { role: 'status' } });
+  private readonly end = el('p', { class: 'small' });
   private readonly notice = el('p', { class: 'notice', attr: { role: 'alert' } });
   private readonly actions = el('div', { class: 'invite' });
   private readonly tabs = el('div', { class: 'tabs' });
@@ -31,11 +32,11 @@ export class BoardScreen {
     private readonly wishes: BoardWishes
   ) {
     const { online } = t;
-    this.notice.hidden = true;
+    this.notice.hidden = this.end.hidden = true;
     this.root = el(
       'section',
       { class: 'challenge', attr: { 'aria-label': online.challenge } },
-      el('div', { class: 'guide' }, el('h1', {}, online.challenge), el('p', { class: 'advice' }, online.challengeHint), this.notice, this.actions),
+      el('div', { class: 'guide' }, el('h1', {}, online.challenge), el('p', { class: 'advice' }, online.challengeHint), this.end, this.notice, this.actions),
       el('div', { class: 'board' }, this.tabs, this.table)
     );
   }
@@ -60,6 +61,11 @@ export class BoardScreen {
           ]),
       button(t.home, wishes.home, 'plain back')
     );
+  }
+
+  until(end: Date): void {
+    this.end.textContent = this.t.online.until(end);
+    this.end.hidden = false;
   }
 
   say(text: string): void {
