@@ -214,7 +214,8 @@ export class Stage {
 }
 
 /** A run begins as a jog and ends as a sprint. */
-const energyOf = (mm: number) => 0.84 + ((speedAt(mm) - speedAt(0)) / speedAt(0)) * 1.1;
+const ENERGY = { jog: 0.84, more: 1.1 };
+const energyOf = (mm: number) => ENERGY.jog + ENERGY.more * (speedAt(mm) / speedAt(0) - 1);
 
 /** Stands in for the real shadow at low quality, so that the feet still touch the ground. */
 function blobShadow(): THREE.Mesh {
