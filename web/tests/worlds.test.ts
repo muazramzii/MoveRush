@@ -25,6 +25,11 @@ describe.each(WORLD_IDS)('the world %s', id => {
     expect([...used].sort()).toEqual([...shapes.keys()].sort());
   });
 
+  it('lets things float only where there is water', () => {
+    const floating = Object.entries(plan.props).filter(([, { floats }]) => floats !== undefined);
+    if (!plan.water) expect(floating.map(([name]) => name)).toEqual([]);
+  });
+
   it('has a picture for its card', () => {
     expect(existsSync(new URL(`../public/worlds/${id}.jpg`, import.meta.url))).toBe(true);
   });
