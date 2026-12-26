@@ -98,10 +98,12 @@ namespace MoveRush.Tests.Motion
 
         [Test]
         public void HandsThatComeBackFromAboveThePictureAreNoLateJump(
-            [ValueSource(nameof(FrameRates))] double rate, [Values(0.18, 0.25, 0.35)] double ramp)
+            [ValueSource(nameof(FrameRates))] double rate,
+            [Values(0.18, 0.25, 0.35)] double ramp,
+            [Values(0.4, 1.5)] double hold)
         {
             // Straight up, with a picture that ends at the top of the head.
-            Func<double, float> raise = SyntheticPlayer.Pulse(1, 1.5, 1f, ramp);
+            Func<double, float> raise = SyntheticPlayer.Pulse(1, hold, 1f, ramp);
             var player = new SyntheticPlayer
             {
                 Arms = time => (raise(time), raise(time)),
