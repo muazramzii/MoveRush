@@ -146,6 +146,10 @@ Game
 parenting it there. `PoolService` sits on the rack root because it must exist before any spawner asks
 for a pool.
 
+The director draws a seed for every run and logs it. Obstacles, coins and tiles follow from the seed and
+from the distance, so the same seed gives the same track. To look at a track again, switch on `repeatTrack`
+on `RunDirector` and enter its seed.
+
 ### Inspector reference map
 
 | Component | Field | Value |
