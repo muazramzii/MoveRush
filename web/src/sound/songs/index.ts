@@ -7,8 +7,9 @@ import { home } from './home';
 import { kampung } from './kampung';
 import { metro } from './metro';
 import { penang } from './penang';
+import { river } from './river';
 import { sawah } from './sawah';
 
 export type SongId = WorldId | 'home';
 
-export const SONGS: Readonly<Record<SongId, Song>> = { home, sawah, kampung, metro, heritage, coast, borneo, penang };
+export const SONGS: Readonly<Record<SongId, Song>> = { home, sawah, kampung, metro, heritage, coast, borneo, penang, river };

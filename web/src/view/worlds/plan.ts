@@ -2,7 +2,7 @@ import type * as THREE from 'three';
 import type { BlockKind, ObstacleColors } from '../obstacles';
 import type { Weather } from '../world';
 
-export const WORLD_IDS = ['sawah', 'kampung', 'metro', 'heritage', 'coast', 'borneo', 'penang'] as const;
+export const WORLD_IDS = ['sawah', 'kampung', 'metro', 'heritage', 'coast', 'borneo', 'penang', 'river'] as const;
 export type WorldId = (typeof WORLD_IDS)[number];
 
 /** A thing beside the track. Its wind is the one of the material. */
