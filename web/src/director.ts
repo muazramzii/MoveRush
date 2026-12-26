@@ -137,8 +137,9 @@ export class Director {
 
   /** Ends everything that has to do with a run and gives the camera back. */
   stop(): void {
-    const { game, flow, camera, stage, awake } = this.cast;
+    const { game, flow, camera, stage, awake, travel } = this.cast;
     this.isOpening = this.isTraining = false;
+    travel(this.world);
     game.quit();
     flow.setCamera(false);
     camera.close();
