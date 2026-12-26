@@ -61,8 +61,8 @@ export class Stage {
   private lastX = 0;
   private wasAirborne = false;
   private lastStep = 0;
-  private isPhotographed = false;
   private readonly spot = new THREE.Vector3();
+  private isPhotographed = false;
   private lesson: Demo['move'] | null = null;
   private lessonStart = 0;
   /** When to prepare what only appears in a run. Infinity while everything is ready. */
@@ -176,7 +176,6 @@ export class Stage {
     this.isPhotographed = true;
   }
 
-  /** Forgets everything that moved in the last run. */
   /** Where a point of the track is on the screen, in pixels of the page. */
   screenOf(x: number, y: number): readonly [x: number, y: number] {
     const { clientWidth, clientHeight } = this.renderer.domElement;
@@ -184,6 +183,7 @@ export class Stage {
     return [((point.x + 1) / 2) * clientWidth, ((1 - point.y) / 2) * clientHeight];
   }
 
+  /** Forgets everything that moved in the last run. */
   reset(): void {
     this.tilt = this.lastStep = 0;
     this.lastX = laneX(1);
@@ -213,7 +213,7 @@ export class Stage {
     if (this.course) this.course.root.visible = Boolean(run) || isRehearsal;
     if (run) this.hitboxes.update(run, mm);
     this.effects.update(seconds, moves ? run.speed * METRES * RULES.tickRate : 0);
-    this.work.update(x, Boolean(moves), this.isCalm, seconds);
+    this.work.update(x, moves ? (run.speed - JOG_SPEED) / (SPRINT_SPEED - JOG_SPEED) : null, this.isCalm, seconds);
     this.sky.position.copy(this.camera.position);
     this.renderer.render(this.scene, this.camera);
   }
@@ -264,6 +264,8 @@ export class Stage {
 
 /** Millimetres for each tick at the beginning of the challenge. */
 const JOG_SPEED = 100;
+/** The highest speed of an endless run. */
+const SPRINT_SPEED = 160;
 /** A run begins as a jog and ends as a sprint. */
 const ENERGY = { jog: 0.84, more: 1.1 };
 const energyOf = (speed: number) => ENERGY.jog + ENERGY.more * (speed / JOG_SPEED - 1);
