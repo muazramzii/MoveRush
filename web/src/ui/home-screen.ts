@@ -73,7 +73,7 @@ export function worldScreen(t: Strings, wishes: Wishes, chosen: WorldId, stamps:
       el('b', {}, text.name),
       el('span', {}, text.place)
     );
-    if (stamps.includes(id)) card.append(stamp(id, true));
+    if (stamps.includes(id)) card.append(stamp(id, true), el('span', { class: 'unseen' }, t.travel.stamp));
     return { id, card };
   });
   let shown: WorldId | null = null;
