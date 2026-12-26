@@ -278,6 +278,13 @@ a {
   color: var(--lime);
 }
 
+.notice {
+  padding: max(calc(var(--u) * 18), 10px) max(calc(var(--u) * 24), 12px);
+  border-radius: max(calc(var(--u) * 14), 8px);
+  background: var(--ink);
+  text-wrap: pretty;
+}
+
 .swap {
   display: grid;
   gap: 0.6em;

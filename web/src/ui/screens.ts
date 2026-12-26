@@ -79,6 +79,7 @@ export class SetupScreen {
   private readonly moves = el('ol', { class: 'moves' });
   private readonly actions = el('div', { class: 'actions' });
   private readonly swap: HTMLElement;
+  private readonly slow: HTMLElement;
   private shown = '';
 
   constructor(
@@ -87,12 +88,18 @@ export class SetupScreen {
   ) {
     this.swap = el('div', { class: 'swap' }, el('p', {}, t.mirrorWrong), button(t.mirrorFix, wishes.swapSides));
     this.swap.hidden = true;
+    this.slow = el('p', { class: 'notice', attr: { role: 'status' } }, t.slowComputer);
+    this.slow.hidden = true;
     this.root = el(
       'section',
       { class: 'setup' },
       this.view,
-      el('div', { class: 'guide' }, this.title, this.advice, this.progress, this.moves, this.swap, this.actions)
+      el('div', { class: 'guide' }, this.title, this.advice, this.progress, this.moves, this.slow, this.swap, this.actions)
     );
+  }
+
+  warnAboutSpeed(isSlow: boolean): void {
+    this.slow.hidden = !isSlow;
   }
 
   offerSwap(isWanted: boolean): void {

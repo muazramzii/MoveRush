@@ -9,6 +9,9 @@ import { homeScreen, lostScreen, pauseScreen, resultScreen, SetupScreen, type Wi
 import { settingsScreen } from './settings-screen';
 import { LANGUAGES, type Strings } from './strings';
 
+/** A camera that has just started always looks slow. */
+const SLOW_SECONDS = 3;
+
 /** Decides which screen is shown. It follows the game and never changes it. */
 export class Presenter {
   private hud!: Hud;
@@ -16,6 +19,7 @@ export class Presenter {
   private t!: Strings;
   private readonly preview: Preview;
   private shown = '';
+  private slowSince = 0;
 
   constructor(
     private readonly root: HTMLElement,
@@ -89,6 +93,9 @@ export class Presenter {
     const { session, phase, flow } = game;
     if (session) this.hud.update(session.run.coins, session.secondsLeft, tracking);
     if (phase === 'setup' || phase === 'lost') this.followPlayer();
+    const now = performance.now() / 1000;
+    if (phase !== 'setup' || tracking !== 'slow') this.slowSince = now;
+    this.setup.warnAboutSpeed(now - this.slowSince > SLOW_SECONDS);
     this.preview.draw(pose, flow.issue === null, choices.isMirrored);
     if (phase === 'result') this.root.querySelector<HTMLElement>('.hold')?.style.setProperty('--held', game.confirm.progress.toFixed(2));
   }
