@@ -114,7 +114,9 @@ class Networks:
     def __init__(self, folder):
         onnxruntime.disable_telemetry_events()
         options = onnxruntime.SessionOptions()
-        options.intra_op_num_threads = 2
+        options.intra_op_num_threads = 4
+        # Threads that wait by spinning slow down a laptop on battery power, and everything beside it.
+        options.add_session_config_entry("session.intra_op.allow_spinning", "0")
         load = lambda name: onnxruntime.InferenceSession(
             os.path.join(folder, name), options, providers=["CPUExecutionProvider"])
         self.detector = load("pose_detection.onnx")
