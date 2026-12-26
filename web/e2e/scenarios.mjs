@@ -57,7 +57,8 @@ export async function crash({ open }) {
 
 /** Twenty runs one after the other leave nothing behind on the graphics card. */
 export async function replays({ open }) {
-  const page = await open();
+  // Another quality would change what is kept on the graphics card.
+  const page = await open({ choices: { quality: 'medium' } });
   await press(page, 'Main dengan papan kekunci');
   await phase(page, 'playing');
   const memory = () => page.evaluate(() => ({ ...window.moverush.diagnostics.memory }));
@@ -99,6 +100,14 @@ export async function camera({ open, out, isWithoutCard }) {
   await startWithCamera(page);
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${out}practice.png` });
+  const slow = page.getByText('membaca kamera dengan perlahan');
+  if (!isWithoutCard) assert.equal(await slow.isVisible(), false);
+  await page.evaluate(() => {
+    const { rate } = window.moverush.tracker;
+    [window.realRate, rate.perSecond] = [rate.perSecond, () => 8];
+  });
+  await slow.waitFor({ timeout: 5000 });
+  await page.evaluate(() => (window.moverush.tracker.rate.perSecond = window.realRate));
   for (const name of ['left', 'right', 'jump', 'duck']) {
     await move(page, name);
     const known = name === 'duck' ? 'crouch' : name;

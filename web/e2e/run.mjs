@@ -36,14 +36,31 @@ async function open({ hasCamera = false, viewport = isWithoutCard ? { width: 640
   return page;
 }
 
+/** What the game was doing when a test failed. */
+const stateOf = page =>
+  page
+    .evaluate(() => {
+      const { game, diagnostics } = window.moverush;
+      const { stage, issue, progress } = game.flow;
+      return JSON.stringify({ phase: game.phase, stage, issue, progress, ...diagnostics.numbers(performance.now() / 1000) });
+    })
+    .catch(() => 'the page is gone');
+
 async function run(name) {
   const started = Date.now();
+  const pages = [];
+  const openHere = async options => {
+    const page = await open(options);
+    pages.push(page);
+    return page;
+  };
   try {
-    const note = await scenarios[name]({ open, out, address, isWithoutCard });
+    const note = await scenarios[name]({ open: openHere, out, address, isWithoutCard });
     console.log(`passed  ${name} (${((Date.now() - started) / 1000).toFixed(1)} s)${note ? `\n${note}` : ''}`);
     return true;
   } catch (error) {
     console.log(`FAILED  ${name}: ${error.message.split('\n').slice(0, 6).join('\n')}`);
+    for (const page of pages) console.log(`  ${await stateOf(page)}`);
     return false;
   }
 }
@@ -51,7 +68,15 @@ async function run(name) {
 const chosen = names.length > 0 ? names : Object.keys(scenarios).filter(name => name !== 'longSession');
 // Whatever measures time has the computer for itself, and without a graphics card everything does.
 const isAlone = name => isWithoutCard || name.startsWith('measure');
-const results = await Promise.all(chosen.filter(name => !isAlone(name)).map(run));
+// More pages at once would starve each other of the graphics card, and then the game rightly calls the computer slow.
+const TOGETHER = 3;
+const waiting = chosen.filter(name => !isAlone(name));
+const results = [];
+await Promise.all(
+  Array.from({ length: TOGETHER }, async () => {
+    for (let name = waiting.shift(); name; name = waiting.shift()) results.push(await run(name));
+  })
+);
 for (const name of chosen.filter(isAlone)) results.push(await run(name));
 await browser.close();
 await server.close();
