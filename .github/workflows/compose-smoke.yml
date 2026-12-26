@@ -6,6 +6,7 @@ on:
     paths: &paths
       - server/**
       - scripts/**
+      - web/**
       - compose.yaml
       - Assets/_Project/Scripts/Network/**
       - Assets/_Project/Scripts/Simulation/**
@@ -47,6 +48,24 @@ jobs:
           dotnet test tools/SimulationTests --no-build --filter TestCategory=LiveServer \
             --logger "console;verbosity=normal" -- RunConfiguration.TreatNoTestsAsError=true
           wait "$script"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Play ranked runs in Chrome, through the container of the page
+        working-directory: web
+        env:
+          PAGE_URL: http://127.0.0.1:5180/
+        run: |
+          npm ci --no-audit --no-fund
+          npm run e2e -- --cpu rankedRuns rankedCamera
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: browser-screenshots
+          path: web/e2e/out
+          if-no-files-found: ignore
       - name: Restart without losing the database
         run: |
           before=$(docker compose exec -T db psql -U moverush -Atc 'SELECT id, seed FROM challenges')
