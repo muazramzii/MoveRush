@@ -42,6 +42,19 @@ namespace MoveRush.Tests.Motion
         }
 
         [Test]
+        public void PoorPosesMoveTheRunnerOnlyWithThePlayer([Range(1, 5)] int seed)
+        {
+            // Errors of 8% of the upper body.
+            var player = new SyntheticPlayer(seed) { Noise = 0.02f, Walk = Path(0.5, (20, 1f), (40, -1f)) };
+            player.March(1, 100, 130, 0.4f, 0.05f);
+            var runner = new Runner(player);
+            Assert.That(runner.Until(19).Changes, Is.Zero);
+            Assert.That(runner.LaneAt(39), Is.EqualTo(1));
+            Assert.That(runner.Until(60).Changes, Is.EqualTo(3));
+            Assert.That(runner.Lane, Is.EqualTo(-1));
+        }
+
+        [Test]
         public void RunnerCrossesTwoLanesAtOnce()
         {
             var runner = new Runner(new SyntheticPlayer { Walk = Path(0.25, (1, -1f), (4, 1f)) });
