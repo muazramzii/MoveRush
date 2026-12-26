@@ -22,6 +22,8 @@ namespace MoveRush.Tests.Motion
         private const float Arm = 1.08f;
 
         private readonly Random random;
+        private double firstStep;
+        private double stepTime;
 
         public SyntheticPlayer(int seed = 1234)
         {
@@ -84,10 +86,30 @@ namespace MoveRush.Tests.Motion
                 return (float)(amount * (up - down));
             };
 
+        /// <summary>
+        /// Interrupts the march, like people do for a jump. The step at hand is finished first. Call it
+        /// in the order of the pauses.
+        /// </summary>
+        /// <param name="from">Time from which no further step begins.</param>
+        /// <param name="to">Time at which the next step begins.</param>
+        /// <param name="sameLeg">True when the leg goes on that made the last step.</param>
+        public void Stand(double from, double to, bool sameLeg = false)
+        {
+            Func<double, (float, float)> legs = Legs;
+            Func<double, float> bounce = Bounce;
+            double end = firstStep + (Math.Ceiling((from - firstStep) / stepTime) * stepTime);
+            double skipped = to - end - (sameLeg ? stepTime : 0);
+            Legs = time => time < end ? legs(time) : time < to ? (0f, 0f) : legs(time - skipped);
+            Bounce = time => time < end ? bounce(time) : time < to ? 0f : bounce(time - skipped);
+            firstStep = to;
+        }
+
         /// <summary>Marching with one foot always down, or jogging when it bounces.</summary>
         public void March(double start, double stop, float stepsPerMinute, float lift, float bounce)
         {
             double turn = Math.PI * stepsPerMinute / 60.0;
+            stepTime = 60.0 / stepsPerMinute;
+            firstStep = start;
             Legs = time =>
             {
                 if (time < start || time > stop)
