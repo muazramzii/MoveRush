@@ -13,7 +13,8 @@ from PIL import Image, ImageDraw, ImageFilter
 
 SKIN, HAIR, SHIRT = (214, 164, 130), (52, 36, 28), (176, 52, 48)
 TROUSERS, SHOES = (48, 62, 104), (232, 232, 232)
-JOINTS = ("Lsh", "Rsh", "Lhip", "Rhip", "Lknee", "Rknee", "Lankle", "Rankle")
+JOINTS = ("Lsh", "Rsh", "Lhip", "Rhip", "Lknee", "Rknee", "Lankle", "Rankle", "Lwrist", "Rwrist")
+FIGURE = 1 + 2 * len(JOINTS)  # length of the upper body, then the joints
 
 
 def room(width, height, random):
@@ -87,11 +88,13 @@ class Figure:
                   lambda d, x, y: d.polygon([(p[0] - x, p[1] - y) for p in shirt], fill=255), SHIRT, 2)
         for side, out in (("L", 1), ("R", -1)):
             shoulder = j[side + "sh"]
-            elbow = (shoulder[0] + out * 0.11 * u, shoulder[1] + 0.58 * u)
-            wrist = (shoulder[0] + out * 0.14 * u, shoulder[1] + 1.08 * u)
+            wrist = j[side + "wrist"]
+            elbow = (shoulder[0] + 0.54 * (wrist[0] - shoulder[0]) + out * 0.035 * u,
+                     shoulder[1] + 0.54 * (wrist[1] - shoulder[1]))
             self.limb(shoulder, elbow, 0.15 * u, 0.115 * u, SHIRT)
             self.limb(elbow, wrist, 0.095 * u, 0.07 * u, SKIN)
-            self.limb(wrist, (wrist[0], wrist[1] + 0.09 * u), 0.085 * u, 0.07 * u, SKIN)
+            fingers = (wrist[0] + 0.18 * (wrist[0] - elbow[0]), wrist[1] + 0.18 * (wrist[1] - elbow[1]))
+            self.limb(wrist, fingers, 0.085 * u, 0.07 * u, SKIN)
         x, y, r = neck[0], neck[1] - 0.38 * u, 0.155 * u
         self.oval((x - r * 1.05, y - r * 1.35, x + r * 1.05, y + r * 0.6), HAIR)
         self.oval((x - r * 0.86, y - r * 0.95, x + r * 0.86, y + r * 1.25), SKIN)
@@ -150,7 +153,7 @@ def main():
             answer = [np.zeros(1)]
         elif command == "draw":
             canvas = empty.copy()
-            for start in range(0, len(numbers), 17):
+            for start in range(0, len(numbers), FIGURE):
                 joints = {name: (numbers[start + 1 + i * 2], numbers[start + 2 + i * 2]) for i, name in enumerate(JOINTS)}
                 Figure(canvas).person(joints, numbers[start])
             canvas += grain[random.integers(len(grain))]

@@ -6,7 +6,7 @@ namespace MoveRush.Motion
     public sealed class PoseFrame
     {
         /// <summary>Number of tracked body points.</summary>
-        public const int PointCount = 8;
+        public const int PointCount = 10;
 
         private readonly PosePoint[] points = new PosePoint[PointCount];
 
