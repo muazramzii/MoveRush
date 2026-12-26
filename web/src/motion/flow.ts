@@ -44,7 +44,7 @@ export class MotionFlow {
   private lastPose = -Infinity;
   private goodSince = NaN;
 
-  constructor(private readonly settings: MotionSettings) {
+  constructor(readonly settings: MotionSettings) {
     this.calibrator = new Calibrator(settings);
     this.guard = new PlayerGuard(settings);
   }

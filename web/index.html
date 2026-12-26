@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ms">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#10313b" />
+    <meta name="description" content="Permainan larian yang dikawal dengan gerakan badan melalui kamera web." />
+    <title>MoveRush</title>
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <canvas id="world" aria-hidden="true"></canvas>
+    <video id="camera" muted playsinline hidden></video>
+    <main id="screen"></main>
+    <p id="spoken" class="unseen" role="status" aria-live="polite"></p>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

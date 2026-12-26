@@ -1,0 +1,150 @@
+import type { Game } from '../game/game';
+import type { Best, Choices, Store } from '../game/store';
+import type { Pose } from '../motion/body';
+import type { CameraProblem } from '../pose/camera';
+import { RUN_SECONDS } from '../game/game';
+import { Hud, type Tracking } from './hud';
+import { Preview } from './preview';
+import { homeScreen, lostScreen, pauseScreen, resultScreen, SetupScreen, type Wishes } from './screens';
+import { settingsScreen } from './settings-screen';
+import { LANGUAGES, type Strings } from './strings';
+
+/** Decides which screen is shown. It follows the game and never changes it. */
+export class Presenter {
+  private hud!: Hud;
+  private setup!: SetupScreen;
+  private t!: Strings;
+  private readonly preview: Preview;
+  private shown = '';
+
+  constructor(
+    private readonly root: HTMLElement,
+    private readonly spoken: HTMLElement,
+    private readonly diagnostics: HTMLElement,
+    video: HTMLVideoElement,
+    private readonly game: Game,
+    private readonly choices: Choices,
+    private readonly wishes: Wishes
+  ) {
+    this.preview = new Preview(video);
+    this.translate();
+  }
+
+  /** Takes over the language and forgets the screens in the old one. */
+  translate(): void {
+    this.t = LANGUAGES[this.choices.language];
+    document.documentElement.lang = this.choices.language;
+    this.hud = new Hud(this.t, this.wishes.pause);
+    this.setup = new SetupScreen(this.t, this.wishes);
+    this.shown = '';
+  }
+
+  home(best: Best | null): void {
+    this.show('home', homeScreen(this.t, this.wishes, best));
+  }
+
+  settings(cameras: readonly { id: string; name: string }[], change: (part: Partial<Choices>) => void): void {
+    this.show('settings', settingsScreen(this.t, this.choices, cameras, change, this.wishes.home));
+  }
+
+  waitForCamera(): void {
+    this.showSetup();
+    this.setup.waitFor(this.t.askCamera);
+  }
+
+  waitForModel(): void {
+    this.showSetup();
+    this.setup.waitFor(this.t.loading);
+  }
+
+  problem(problem: CameraProblem | 'model'): void {
+    this.showSetup();
+    this.setup.problem(problem);
+  }
+
+  offerSwap(isWanted: boolean): void {
+    this.setup.offerSwap(isWanted);
+  }
+
+  count(left: number): void {
+    this.showRun();
+    this.hud.showCount(String(left));
+  }
+
+  changePhase(phase: Game['phase'], before: Game['phase'], store: Store): void {
+    document.body.dataset.phase = phase;
+    if (phase === 'playing') {
+      this.showRun();
+      if (before === 'countdown') this.hud.showCount(this.t.jom);
+    } else if (phase === 'paused') {
+      this.show('paused', this.hud.root, pauseScreen(this.t, this.wishes, this.game.input === 'camera'));
+    } else if (phase === 'result') {
+      this.showResult(store);
+    }
+  }
+
+  /** Call it for every drawn picture. */
+  update(pose: Pose | null, tracking: Tracking): void {
+    const { game, choices } = this;
+    const { session, phase, flow } = game;
+    if (session) this.hud.update(session.run.coins, session.secondsLeft, tracking);
+    if (phase === 'setup' || phase === 'lost') this.followPlayer();
+    this.preview.draw(pose, flow.issue === null, choices.isMirrored);
+    if (phase === 'result') this.root.querySelector<HTMLElement>('.hold')?.style.setProperty('--held', game.confirm.progress.toFixed(2));
+  }
+
+  private show(name: string, ...content: HTMLElement[]): void {
+    this.shown = name;
+    document.body.dataset.screen = name.split(' ')[0];
+    this.root.replaceChildren(...content, this.diagnostics);
+    if (name !== 'run') content.at(-1)?.querySelector<HTMLElement>('.main')?.focus();
+  }
+
+  private showSetup(): void {
+    if (this.shown === 'setup') return;
+    this.setup.view.replaceChildren(this.preview.canvas);
+    this.show('setup', this.setup.root);
+  }
+
+  private showRun(): void {
+    if (this.shown === 'run') return;
+    if (this.choices.hasPreview && this.game.input === 'camera') this.hud.preview.replaceChildren(this.preview.canvas);
+    this.show('run', this.hud.root);
+  }
+
+  private showResult(store: Store): void {
+    const { t, game } = this;
+    const { run, secondsLeft } = game.session!;
+    const { coins, score, obstacle } = run;
+    const result = { coins, score, obstacle, metres: run.mm / 1000, seconds: RUN_SECONDS - secondsLeft, isRecord: store.finish(coins, score), hasCamera: game.input === 'camera' };
+    this.show('result', resultScreen(t, this.wishes, result));
+    this.spoken.textContent = `${run.isCrashed ? t.overTitle : t.doneTitle} ${coins} ${t.coins}`;
+  }
+
+  /** Before a run, and whenever the player has to be found again. */
+  private followPlayer(): void {
+    const { game, setup, choices, t } = this;
+    const { flow } = game;
+    switch (flow.stage) {
+      case 'searching':
+      case 'positioning':
+      case 'calibrating':
+        this.showSetup();
+        setup.place(flow.issue, flow.progress);
+        break;
+      case 'practice':
+        this.showSetup();
+        setup.practise(flow.practised, choices.jump, choices.lanes);
+        break;
+      case 'ready':
+        this.showSetup();
+        setup.ready(game.isWaitingForPlayer ? game.confirm.progress : 1);
+        break;
+      default: {
+        const reason = flow.stage === 'no-camera' ? t.cameraGone : flow.isCovered ? t.coveredHint : flow.stage === 'returning' ? t.stand : t.lostHint;
+        const name = `lost ${reason}`;
+        if (this.shown !== name) this.show(name, this.hud.root, lostScreen(t, this.wishes, reason));
+      }
+    }
+  }
+}
