@@ -17,8 +17,6 @@ import { Feedback } from './view/feedback';
 import { Stage } from './view/stage';
 import { openWorld, type WorldId } from './view/worlds';
 
-const MOVES = ['', 'left', 'right', 'jump', 'duck'];
-
 const clock = () => performance.now() / 1000;
 
 /** Connects the camera, the game, the picture and the screens. */
@@ -168,9 +166,7 @@ export class App {
   }
 
   private async openSettings(): Promise<void> {
-    const cameras = await Camera.list().catch(() => []);
-    const named = cameras.filter(camera => camera.label).map(camera => ({ id: camera.deviceId, name: camera.label }));
-    this.screens.settings(named, part => {
+    this.screens.settings(await Camera.list(), part => {
       const { language } = this.choices;
       Object.assign(this.choices, part);
       this.store.save();
@@ -265,7 +261,7 @@ export class App {
     this.feedback.hear(event, game.session?.run, clock());
     if (event.type === 'phase' && event.phase === 'countdown') this.quality.judgeAgain();
     if (event.type === 'move' && game.input === 'camera' && this.pose) {
-      this.diagnostics.moved(MOVES[event.command] ?? '', this.pose.time);
+      this.diagnostics.moved(event.command, this.pose.time);
     } else if (event.type === 'count') {
       screens.count(event.left);
     } else if (event.type === 'confirm') {

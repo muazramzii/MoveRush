@@ -43,9 +43,10 @@ export class Camera {
   }
 
   /** Names are only known once the player has allowed a camera. */
-  static async list(): Promise<MediaDeviceInfo[]> {
-    const devices = await navigator.mediaDevices.enumerateDevices();
-    return devices.filter(device => device.kind === 'videoinput');
+  static async list(): Promise<{ id: string; name: string }[]> {
+    const devices = await navigator.mediaDevices.enumerateDevices().catch(() => []);
+    // Without permission the browser names none of them.
+    return devices.filter(({ kind, label }) => kind === 'videoinput' && label).map(({ deviceId, label }) => ({ id: deviceId, name: label }));
   }
 
   /** An attempt that was closed in the meantime ends quietly, whatever the browser says about it. */
