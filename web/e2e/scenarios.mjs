@@ -27,7 +27,7 @@ async function startRun(page) {
 
 /** The first hit ends the run, nothing moves afterwards and a new run starts from nothing. */
 export async function crash({ open }) {
-  const page = await open();
+  const page = await open({ isDrawn: true });
   await press(page, 'Main dengan papan kekunci');
   await phase(page, 'playing');
   await phase(page, 'crashed', 40000);

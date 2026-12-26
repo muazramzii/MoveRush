@@ -1,0 +1,79 @@
+name: web-ci
+
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - web/**
+      - compose.yaml
+      - .github/workflows/web-ci.yml
+  pull_request:
+    paths: *paths
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: web
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm audit --audit-level=high
+      - run: npm run types
+      - run: npm run lint
+      - run: npm test
+
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      # The runner has Chrome but no graphics card, so speed is not judged here.
+      - name: Play in Chrome with a drawn person as the camera
+        run: npm run e2e -- --cpu
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: browser-screenshots
+          path: web/e2e/out
+          if-no-files-found: ignore
+
+  container:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: docker build -t moverush-web:check .
+      - name: Serve the game from the container
+        run: |
+          docker run -d --name web --read-only --cap-drop ALL -p 127.0.0.1:8080:8080 moverush-web:check
+          timeout 40 sh -c 'until [ "$(docker inspect -f "{{.State.Health.Status}}" web)" = healthy ]; do sleep 1; done'
+          curl -fsS http://127.0.0.1:8080/ | grep -q MoveRush
+          curl -fsS -o /dev/null http://127.0.0.1:8080/pose/pose_landmarker_lite.task
+          curl -fsSI http://127.0.0.1:8080/ | grep -qi "content-security-policy: default-src 'self'"
+          test "$(curl -s -o /dev/null -w '%{http_code}' --path-as-is http://127.0.0.1:8080/../server.mjs)" = 404
+      - name: Logs
+        if: failure()
+        run: docker logs web

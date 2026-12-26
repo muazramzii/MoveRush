@@ -22,7 +22,7 @@ const browser = await chromium.launch({
     : ['--enable-gpu', '--ignore-gpu-blocklist', '--force_high_performance_gpu', ...(process.platform === 'win32' ? ['--use-angle=d3d11'] : [])]
 });
 
-async function open({ hasCamera = false, viewport = isWithoutCard ? { width: 640, height: 360 } : { width: 1280, height: 720 }, query = '?measure', choices = {} } = {}) {
+async function open({ hasCamera = false, viewport = isWithoutCard ? { width: 640, height: 360 } : { width: 1280, height: 720 }, query = '?measure', choices = {}, isDrawn = !isWithoutCard } = {}) {
   const context = await browser.newContext({ viewport, locale: 'ms-MY' });
   const page = await context.newPage();
   page.problems = [];
@@ -31,8 +31,8 @@ async function open({ hasCamera = false, viewport = isWithoutCard ? { width: 640
   await page.addInitScript(value => localStorage.getItem('moverush.choices.1') ?? localStorage.setItem('moverush.choices.1', value), JSON.stringify(choices));
   if (hasCamera) await page.addInitScript({ path: here('./drawn-camera.js') });
   await page.goto(address + query);
-  // Without a graphics card the picture would take all the time that the camera needs.
-  if (hasCamera && isWithoutCard) await page.evaluate(() => (window.moverush.stage.draw = () => undefined));
+  // Without a graphics card the picture would take all the time that the game needs.
+  if (!isDrawn) await page.evaluate(() => (window.moverush.stage.draw = () => undefined));
   return page;
 }
 
