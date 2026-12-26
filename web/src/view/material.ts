@@ -1,5 +1,8 @@
 import * as THREE from 'three';
 
+/** Seconds after which the time begins again, because a graphics card is inexact with large numbers. */
+export const CLOCK = 600;
+
 /** Shared by everything in the scene, so that one change moves all of it. */
 export const air = {
   /** How strongly the way bends to the side and down in the distance. */

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { air, follow, matt } from '../material';
+import { air, CLOCK, follow, matt } from '../material';
 import { AHEAD, BEHIND } from '../scale';
 import type { World } from '../world';
 import { footOf, Ground } from './ground';
@@ -67,7 +67,7 @@ export class Scenery implements World {
   }
 
   update(metres: number, time: number): void {
-    air.time.value = time % 600;
+    air.time.value = time % CLOCK;
     this.track.update(metres);
     this.water?.update(metres);
     this.clouds.rotation.y = Math.sin(time * 0.004) * 0.12;

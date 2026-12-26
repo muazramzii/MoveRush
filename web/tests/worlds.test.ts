@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import type * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { HURDLE_HEIGHT } from '../src/view/obstacles';
+import { CLOCK } from '../src/view/material';
 import { AHEAD, BEHIND } from '../src/view/scale';
 import { footOf, Ground, TRACK } from '../src/view/worlds/ground';
 import { PLANS, WORLD_IDS } from '../src/view/worlds';
@@ -28,6 +29,14 @@ describe.each(WORLD_IDS)('the world %s', id => {
   it('lets things float only where there is water', () => {
     const floating = Object.entries(plan.props).filter(([, { floats }]) => floats !== undefined);
     if (!plan.water) expect(floating.map(([name]) => name)).toEqual([]);
+  });
+
+  it('has traffic that is not torn when the clock begins again', () => {
+    for (const [name, { traffic, lights }] of Object.entries(plan.props)) {
+      if (!traffic) continue;
+      expect(lights, `${name} has nothing that could move`).toBeDefined();
+      expect(((Math.abs(traffic[0]) * CLOCK) / traffic[1]) % 1, name).toBeCloseTo(0, 6);
+    }
   });
 
   it('has a picture for its card', () => {
