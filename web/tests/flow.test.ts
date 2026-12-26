@@ -1,7 +1,40 @@
 import { describe, expect, it } from 'vitest';
 import type { PlaceIssue } from '../src/motion/calibrator';
+import { motionSettings, type Sensitivity } from '../src/motion/settings';
 import { DrawnPlayer, hop, pulse, sum } from './drawn-player';
 import { FlowSession } from './flow-session';
+
+describe('sensitivity', () => {
+  /** A lean between the thresholds for small and for normal movements, after a change in the ready stance. */
+  const leansAfter = (change: Sensitivity) => {
+    const player = new DrawnPlayer();
+    const session = new FlowSession(player);
+    session.flow.setCamera(true);
+    session.until(() => session.flow.stage === 'practice');
+    session.flow.endPractice();
+    session.flow.adjust(motionSettings(change));
+    session.until(() => session.flow.canStart);
+    session.flow.startRun(session.now);
+    session.until(() => session.flow.stage === 'running');
+    player.lean = pulse(session.now + 0.3, 0.5, -0.31);
+    session.until(session.now + 1.5);
+    return session.gestures.map(({ gesture }) => gesture);
+  };
+
+  it('changes for a player who is measured already', () => {
+    expect(leansAfter('normal')).toEqual([]);
+    expect(leansAfter('gentle')).toEqual(['left']);
+  });
+
+  it('does not ask for another measuring', () => {
+    const session = new FlowSession(new DrawnPlayer());
+    session.flow.setCamera(true);
+    session.until(() => session.flow.stage === 'practice');
+    session.flow.adjust(motionSettings('firm'));
+    session.until(session.now + 1);
+    expect(session.stages).toEqual(['searching', 'calibrating', 'practice']);
+  });
+});
 
 describe('calibration', () => {
   it.each<[PlaceIssue, (player: DrawnPlayer) => void]>([

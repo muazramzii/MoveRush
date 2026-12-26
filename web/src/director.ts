@@ -79,7 +79,7 @@ export class Director {
   adopt(): void {
     const { game, flow, tracker, camera, choices } = this.cast;
     if (game.session && game.phase !== 'setup' && !game.isRunOver) return;
-    Object.assign(flow.settings, motionSettings(choices.sensitivity));
+    flow.adjust(motionSettings(choices.sensitivity));
     flow.jump = choices.jump;
     flow.lanes = choices.lanes;
     game.isAlwaysRunning = choices.isAlwaysRunning;
