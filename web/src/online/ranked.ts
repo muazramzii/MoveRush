@@ -150,6 +150,7 @@ export class RankedRuns {
     } catch (error) {
       if (!(error instanceof ApiError)) throw error;
       const isDecided = error.failure === 'refused' && error.code !== 'run_too_early';
+      this.pause = Math.max(this.pause, error.retryAfter);
       return isDecided ? { state: 'refused', code: error.code } : { state: 'waiting' };
     }
   }

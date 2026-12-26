@@ -246,6 +246,15 @@ describe('playing online', () => {
       expect(runs.count).toBe(0);
     });
 
+    it('waits as long as the server asks for', async () => {
+      server.answers['/runs/r1/finish'] = () => [429, refusal('rate_limited'), { 'Retry-After': '30' }];
+      runs.submit(ticket, session());
+      await vi.advanceTimersByTimeAsync(29000);
+      expect(server.count('/runs/r1/finish')).toBe(1);
+      await vi.advanceTimersByTimeAsync(2000);
+      expect(server.count('/runs/r1/finish')).toBe(2);
+    });
+
     it('is not sent by somebody else who signs in', async () => {
       server.answers['/runs/r1/finish'] = () => 'offline';
       runs.submit(ticket, session());
