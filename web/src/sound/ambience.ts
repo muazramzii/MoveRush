@@ -7,6 +7,12 @@ import { Filter, level, noise, RATE, TURN } from './synth';
 interface Place {
   readonly wind: number;
   readonly insects: number;
+  /** A city far away: a low hum that never stops. */
+  readonly hum?: number;
+  /** The sea: a soft wave every few seconds. */
+  readonly waves?: number;
+  /** Water that runs past. */
+  readonly stream?: number;
   /** Calls in a minute, and how high they are in hertz. */
   readonly birds: readonly { readonly calls: number; readonly pitch: number; readonly syllables: number }[];
 }
@@ -34,8 +40,8 @@ export function ambienceOf(world: WorldId): Channels {
   return channels.map(channel => level(channel, PEAK)) as Channels;
 }
 
-function bed({ wind, insects }: Place, side: number): Float32Array<ArrayBuffer> {
-  const [air, low, leaves] = [noise(40 + side), new Filter(), new Filter()];
+function bed({ wind, insects, hum = 0, waves = 0, stream = 0 }: Place, side: number): Float32Array<ArrayBuffer> {
+  const [air, low, leaves, street, surf, brook] = [noise(40 + side), new Filter(), new Filter(), new Filter(), new Filter(), new Filter()];
   const long = new Float32Array((SECONDS + SEAM) * RATE);
   for (let i = 0; i < long.length; i++) {
     const time = i / RATE;
@@ -43,7 +49,14 @@ function bed({ wind, insects }: Place, side: number): Float32Array<ArrayBuffer> 
     // Gusts whose lengths fit into the loop, so that it closes.
     const gust = 0.6 + 0.25 * Math.sin((time * TURN * 2) / SECONDS + side) + 0.15 * Math.sin((time * TURN * 5) / SECONDS + side * 2);
     const breeze = low.run(hiss, 260 + 240 * gust).low * 0.9 + leaves.run(hiss, 3400, 0.8).band * 0.07 * gust;
-    long[i] = wind * breeze * gust + insects * chirp(time + side * 0.31, side) * 0.05;
+    const traffic = hum > 0 ? street.run(hiss, 170 + 60 * gust, 1.4).band * hum * 1.5 : 0;
+    // A wave comes quickly and runs back slowly. Four of them fit into the loop.
+    const swell = ((time * 4) / SECONDS + side * 0.06) % 1;
+    const wave = Math.min(1, swell / 0.22) ** 2 * Math.exp(-Math.max(0, swell - 0.22) * 4.6);
+    const sea = waves > 0 ? surf.run(hiss, 380 + 900 * wave, 0.7).low * (0.18 + wave) * waves * 0.9 : 0;
+    const ripple = 0.7 + 0.18 * Math.sin((time * TURN * 41) / SECONDS + side * 2) + 0.12 * Math.sin((time * TURN * 97) / SECONDS);
+    const water = stream > 0 ? brook.run(hiss, 780 + 420 * ripple, 1.1).band * ripple * stream * 0.55 : 0;
+    long[i] = traffic + sea + water + wind * breeze * gust + insects * chirp(time + side * 0.31, side) * 0.05;
   }
   const loop = long.slice(0, SECONDS * RATE);
   const seam = SEAM * RATE;
