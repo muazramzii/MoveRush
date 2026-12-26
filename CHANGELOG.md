@@ -31,6 +31,8 @@ Nothing has been released yet. Each entry links the pull request with the detail
   It replaces the test page of #30 ([#34](https://github.com/muazramzii/MoveRush/pull/34)).
 - The challenge of the week in the browser game: accounts, ranked runs that wait for a lost connection, and
   leaderboards ([#36](https://github.com/muazramzii/MoveRush/pull/36)).
+- Two worlds to run through, Sawah Sprint and Kampung Express, a choice of worlds with a record for each, and a new
+  home screen ([#40](https://github.com/muazramzii/MoveRush/pull/40)).
 
 ### Changed
 
