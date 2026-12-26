@@ -131,12 +131,12 @@ export function arcade(wall: string, trim: string, roof: string): THREE.BufferGe
   const parts: Part[] = [
     { shape: new THREE.ExtrudeGeometry(outline, { depth: 0.5, bevelEnabled: false, curveSegments: 14 }).translate(0, 0, -0.25).rotateY(Math.PI / 2), color: wall },
     { shape: slab(0.8, 0.22, 6), color: trim, at: [0, 4.7, 0] },
-    { shape: slab(0.62, 0.16, 6), color: trim, at: [0, 3.95 + 0.72, 0] },
+    { shape: slab(0.62, 0.16, 6), color: trim, at: [0, 4.67, 0] },
     { shape: slab(0.34, 0.5, 6), color: roof, at: [0, 5.05, 0] },
     { shape: slab(0.46, 0.1, 6), color: trim, at: [0, 5.34, 0] }
   ];
   for (const z of [-2.72, 2.72]) parts.push({ shape: slab(0.72, 0.4, 0.62), color: trim, at: [0, 0.2, z] }, { shape: slab(0.66, 0.18, 0.6), color: trim, at: [0, 2.1, z] });
-  parts.push({ shape: rod(0.3, 0.3, 0.6, 16), color: '#ffd471', at: [0, 3.95 + 0.42, 2.99], turn: [0, 0, Math.PI / 2], scale: [1, 1, 1] });
+  parts.push({ shape: rod(0.3, 0.3, 0.6, 16), color: '#ffd471', at: [0, 4.37, 2.99], turn: [0, 0, Math.PI / 2] });
   return build(parts);
 }
 
