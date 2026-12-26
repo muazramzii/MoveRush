@@ -63,7 +63,7 @@ export class App {
       challenge: () => this.openChallenge(),
       settings: () => void this.openSettings(),
       worlds: () => this.openWorlds(),
-      runners: () => this.screens.runners(part => this.change(part)),
+      runners: () => this.screens.runners(this.store.stamps.length, part => this.change(part)),
       home: () => this.goHome(),
       go: () => game.go(),
       skipPractice: () => game.flow.endPractice(),

@@ -83,8 +83,8 @@ export class Presenter {
     this.show('worlds', worldScreen(this.t, this.wishes, this.choices.world, store.stamps, world => store.bestIn(world), choose));
   }
 
-  runners(change: (part: Partial<LookChoice>) => void): void {
-    this.show('runners', runnerScreen(this.t, this.choices, change, this.wishes.home));
+  runners(stamps: number, change: (part: Partial<LookChoice>) => void): void {
+    this.show('runners', runnerScreen(this.t, this.choices, stamps, change, this.wishes.home));
   }
 
   settings(cameras: readonly { id: string; name: string }[], change: (part: Partial<Choices>) => void, close: () => void): void {
