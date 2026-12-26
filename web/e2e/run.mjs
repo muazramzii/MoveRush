@@ -48,6 +48,13 @@ const stateOf = page =>
     })
     .catch(() => 'the page is gone');
 
+/** A test that hangs would say nothing at all. The long session has its own end. */
+const LONGEST = 240_000;
+const tooLate = name =>
+  new Promise((_, reject) => {
+    if (name !== 'longSession') setTimeout(() => reject(new Error(`no end after ${LONGEST / 1000} s`)), LONGEST).unref();
+  });
+
 async function run(name) {
   const started = Date.now();
   const pages = [];
@@ -57,7 +64,7 @@ async function run(name) {
     return page;
   };
   try {
-    const note = await scenarios[name]({ open: openHere, out, address, isWithoutCard });
+    const note = await Promise.race([scenarios[name]({ open: openHere, out, address, isWithoutCard }), tooLate(name)]);
     console.log(`passed  ${name} (${((Date.now() - started) / 1000).toFixed(1)} s)${note ? `\n${note}` : ''}`);
     return true;
   } catch (error) {
