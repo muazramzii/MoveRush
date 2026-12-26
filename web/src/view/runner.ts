@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { blend, cheering, ducking, jumping, running, stumbling, waiting, type BodyPose } from './poses';
+import { blend, cheering, ducking, greeting, jumping, running, stumbling, waiting, type BodyPose } from './poses';
 import { matt } from './material';
 import { ball, box, build, cut, limb, rod, type Part } from './shapes';
 
@@ -25,7 +25,7 @@ export const ARI: Outfit = {
 
 /** What the runner does. The rules of the run decide, the figure only follows. */
 export interface Action {
-  readonly kind: 'waiting' | 'running' | 'ducking' | 'jumping' | 'stumbling' | 'cheering';
+  readonly kind: 'waiting' | 'running' | 'ducking' | 'jumping' | 'stumbling' | 'cheering' | 'greeting';
   /** Metres run, progress of the jump, or seconds. */
   readonly progress: number;
 }
@@ -42,6 +42,8 @@ export class Runner {
   readonly root = new THREE.Group();
   /** Where the feet are, for the shadow and the dust. */
   height = 0;
+  /** Which way the runner looks. Zero is along the way, half a turn is towards the player. */
+  facing = 0;
   private readonly body = new THREE.Group();
   private readonly hips = new THREE.Group();
   private readonly chest = new THREE.Group();
@@ -87,7 +89,7 @@ export class Runner {
   private apply(tilt: number): void {
     const pose = this.current;
     this.body.rotation.set(pose.tip, 0, pose.roll - tilt * 0.24);
-    this.root.rotation.y = -tilt * 0.32;
+    this.root.rotation.y = this.facing - tilt * 0.32;
     this.chest.rotation.set(-pose.spine, pose.twist, -tilt * 0.14);
     this.hips.rotation.y = -pose.twist * 0.5;
     this.head.rotation.set(-pose.head, -pose.twist * 0.8, tilt * 0.3);
@@ -97,7 +99,7 @@ export class Runner {
       right.bend(pose.hipRight, pose.kneeRight, pose.footRight)
     );
     const [leftArm, rightArm] = this.arms as [Arm, Arm];
-    leftArm.bend(pose.armLeft, pose.elbowLeft, pose.spread);
+    leftArm.bend(pose.armLeft, pose.elbowLeft, pose.spread + pose.wave);
     rightArm.bend(pose.armRight, pose.elbowRight, pose.spread);
     // Somebody who sits has the hips on the ground and not the feet.
     const seat = Math.max(-lowest * Math.cos(pose.tip), 0.17);
@@ -207,6 +209,8 @@ function poseOf(kind: Action['kind'], progress: number): BodyPose {
       return stumbling(progress);
     case 'cheering':
       return cheering(progress);
+    case 'greeting':
+      return greeting(progress);
     case 'waiting':
       return waiting(progress);
   }

@@ -18,6 +18,8 @@ export interface BodyPose {
   elbowRight: number;
   /** How far both arms stand off to the side. */
   spread: number;
+  /** How much further the left arm stands off. */
+  wave: number;
   /** Above the ground on which the lower foot stands. */
   lift: number;
   /** Metres behind the place on the track. */
@@ -41,6 +43,7 @@ export const KEYS = [
   'elbowLeft',
   'elbowRight',
   'spread',
+  'wave',
   'lift',
   'back'
 ] as const satisfies readonly (keyof BodyPose)[];
@@ -79,6 +82,7 @@ export function running(cycle: number, energy = 1): BodyPose {
     elbowLeft: 1.5 - swing * 0.3,
     elbowRight: 1.5 + swing * 0.3,
     spread: 0.16,
+    wave: 0,
     lift: Math.max(0, Math.cos(angle * 2 + 0.5)) * 0.07 * energy,
     back: 0
   };
@@ -127,6 +131,7 @@ export function jumping(progress: number): BodyPose {
     elbowLeft: 0.9 - tuck * 0.35,
     elbowRight: 0.9 - tuck * 0.35,
     spread: 0.45,
+    wave: 0,
     lift: 0,
     back: 0
   };
@@ -152,8 +157,31 @@ export function waiting(time: number): BodyPose {
     elbowLeft: 1.25 + breath * 0.05,
     elbowRight: 1.25 + breath * 0.05,
     spread: 0.2,
+    wave: 0,
     lift: 0,
     back: 0
+  };
+}
+
+/** Every few seconds the runner waves at whoever stands in front of the screen. */
+export function greeting(time: number): BodyPose {
+  const WAIT = 7;
+  const now = time % WAIT;
+  const rise = Math.min(1, now / 0.45) * Math.min(1, Math.max(0, 2.6 - now) / 0.5);
+  const wave = rise * rise * (3 - 2 * rise);
+  const still = waiting(time);
+  const shift = Math.sin(time * 0.9);
+  return {
+    ...still,
+    roll: 0.025 * shift,
+    twist: still.twist + wave * 0.1,
+    head: still.head + wave * 0.05,
+    armLeft: 0.08 + wave * 2.6,
+    elbowLeft: 0.4 + wave * 0.35,
+    wave: wave * (0.3 + Math.sin(time * 9.5) * 0.26),
+    armRight: 0.06,
+    elbowRight: 0.4,
+    spread: 0.14
   };
 }
 
@@ -179,6 +207,7 @@ export function stumbling(time: number): BodyPose {
     elbowLeft: 0.4,
     elbowRight: 0.4,
     spread: 0.75 - ease * 0.3,
+    wave: 0,
     lift: Math.sin(fall * Math.PI) * 0.28,
     back: 0.35 + ease * 1.05
   };

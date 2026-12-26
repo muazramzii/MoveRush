@@ -63,6 +63,7 @@ export const kampung: WorldPlan = {
   },
   obstacles: { frame: '#3c2f2a', body: '#2b5f8a', cover: '#fff0d1', warning: '#f0573d', light: '#e0a860' },
   dust: '#e6cda0',
+  vista: 4,
   track: { base: '#d9a678', middle: '#e6b98b', line: '#ffffff', edge: '#fff0d1', pattern: 'pavers' },
   water: { level: -0.86, deep: '#2f8d95', shine: '#c9efe6' },
   clouds: { color: '#ffffff', count: 12 },

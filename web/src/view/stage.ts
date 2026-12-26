@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { speedAt } from '../sim/rules';
 import type { Session } from '../sim/session';
+import { CameraWork, type View } from './camera-work';
 import { CourseView } from './course-view';
 import { Effects } from './effects';
 import { Hitboxes } from './hitboxes';
@@ -27,7 +28,6 @@ const SHADOWS: Record<Quality, number> = { low: 0, medium: 1024, high: 2048 };
 const DETAIL: Record<Quality, number> = { low: 0.45, medium: 0.8, high: 1 };
 /** The way falls gently at the horizon and swings from side to side while somebody runs. */
 const BEND = { down: -0.00042, side: 0.00075, often: 0.011 };
-const VIEW = { height: 3.5, back: 5.7, lookHeight: 1.35, lookAhead: 9, angle: 58 };
 
 /** The three-dimensional picture. It reads the run and never changes it. */
 export class Stage {
@@ -36,7 +36,8 @@ export class Stage {
   readonly hitboxes = new Hitboxes();
   private readonly renderer: THREE.WebGLRenderer;
   private readonly scene = new THREE.Scene();
-  private readonly camera = new THREE.PerspectiveCamera(VIEW.angle, 16 / 9, 0.1, 260);
+  private readonly camera = new THREE.PerspectiveCamera(58, 16 / 9, 0.1, 260);
+  private readonly work = new CameraWork(this.camera);
   private readonly runner = new Runner(ARI);
   private readonly sun = new THREE.DirectionalLight();
   private readonly air = new THREE.HemisphereLight();
@@ -49,11 +50,9 @@ export class Stage {
   private last = 0;
   private tilt = 0;
   private lastX = 0;
-  private speed = 0;
   private wasAirborne = false;
   private lastStep = 0;
-  /** Distance shown behind the menus, where nobody runs. */
-  private strolled = 0;
+  private photographed: number | null = null;
 
   constructor(canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -118,14 +117,24 @@ export class Stage {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, PIXELS[this.quality]) * this.pixels);
     this.renderer.setSize(width, height, false);
     this.camera.aspect = width / height;
-    // A narrow window still has to show all three lanes.
-    this.camera.fov = width / height < 1.2 ? 78 : VIEW.angle;
     this.camera.updateProjectionMatrix();
+  }
+
+  /** Turns the camera to the runner for the menus, and back for a run. */
+  show(view: View): void {
+    this.work.show(view, this.isCalm);
+  }
+
+  /** Shows a place without the runner, for the pictures of the worlds. */
+  photograph(metres: number): void {
+    this.runner.root.visible = false;
+    this.work.show('run', true);
+    this.photographed = metres;
   }
 
   /** Forgets everything that moved in the last run. */
   reset(): void {
-    this.tilt = this.speed = this.lastStep = 0;
+    this.tilt = this.lastStep = 0;
     this.lastX = laneX(1);
     this.wasAirborne = false;
     this.effects.clear();
@@ -138,8 +147,7 @@ export class Stage {
     const run = session?.run;
     const moves = run?.isMoving && scene.isRunning && !run.isFinished;
     const mm = run ? run.mm + (moves ? speedAt(run.mm) * session.tickProgress : 0) : 0;
-    if (!run && !this.isCalm) this.strolled += seconds * 2.2;
-    const metres = run ? mm * METRES : this.strolled;
+    const metres = run ? mm * METRES : (this.photographed ?? this.world?.vista ?? 0);
     const x = run ? laneX(run.lanePlace) : 0;
     this.follow(scene, metres, x, seconds, now);
     air.bend.value.set(this.isCalm ? 0 : Math.sin(metres * BEND.often) * BEND.side, BEND.down);
@@ -148,7 +156,8 @@ export class Stage {
     if (this.course) this.course.root.visible = Boolean(run);
     if (run) this.hitboxes.update(run, mm);
     this.effects.update(seconds, moves ? speedAt(run.mm) * METRES * 50 : 0);
-    this.look(x, Boolean(moves), seconds);
+    this.work.update(x, Boolean(moves), this.isCalm, seconds);
+    this.sky.position.copy(this.camera.position);
     this.renderer.render(this.scene, this.camera);
   }
 
@@ -158,6 +167,7 @@ export class Stage {
     this.lastX = x;
     this.tilt += (Math.max(-1, Math.min(1, drift / 11)) - this.tilt) * (1 - Math.exp(-14 * seconds));
     this.runner.root.position.x = x;
+    this.runner.facing = this.work.facing;
     this.runner.show(this.actionOf(scene, metres, now), this.tilt, seconds);
     this.blob.position.set(x, 0.02, 0);
     this.blob.scale.setScalar(Math.max(0.45, 1 - this.runner.height * 0.4));
@@ -173,20 +183,10 @@ export class Stage {
     const run = session?.run;
     if (crashedFor !== null) return { kind: 'stumbling', progress: crashedFor };
     if (hasWon) return { kind: 'cheering', progress: now };
-    if (!run) return { kind: this.isCalm ? 'waiting' : 'running', progress: this.isCalm ? now : metres };
+    if (!run) return { kind: this.isCalm ? 'waiting' : 'greeting', progress: now };
     if (run.isAirborne) return { kind: 'jumping', progress: run.jumpProgress };
     if (run.isLow) return { kind: 'ducking', progress: metres };
     return run.isMoving && isRunning ? { kind: 'running', progress: metres } : { kind: 'waiting', progress: now };
-  }
-
-  /** Stays behind the runner. A wider view at high speed shows more of what comes. */
-  private look(x: number, moves: boolean, seconds: number): void {
-    const { camera } = this;
-    const run = moves ? 1 : 0;
-    this.speed += (run - this.speed) * (1 - Math.exp(-2.5 * seconds));
-    camera.position.set(x * 0.62, VIEW.height, VIEW.back + (this.isCalm ? 0 : this.speed * 0.35));
-    camera.lookAt(x * 0.74, VIEW.lookHeight, -VIEW.lookAhead);
-    this.sky.position.copy(camera.position);
   }
 }
 
