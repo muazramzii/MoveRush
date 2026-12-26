@@ -9,7 +9,7 @@ import { Camera, CameraError } from './pose/camera';
 import { PoseTracker } from './pose/tracker';
 import { Awake } from './ui/awake';
 import { Diagnostics } from './ui/diagnostics';
-import type { Tracking } from './ui/hud';
+import { trackingOf } from './ui/hud';
 import { listenToKeys } from './ui/keys';
 import { Presenter } from './ui/presenter';
 import { AdaptiveQuality } from './view/adaptive';
@@ -18,7 +18,6 @@ import { Stage } from './view/stage';
 import { openWorld, type WorldId } from './view/worlds';
 
 const MOVES = ['', 'left', 'right', 'jump', 'duck'];
-const SLOW_POSES = 14;
 
 const clock = () => performance.now() / 1000;
 
@@ -119,8 +118,7 @@ export class App {
     document.documentElement.classList.toggle('calm', choices.isCalm);
     this.tracker.isMirrored = choices.isMirrored;
     stage.isCalm = stage.effects.isQuiet = choices.isCalm;
-    if (choices.quality === 'auto') this.quality.restart();
-    else stage.setQuality(choices.quality);
+    this.quality.choose(choices.quality);
     this.diagnostics.root.hidden = !choices.hasDiagnostics;
     this.game.isAlwaysRunning = choices.isAlwaysRunning;
     flow.jump = choices.jump;
@@ -220,6 +218,7 @@ export class App {
 
   private playWithKeys(): void {
     this.isOpening = false;
+    this.tracker.interruptLoading();
     this.camera.close();
     this.flow.setCamera(false);
     this.stage.reset();
@@ -264,6 +263,7 @@ export class App {
   private hear(event: GameEvent): void {
     const { game, screens } = this;
     this.feedback.hear(event, game.session?.run, clock());
+    if (event.type === 'phase' && event.phase === 'countdown') this.quality.judgeAgain();
     if (event.type === 'move' && game.input === 'camera' && this.pose) {
       this.diagnostics.moved(MOVES[event.command] ?? '', this.pose.time);
     } else if (event.type === 'count') {
@@ -283,18 +283,12 @@ export class App {
     const now = clock();
     const { game } = this;
     game.update(now);
-    this.screens.update(this.pose, this.tracking(now));
+    this.screens.update(this.pose, trackingOf(game, this.tracker, now));
     const crashedFor = this.feedback.crashedFor(game.session?.run, now);
     const hasWon = game.isRunOver && crashedFor === null;
     this.stage.draw({ session: game.session, crashedFor, isRunning: game.phase === 'playing', hasWon }, now);
     this.diagnostics.drawn(now);
-    if (this.choices.quality === 'auto') this.quality.add((now - this.lastDraw) * 1000);
+    if (this.tracker.state !== 'loading') this.quality.add((now - this.lastDraw) * 1000);
     this.lastDraw = now;
-  }
-
-  private tracking(now: number): Tracking {
-    if (this.game.input === 'keyboard') return 'none';
-    if (this.game.phase === 'lost') return 'lost';
-    return this.tracker.rate.perSecond(now) < SLOW_POSES ? 'slow' : 'good';
   }
 }

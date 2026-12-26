@@ -27,6 +27,8 @@ const PIXELS: Record<Quality, number> = { low: 0.75, medium: 1.25, high: 2 };
 const SHADOWS: Record<Quality, number> = { low: 0, medium: 1024, high: 2048 };
 const DETAIL: Record<Quality, number> = { low: 0.45, medium: 0.8, high: 1 };
 /** The way falls gently at the horizon and swings from side to side while somebody runs. */
+/** Seconds without another choice before the new picture is prepared for a run. */
+const CALM = 0.35;
 const BEND = { down: -0.00042, side: 0.00075, often: 0.011 };
 
 /** The three-dimensional picture. It reads the run and never changes it. */
@@ -53,6 +55,8 @@ export class Stage {
   private wasAirborne = false;
   private lastStep = 0;
   private photographed: number | null = null;
+  /** When to prepare what only appears in a run. Infinity while everything is ready. */
+  private rehearsal = Infinity;
 
   constructor(canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -92,6 +96,7 @@ export class Stage {
     this.air.groundColor.set(weather.groundLight);
     this.air.intensity = weather.ambient;
     paintSky(this.sky, weather);
+    this.rehearsal = this.last + CALM;
   }
 
   setQuality(quality: Quality, pixels = 1): void {
@@ -109,6 +114,7 @@ export class Stage {
       if (node instanceof THREE.Mesh && node.material instanceof THREE.Material) node.material.needsUpdate = true;
     });
     this.resize();
+    this.rehearsal = this.last + CALM;
   }
 
   resize(): void {
@@ -153,7 +159,12 @@ export class Stage {
     air.bend.value.set(this.isCalm ? 0 : Math.sin(metres * BEND.often) * BEND.side, BEND.down);
     this.world?.update(metres, now);
     if (run) this.course?.update(run, mm, now);
-    if (this.course) this.course.root.visible = Boolean(run);
+    const isRehearsal = now > this.rehearsal || (Boolean(run) && this.rehearsal < Infinity);
+    if (isRehearsal) {
+      this.course?.rehearse();
+      this.rehearsal = Infinity;
+    }
+    if (this.course) this.course.root.visible = Boolean(run) || isRehearsal;
     if (run) this.hitboxes.update(run, mm);
     this.effects.update(seconds, moves ? speedAt(run.mm) * METRES * 50 : 0);
     this.work.update(x, Boolean(moves), this.isCalm, seconds);

@@ -44,6 +44,14 @@ export class CourseView {
     }
   }
 
+  /** Makes the next picture draw one of everything without showing any, so that the graphics card has it ready. */
+  rehearse(): void {
+    for (const mesh of [this.coins, ...this.kinds.map(kind => kind.mesh)]) {
+      mesh.setMatrixAt(0, NOTHING);
+      finish(mesh, 1);
+    }
+  }
+
   private drawRows(run: Run, mm: number): void {
     for (const kind of this.kinds) kind.count = 0;
     for (const [index, row] of run.course.rows.entries()) {
@@ -84,6 +92,8 @@ export class CourseView {
     mesh.setMatrixAt(index, this.place.matrix);
   }
 }
+
+const NOTHING = new THREE.Matrix4().makeScale(0, 0, 0);
 
 const rise = (ahead: number) => Math.max(0.001, Math.min(1, (AHEAD - ahead) / RISE));
 

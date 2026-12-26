@@ -1,8 +1,19 @@
+import type { Game } from '../game/game';
+import type { PoseTracker } from '../pose/tracker';
 import { button, el } from './dom';
 import { clock } from './screens';
 import type { Strings } from './strings';
 
 export type Tracking = 'none' | 'good' | 'slow' | 'lost';
+
+/** Fewer poses in a second than this miss quick movements. */
+const SLOW_POSES = 14;
+
+export function trackingOf(game: Game, tracker: PoseTracker, now: number): Tracking {
+  if (game.input === 'keyboard') return 'none';
+  if (game.phase === 'lost') return 'lost';
+  return tracker.rate.perSecond(now) < SLOW_POSES ? 'slow' : 'good';
+}
 
 /** The few things that matter during a run. The middle stays free for the track. */
 export class Hud {

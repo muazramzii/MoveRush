@@ -74,6 +74,15 @@ describe('the tracker', () => {
     return [tracker.state, tracker.processor, SlowWorker.all.length];
   };
 
+  it('stops loading for a run with the keyboard and loads again for the camera', () => {
+    tracker.interruptLoading();
+    expect(tracker.state).toBe('off');
+    tracker.start();
+    ready(SlowWorker.all.at(-1)!);
+    tracker.interruptLoading();
+    expect([tracker.state, SlowWorker.all.length]).toEqual(['ready', 2]);
+  });
+
   it('keeps a fast graphics card without trying anything else', () => {
     expect(answerAll(15, 40)).toEqual(['ready', 'GPU', 1]);
   });
