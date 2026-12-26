@@ -393,9 +393,11 @@ export async function training({ open, out, isWithoutCard }) {
     window.setInterval(() => {
       const cue = document.querySelector('.cue');
       const text = cue && !cue.hidden && cue.dataset.kind === 'now' ? cue.innerText.trim() : '';
-      // People need a moment before they begin.
-      if (text !== last && text) window.setTimeout(() => window.drawn.person.move(moves[text], text === 'Tunduk' ? 1.3 : undefined), 350);
-      if (text !== last && text) window.told.push(text);
+      if (text !== last && moves[text]) {
+        // People need a moment before they begin.
+        window.setTimeout(() => window.drawn.person.move(moves[text], text === 'Tunduk' ? 1.3 : undefined), 350);
+        window.told.push(text);
+      }
       last = text;
     }, 16);
   });

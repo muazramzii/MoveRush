@@ -168,10 +168,11 @@ export class Presenter {
       this.hud.hush();
       return;
     }
-    const cue = cueOf(run);
+    const cue = cueOf(run, game.input);
     const move = cue && MOVES[cue.command];
     const hasKeys = game.input === 'keyboard';
-    this.hud.tell(cue, move ? (hasKeys ? t.play.keys[move.key] : moveName(t, move.body, choices.jump, choices.lanes)) : '', hasKeys);
+    const name = move ? (hasKeys ? t.play.keys[move.key] : moveName(t, move.body, choices.jump, choices.lanes)) : '';
+    this.hud.tell(cue, cue?.command === Command.Duck && run.isLow ? t.play.stayLow : name, hasKeys);
   }
 
   private showSetup(): void {

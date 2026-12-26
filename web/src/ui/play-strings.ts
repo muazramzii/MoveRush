@@ -21,7 +21,9 @@ const ms = {
   good: 'Bagus!',
   later: 'Nanti kita cuba lagi',
   /** What to press, for somebody without a camera. */
-  keys: { left: 'Kiri', right: 'Kanan', jump: 'Lompat', duck: 'Tahan untuk tunduk' }
+  keys: { left: 'Kiri', right: 'Kanan', jump: 'Lompat', duck: 'Tahan untuk tunduk' },
+  /** While the runner is low and a gate is above. */
+  stayLow: 'Kekal rendah'
 };
 
 export type PlayStrings = typeof ms;
@@ -44,7 +46,8 @@ const en: PlayStrings = {
   repeat: 'Train again',
   good: 'Well done!',
   later: 'We will try that again',
-  keys: { left: 'Left', right: 'Right', jump: 'Jump', duck: 'Hold to duck' }
+  keys: { left: 'Left', right: 'Right', jump: 'Jump', duck: 'Hold to duck' },
+  stayLow: 'Stay low'
 };
 
 export const playStrings = { ms, en } as const;
