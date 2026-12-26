@@ -102,7 +102,7 @@ namespace MoveRush.Tests.Motion
         }
 
         [Test]
-        public void RunnerWhoStumblesIsAskedAgain()
+        public void RunnerWhoDoesNotFollowIsAskedAgain()
         {
             var player = new SyntheticPlayer { Walk = Path(0.4, (1, 1f)) };
             var runner = new Runner(player) { Ignores = time => time < 3 };

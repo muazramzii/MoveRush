@@ -42,7 +42,7 @@ namespace MoveRush.Motion.Flow
 
         /// <summary>
         /// Lane of the runner, from minus one to one. The game reports it before every pose, because
-        /// a runner who stumbles ignores requests.
+        /// a paused runner ignores requests.
         /// </summary>
         public int RunnerLane { get; set; }
 
