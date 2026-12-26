@@ -10,4 +10,5 @@ public/pose
 !package-lock.json
 !server.mjs
 !headers.mjs
+!proxy.mjs
 !headers.d.mts

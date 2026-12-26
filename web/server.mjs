@@ -5,6 +5,7 @@ import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { headers } from './headers.mjs';
+import { API, passOn } from './proxy.mjs';
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -36,9 +37,16 @@ const files = new Map(
 );
 files.set('/', files.get('/index.html'));
 
+// Without an address the game runs alone, and its ranked runs say that there is no server.
+const api = process.env.API_URL ? new URL(process.env.API_URL) : null;
+
 const server = createServer((request, response) => {
   for (const [name, value] of Object.entries(headers)) response.setHeader(name, value);
   const address = (request.url ?? '/').split('?')[0];
+  if (api && address.startsWith(API)) {
+    passOn(api, request, response);
+    return;
+  }
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     response.writeHead(405, { Allow: 'GET, HEAD' }).end();
     return;

@@ -20,7 +20,7 @@ RUN apk upgrade --no-cache \
     && rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /opt/yarn-* /usr/local/bin/yarn /usr/local/bin/yarnpkg
 WORKDIR /srv
 COPY --link --from=build /web/dist ./dist
-COPY --link server.mjs headers.mjs package.json ./
+COPY --link server.mjs headers.mjs proxy.mjs package.json ./
 USER 1000:1000
 EXPOSE 8080
 HEALTHCHECK --interval=10s --timeout=3s --start-period=5s --retries=5 \
