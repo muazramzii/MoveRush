@@ -3,7 +3,7 @@ import { Hazard, RULES } from '../sim/rules';
 import type { Run } from '../sim/run';
 import { coinShape, type ObstacleKit } from './obstacles';
 import { AHEAD, BEHIND, laneX, METRES } from './scale';
-import { matt } from './shapes';
+import { matt } from './material';
 
 const COIN_HEIGHT = 0.95;
 const HIGH_COIN_HEIGHT = 2.05;
@@ -21,7 +21,7 @@ export class CourseView {
   private readonly place = new THREE.Object3D();
 
   constructor(kit: ObstacleKit) {
-    const paint = matt();
+    const paint = matt({ dissolves: true });
     const shapes = [...kit.blocks, kit.low, kit.high];
     this.blockKinds = kit.blocks.length;
     this.kinds = shapes.map(shape => ({ mesh: instanced(shape, paint, MOST_OBSTACLES), count: 0 }));
@@ -41,6 +41,15 @@ export class CourseView {
       mesh.geometry.dispose();
       (mesh.material as THREE.Material).dispose();
       mesh.dispose();
+    }
+  }
+
+  /** Makes the next picture draw at least one of everything, unseen if need be, so that the graphics card has it ready. */
+  rehearse(): void {
+    for (const mesh of [this.coins, ...this.kinds.map(kind => kind.mesh)]) {
+      if (mesh.count > 0) continue;
+      mesh.setMatrixAt(0, NOTHING);
+      finish(mesh, 1);
     }
   }
 
@@ -84,6 +93,8 @@ export class CourseView {
     mesh.setMatrixAt(index, this.place.matrix);
   }
 }
+
+const NOTHING = new THREE.Matrix4().makeScale(0, 0, 0);
 
 const rise = (ahead: number) => Math.max(0.001, Math.min(1, (AHEAD - ahead) / RISE));
 

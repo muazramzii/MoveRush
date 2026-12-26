@@ -12,6 +12,7 @@
   --slate: #a9bfba;
   --display: 'Bricolage Grotesque Variable', 'Trebuchet MS', sans-serif;
   --text: 'Inter Variable', 'Segoe UI', sans-serif;
+  --journey: max(calc(var(--u) * 400), 204px);
   --safe-x: max(calc(var(--u) * 96), 20px);
   --safe-y: max(calc(var(--u) * 54), 16px);
 }
@@ -133,56 +134,230 @@ a {
   outline-offset: max(calc(var(--u) * 5), 3px);
 }
 
-/* First screen */
-
-.edge {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
+/* First screen and the choice of a world */
 
 .mark {
-  font: 800 max(calc(var(--u) * 64), 30px) / 1 var(--display);
+  font: 800 max(calc(var(--u) * 60), 26px) / 1 var(--display);
   letter-spacing: -0.03em;
-  color: var(--ink);
 }
 
 .mark b {
   display: inline-block;
-  color: var(--forest);
+  color: var(--lime);
   font-weight: 800;
   transform: skewX(-11deg);
 }
 
-.home {
-  display: grid;
-  grid-template-rows: auto 1fr;
+/* The panel leans like the wordmark. It is solid, because every world has another light behind it. */
+.lead {
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: max(calc(var(--u) * 40), 14px);
+  justify-content: space-between;
+  width: max(calc(var(--u) * 900), 400px);
+  padding: var(--safe-y) max(calc(var(--u) * 200), 70px) var(--safe-y) var(--safe-x);
+  background: var(--forest);
+  clip-path: polygon(0 0, 100% 0, calc(100% - max(var(--u) * 150, 52px)) 100%, 0 100%);
 }
 
-.invite {
-  display: grid;
-  gap: max(calc(var(--u) * 20), 10px);
-  align-self: end;
-  justify-items: stretch;
-  width: max(calc(var(--u) * 560), 270px);
-  max-width: 100%;
+.lead .button:not(.main) {
+  background: var(--ink);
 }
 
-.invite .small,
-.record {
-  padding: max(calc(var(--u) * 14), 8px) max(calc(var(--u) * 20), 12px);
-  border-radius: max(calc(var(--u) * 14), 8px);
-  background: rgb(16 49 59 / 0.82);
+.lead .button:not(.main):hover {
+  background: var(--sea);
+}
+
+.lead > * {
+  flex: none;
+}
+
+.title {
+  display: grid;
+  gap: max(calc(var(--u) * 16), 6px);
+}
+
+.home h1 {
+  font-size: max(calc(var(--u) * 104), 36px);
+  line-height: 0.96;
+}
+
+.where {
+  font: 650 max(calc(var(--u) * 36), 17px) / 1.2 var(--display);
+}
+
+.doors {
+  display: grid;
+  gap: max(calc(var(--u) * 18), 8px);
+}
+
+.lead .small {
   color: var(--ivory);
 }
 
 .record {
-  justify-self: start;
+  display: flex;
+  gap: 0.4em;
+  align-items: center;
+}
+
+.record .coin {
+  font-size: 1.5em;
 }
 
 .record b {
   color: var(--gold);
-  font: 800 1.35em / 1 var(--display);
+  font: 800 1.5em / 1 var(--display);
+}
+
+.corner {
+  position: absolute;
+  top: var(--safe-y);
+  right: var(--safe-x);
+}
+
+.worlds .lead {
+  bottom: var(--journey);
+  justify-content: center;
+  width: max(calc(var(--u) * 980), 420px);
+  clip-path: polygon(0 0, 100% 0, calc(100% - max(var(--u) * 96, 32px)) 100%, 0 100%);
+}
+
+.worlds h1 {
+  font-size: max(calc(var(--u) * 88), 32px);
+}
+
+.worlds .doors {
+  grid-template-columns: 1fr 1fr;
+}
+
+.worlds .doors .main {
+  grid-column: 1 / -1;
+}
+
+.worlds .doors .plain {
+  padding-inline: 0.6em;
+}
+
+/* Stops on a line. The line goes on as far as there are worlds. */
+.journey {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  gap: max(calc(var(--u) * 28), 12px);
+  height: var(--journey);
+  padding: 0 var(--safe-x) max(calc(var(--u) * 40), 14px);
+  overflow: auto hidden;
+  background: var(--ink);
+  list-style: none;
+  scrollbar-width: none;
+}
+
+.journey li {
+  position: relative;
+  flex: none;
+  padding-top: max(calc(var(--u) * 52), 26px);
+}
+
+.journey li::before {
+  position: absolute;
+  top: max(calc(var(--u) * 21), 10px);
+  left: 0;
+  width: calc(100% + max(var(--u) * 28, 12px));
+  height: max(calc(var(--u) * 6), 3px);
+  background: var(--forest);
+  content: '';
+}
+
+.journey li:last-child::before {
+  width: 50%;
+}
+
+.journey li:first-child::before {
+  left: 50%;
+  width: calc(50% + max(var(--u) * 28, 12px));
+}
+
+.journey li:only-child::before {
+  display: none;
+}
+
+.card {
+  display: grid;
+  width: max(calc(var(--u) * 330), 158px);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ivory);
+  font: 500 max(calc(var(--u) * 24), 13px) / 1.35 var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.card::before {
+  position: absolute;
+  top: max(calc(var(--u) * 10), 4px);
+  left: 50%;
+  width: max(calc(var(--u) * 28), 15px);
+  height: max(calc(var(--u) * 28), 15px);
+  border: max(calc(var(--u) * 6), 3px) solid var(--slate);
+  border-radius: 50%;
+  background: var(--ink);
+  transform: translateX(-50%);
+  content: '';
+}
+
+.card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 0.4em;
+  border-radius: max(calc(var(--u) * 14), 8px);
+  filter: saturate(0.75) brightness(0.72);
+}
+
+.card b {
+  font: 750 max(calc(var(--u) * 28), 15px) / 1.2 var(--display);
+  white-space: nowrap;
+}
+
+.card span {
+  color: var(--slate);
+}
+
+.card[aria-pressed='true'] {
+  width: max(calc(var(--u) * 400), 190px);
+}
+
+.card[aria-pressed='true']::before {
+  border-color: var(--lime);
+  background: var(--lime);
+}
+
+.card[aria-pressed='true'] img {
+  filter: none;
+  outline: max(calc(var(--u) * 6), 3px) solid var(--lime);
+}
+
+.card:focus-visible {
+  outline: none;
+}
+
+.card:focus-visible img {
+  outline: max(calc(var(--u) * 6), 3px) solid var(--gold);
+  outline-offset: max(calc(var(--u) * 5), 3px);
+}
+
+/* A column of buttons, as in the challenge */
+
+.invite {
+  display: grid;
+  gap: max(calc(var(--u) * 20), 10px);
+  justify-items: stretch;
+  width: max(calc(var(--u) * 560), 270px);
+  max-width: 100%;
 }
 
 /* Camera and practice */
@@ -735,6 +910,46 @@ legend {
   pointer-events: none;
 }
 
+/* A phone on its side has room for the choice, not for the words about it */
+
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) {
+  :root {
+    --journey: 150px;
+  }
+
+  .home h1 {
+    font-size: 28px;
+  }
+
+  .lead {
+    gap: 8px;
+  }
+
+  .doors {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .doors .main,
+  .doors .small {
+    grid-column: 1 / -1;
+  }
+
+  .doors .button {
+    padding-inline: 0.6em;
+    font-size: 14px;
+  }
+
+  .worlds .advice,
+  .card span {
+    display: none;
+  }
+
+  .card,
+  .card[aria-pressed='true'] {
+    width: 140px;
+  }
+}
+
 /* A window that is taller than wide */
 
 @media (max-aspect-ratio: 1/1) {
@@ -744,6 +959,21 @@ legend {
 
   .invite {
     width: 100%;
+  }
+
+  /* The runner stands in the upper half. */
+  .lead {
+    inset: auto 0 0;
+    gap: max(calc(var(--u) * 36), 14px);
+    width: auto;
+    padding: max(calc(var(--u) * 120), 44px) var(--safe-x) var(--safe-y);
+    clip-path: polygon(0 max(calc(var(--u) * 80), 28px), 100% 0, 100% 100%, 0 100%);
+  }
+
+  .worlds .lead {
+    bottom: var(--journey);
+    width: auto;
+    clip-path: polygon(0 max(calc(var(--u) * 80), 28px), 100% 0, 100% 100%, 0 100%);
   }
 
   #screen > .setup {

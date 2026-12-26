@@ -15,6 +15,8 @@ export interface Weather {
   readonly skyLight: string;
   readonly groundLight: string;
   readonly ambient: number;
+  /** Where the sky glows around a low sun: a direction from the runner. */
+  readonly glow?: { readonly color: string; readonly from: readonly [number, number, number]; readonly strength: number };
 }
 
 /** Everything around the course. It never touches the rules: scenery has no hitboxes. */
@@ -23,7 +25,13 @@ export interface World {
   readonly weather: Weather;
   readonly obstacles: ObstacleColors;
   readonly dust: string;
+  /** Metres from the start to the place that is shown behind the menus. */
+  readonly vista: number;
+  /** The same for the picture on its card. */
+  readonly portrait: number;
   /** Shows the surroundings after so many metres. */
   update(metres: number, time: number): void;
+  /** Leaves out a part of the small things on slow computers. One shows everything. */
+  setDetail?(share: number): void;
   dispose(): void;
 }

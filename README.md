@@ -5,8 +5,12 @@ spot, lean to change lanes, jump, crouch, and collect more coins than everyone e
 
 ![The runner between two obstacles](Documentation/images/run.jpg)
 
-The game runs in the browser. It is under construction: one practice track, one character, no music yet.
+The game runs in the browser. It is under construction: two of eight Malaysian worlds, one character, no music yet.
 [STATUS.md](Documentation/STATUS.md) says what is proven and what is not.
+
+| | |
+| --- | --- |
+| ![Home screen with the runner in front of golden fields](Documentation/images/home.jpg) | ![Choosing between the worlds](Documentation/images/worlds.jpg) |
 
 ## Play
 
@@ -47,7 +51,8 @@ screen.
 | Online client for Unity ([API](Documentation/API_DOCUMENTATION.md#game-client)) | Tested against the running server, no screens | CI |
 | Server with weekly challenge and leaderboards ([Docker](Documentation/DOCKER_DEPLOYMENT.md)) | Tested, runs locally, not public | CI |
 | Keyboard runner in Unity ([details](PHASE2.md)) | Written, never run | Type check only |
-| Malaysian worlds, more characters, music | Not started | — |
+| Two Malaysian worlds, Sawah Sprint and Kampung Express ([how they are made](web/README.md#a-world)) | Played, measured at 60 pictures a second in 1080p | CI for layout and course, by hand for looks and speed |
+| Six more worlds, more characters, music | Not started | — |
 
 ## Open it in Unity
 
@@ -105,6 +110,8 @@ Tests that need Unity run in `Window > General > Test Runner > EditMode`. Result
 [Database](Documentation/DATABASE_ERD.md) ·
 [Audit](Documentation/PROJECT_AUDIT.md) ·
 [Contributing](Documentation/CONTRIBUTING.md) ·
+[Runner study](Documentation/design/runner-genre-study.md) ·
+[Assets](Documentation/assets/ASSET_REGISTER.md) ·
 [Changes](CHANGELOG.md) ·
 [Third-party notices](THIRD_PARTY_NOTICES.md)
 

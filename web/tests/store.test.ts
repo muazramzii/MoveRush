@@ -24,3 +24,23 @@ it('works without any storage and with a damaged one', () => {
   const broken = { getItem: () => '{', setItem: () => undefined } as unknown as Storage;
   for (const storage of [null, broken]) expect(new Store(storage).choices.language).toBe('ms');
 });
+
+it('keeps the best run of each world and the best of all', () => {
+  const store = new Store(storageWith({}));
+  expect(store.finish(10, 500, 'sawah')).toBe(true);
+  expect(store.finish(4, 200, 'kampung')).toBe(false);
+  expect(store.finish(6, 100, 'kampung')).toBe(false);
+  expect(store.finish(6, 90, 'kampung')).toBe(false);
+  expect(store.bestIn('kampung')).toEqual({ coins: 6, score: 100 });
+  expect(store.bestIn('sawah')).toEqual({ coins: 10, score: 500 });
+  expect(store.best).toEqual({ coins: 10, score: 500 });
+});
+
+it('ignores a damaged record of a world', () => {
+  const storage = storageWith({});
+  storage.setItem('moverush.worlds.1', '{"sawah":7,"kampung":{"coins":"many"}}');
+  const store = new Store(storage);
+  expect([store.bestIn('sawah'), store.bestIn('kampung')]).toEqual([null, null]);
+  store.finish(1, 10, 'sawah');
+  expect(store.bestIn('sawah')).toEqual({ coins: 1, score: 10 });
+});

@@ -23,6 +23,29 @@ describe('picture quality that follows the computer', () => {
     expect(watch(() => 33.3)).toEqual(['medium 1', 'low 1', 'medium 1']);
   });
 
+  test('judges again for a run after a slow start of the page', () => {
+    const seen: Level[] = [];
+    const quality = new AdaptiveQuality(level => seen.push(level));
+    quality.restart();
+    for (let i = 0; i < 300; i++) quality.add(45);
+    expect(seen.at(-1)!.quality).toBe('medium');
+    quality.judgeAgain();
+    for (let i = 0; i < 300; i++) quality.add(seen.at(-1)!.quality === 'medium' ? 28 : 16.7);
+    expect(seen.at(-1)!.quality).toBe('low');
+  });
+
+  test('keeps what the player chose', () => {
+    const seen: Level[] = [];
+    const quality = new AdaptiveQuality(level => seen.push(level));
+    quality.choose('high');
+    quality.judgeAgain();
+    for (let i = 0; i < 300; i++) quality.add(90);
+    expect(seen).toEqual([{ quality: 'high', pixels: 1 }]);
+    quality.choose('auto');
+    for (let i = 0; i < 60; i++) quality.add(90);
+    expect(seen.at(-1)!.quality).toBe('low');
+  });
+
   test('ignores the time in the background', () => {
     let i = 0;
     expect(watch(() => (++i % 3 ? 900 : 16.7))).toEqual(['medium 1']);

@@ -23,9 +23,25 @@ flowchart LR
 | `src/sim` | Course, rules, trace of commands. The same as `Simulation` in C# and `simulation` on the server |
 | `src/online` | Account, ranked runs and leaderboards |
 | `src/game` | Phases of a game, settings in the browser |
-| `src/view` | Character, track, obstacles, effects, picture quality |
+| `src/view` | Character, obstacles, effects, cameras, picture quality |
+| `src/view/worlds` | The worlds: one plan each, a shared kit of things to build with, and what draws a plan |
 | `src/ui` | Screens, texts in Malay and English |
 | `e2e` | Browser tests with a drawn person as the camera |
+
+## A world
+
+A world is a plan, for example [`sawah.ts`](src/view/worlds/sawah.ts): colours, light, sky, a list of props and at
+least six segments. A segment says how the ground lies beside the track and where the props stand.
+
+- `route.ts` puts the segments in an endless order. It never shows the same one twice at once.
+- `ground.ts` makes neighbouring segments meet at the same height, the `seam` of the plan.
+- Props of one kind are drawn together, so hundreds of plants cost one draw call.
+- A plan cannot touch the course. Every world has the same obstacles and coins for the same seed.
+
+`tests/worlds.test.ts` checks every plan: at least twelve kinds of props, free lanes, rails wherever the ground beside
+the track is deep. After a new or changed world take its picture for the card with `npm run build`,
+`npm run preview -- --port 4173` and `npm run pictures`. What was made and by whom stands in the
+[asset register](../Documentation/assets/ASSET_REGISTER.md).
 
 ## A release
 

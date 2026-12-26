@@ -62,6 +62,11 @@ export class PoseTracker {
     this.setState('off');
   }
 
+  /** Loading blocks the graphics card for up to a second at a time. A run with the keyboard does without it. */
+  interruptLoading(): void {
+    if (this.state === 'loading') this.stop();
+  }
+
   /** A new picture is in the video element. */
   offer(time: number): void {
     if (this.newest > this.shown && this.isBusy) this.skipped++;

@@ -1,11 +1,14 @@
 import { onlineStrings } from './online-strings';
+import { worldStrings } from './world-strings';
 import type { PlaceIssue } from '../motion/calibrator';
 import type { PracticeMove } from '../motion/flow';
 import type { CameraProblem } from '../pose/camera';
 
 const ms = {
   online: onlineStrings.ms,
+  travel: worldStrings.ms,
   start: 'Mula lari',
+  record: 'Rekod anda',
   keyboard: 'Main dengan papan kekunci',
   settings: 'Tetapan',
   privacy: 'Gambar kamera diproses dalam komputer ini sahaja. Tiada rakaman, tiada muat naik.',
@@ -115,7 +118,9 @@ export type Strings = typeof ms;
 
 const en: Strings = {
   online: onlineStrings.en,
+  travel: worldStrings.en,
   start: 'Start run',
+  record: 'Your record',
   keyboard: 'Play with the keyboard',
   settings: 'Settings',
   privacy: 'Camera pictures are processed on this computer only. Nothing is recorded or uploaded.',

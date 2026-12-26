@@ -7,8 +7,9 @@ const find = (id: string) => document.getElementById(id)!;
 
 const app = new App(find('screen'), find('spoken'), find('world') as HTMLCanvasElement, find('camera') as HTMLVideoElement);
 
-// Loading the model before anybody asks for the camera saves the wait later.
-window.setTimeout(() => app.tracker.start(), 800);
+// Loading the model before anybody asks for the camera saves the wait later. It stops the picture now and then,
+// so it begins as soon as the first picture is drawn and not when a run may start.
+requestAnimationFrame(() => app.tracker.start());
 
 // The browser tests read the measurements here. Nothing leaves the page.
 if (new URLSearchParams(location.search).has('measure')) Object.assign(window, { moverush: app });

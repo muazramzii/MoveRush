@@ -296,6 +296,59 @@ export async function noServer({ open }) {
   await phase(page, 'playing');
 }
 
+/** Each world can be chosen with the keys alone, is remembered and has a record of its own. */
+export async function worlds({ open }) {
+  const page = await open({ choices: { quality: 'low' }, isDrawn: true });
+  const shown = () => page.evaluate(() => window.moverush.store.choices.world);
+  await press(page, 'Pilih dunia');
+  await page.locator('.card img').evaluateAll(all => Promise.all(all.map(image => image.decode())));
+  const cards = await page.locator('.card').count();
+  const seen = new Set();
+  await page.locator('.card').first().focus();
+  for (let i = 0; i < cards; i++) {
+    seen.add(await shown());
+    assert.equal(await page.locator('.card[aria-pressed="true"]').count(), 1);
+    if (i < cards - 1) await page.keyboard.press('ArrowRight');
+  }
+  assert.equal(seen.size, cards);
+  const last = await shown();
+  await page.reload();
+  assert.equal(await shown(), last);
+  await press(page, 'Pilih dunia');
+  await press(page, 'Main dengan papan kekunci');
+  await phase(page, 'playing');
+  await phase(page, 'crashed', 40000);
+  await phase(page, 'result');
+  await press(page, 'Pilih dunia');
+  const coins = await page.evaluate(world => window.moverush.store.bestIn(world).coins, last);
+  await page.locator('.lead .record b').getByText(String(coins), { exact: true }).waitFor();
+  assert.deepEqual(page.problems, []);
+}
+
+/** The scenery never changes the course, so runs in different worlds can be compared. */
+export async function sameCourse({ open }) {
+  const page = await open({ isDrawn: true, choices: { quality: 'low' } });
+  await press(page, 'Pilih dunia');
+  const cards = await page.locator('.card').count();
+  const runs = [];
+  for (let i = 0; i < cards; i++) {
+    await page.locator('.card').nth(i).click();
+    await page.evaluate(() => window.moverush.game.play(4711, 'keyboard', performance.now() / 1000));
+    await phase(page, 'crashed', 40000);
+    runs.push(
+      await page.evaluate(() => {
+        const { tick, mm, coins, score } = window.moverush.game.session.run;
+        return { tick, mm, coins, score };
+      })
+    );
+    await phase(page, 'result');
+    await press(page, 'Pilih dunia');
+  }
+  assert.ok(cards > 1 && runs[0].tick > 0);
+  for (const run of runs) assert.deepEqual(run, runs[0]);
+  assert.deepEqual(page.problems, []);
+}
+
 /** A full board, with the longest names and the own place below it. */
 async function pretendServer(page) {
   const entry = rank => ({ rank, display_name: 'Pelari Paling Pantas'.slice(0, 21 - rank) + 'W'.repeat(rank - 1), coins: 1234 - rank * 17 });
@@ -319,13 +372,17 @@ async function sizes({ open, out }, ...all) {
           .filter(item => {
             const box = item.getBoundingClientRect();
             const scrolls = item.closest('.choices, .panel, .setup, .challenge');
-            return box.left < 0 || box.right > innerWidth + 1 || (!scrolls && (box.top < 0 || box.bottom > innerHeight + 1));
+            const isWide = !item.closest('.journey') && (box.left < 0 || box.right > innerWidth + 1);
+            return isWide || (!scrolls && (box.top < 0 || box.bottom > innerHeight + 1));
           })
           .map(item => item.textContent)
       );
       assert.deepEqual(outside, [], `${name} at ${width}x${height}`);
     };
     await check('home');
+    await press(page, 'Pilih dunia');
+    await check('worlds');
+    await press(page, 'Menu utama');
     await pretendServer(page);
     await press(page, 'Cabaran minggu ini');
     await press(page, 'Log masuk untuk berlari');

@@ -60,16 +60,34 @@ camera, 32 leans, jumps and squats in mixed order through the real model.
 | Target | Result |
 | --- | --- |
 | 25 to 30 poses a second | 30 |
-| 60 pictures a second | 16.6 ms p50, 18.3 ms p99 |
-| Below 100 ms from input to screen, p95 | 38 ms from the camera picture to the drawn answer. **The camera itself and the display are not in it.** They usually add several pictures and could not be measured here |
+| 60 pictures a second | 16.6 ms p50, 18.6 ms p99 |
+| Below 100 ms from input to screen, p95 | 51 ms from the camera picture to the drawn answer. **The camera itself and the display are not in it.** They usually add several pictures and could not be measured here |
 | At least 95% of the movements | 32 of 32, none added |
 
-From the start of a movement to its recognition 294 ms pass (p50). Most of it is the body: a lean needs time to become
+From the start of a movement to its recognition 279 ms pass (p50). Most of it is the body: a lean needs time to become
 a lean.
+
+Measured in the world Sawah Sprint. On the bare practice track before it the drawn answer took 38 ms: the model and
+the picture share one graphics card, and the picture has become richer.
+
+### The picture alone
+
+Frame times during a run with the keyboard, over 300 pictures, in Chrome on Windows with the power supply connected.
+
+| Graphics chip | Size and quality | p50 | p95 | p99 |
+| --- | --- | --- | --- | --- |
+| GTX 1650 Max-Q | 1920 × 1080, high | 16.7 ms | 16.8 ms | 16.9 ms |
+| GTX 1650 Max-Q | 3840 × 2160, high | 16.6 ms | 18.7 ms | 19.1 ms |
+| Intel UHD | 1920 × 1080, low | 16.7 ms | 18 ms | 18.2 ms |
+| Intel UHD | 1920 × 1080, medium | 25.3 ms | 40.9 ms | 57 ms |
+
+"Automatic" starts with medium and judges at every countdown, so the Intel chip ends at low. Loading the pose model
+stops the picture for up to 1.3 seconds at a time. It happens in the first five seconds after the page opens and not
+during a run, unless somebody starts with the keyboard at once.
 
 ### A quarter of an hour
 
-`node e2e/run.mjs longSession` played 84 runs in 15 minutes and looked at the numbers ten times.
+Before the worlds were added, `node e2e/run.mjs longSession` played 84 runs in 15 minutes and looked at the numbers ten times.
 
 | | First look | Last look | Worst |
 | --- | --- | --- | --- |
