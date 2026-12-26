@@ -6,20 +6,22 @@ using MoveRush.Gameplay.Config;
 using MoveRush.Gameplay.Pooling;
 using MoveRush.Gameplay.Run;
 using MoveRush.Gameplay.World;
-using MoveRush.Simulation;
+using MoveRush.Simulation.Arcade;
 using UnityEngine;
 
 namespace MoveRush.Gameplay.Obstacles
 {
     /// <summary>
-    /// Fills streamed tiles with obstacles. Three rules keep the run hard but fair: a row never
-    /// blocks every lane, rows are never closer together than the configured gap, and the opening
-    /// meters of a run stay empty. Density and the unlocked obstacle set follow the difficulty
-    /// tier, so pressure rises with the speed rather than at random.
+    /// Puts the obstacles of <see cref="ObstacleTrack"/> on streamed tiles. The track decides what
+    /// stands where, so that its rules can be tested without the editor. Density and the unlocked
+    /// obstacles follow the distance and not the speed of the moment, which depends on the frame rate.
     /// </summary>
     [DisallowMultipleComponent]
     public class ObstacleSpawner : MonoBehaviour, IRunSystem
     {
+        // Road before and after an obstacle that stays free of coins.
+        private const float CoinMargin = 1.5f;
+
         [Header("Spawn Table")]
         [Tooltip("Obstacles that can be picked, each with its own weight and unlock tier.")]
         [SerializeField] private List<ObstacleDefinition> definitions = new List<ObstacleDefinition>();
@@ -28,12 +30,13 @@ namespace MoveRush.Gameplay.Obstacles
         [Tooltip("Density and fairness tuning.")]
         [SerializeField] private RunnerConfig runnerConfig;
 
-        private readonly ObstacleRowPlanner planner = new ObstacleRowPlanner();
-        private readonly List<int> laneBag = new List<int>(4);
-        private readonly List<ObstacleDefinition> unlocked = new List<ObstacleDefinition>(8);
+        private readonly List<ObstacleBase> prefabs = new List<ObstacleBase>(8);
+        private readonly List<ObstacleKind> kinds = new List<ObstacleKind>(8);
+        private readonly List<PlannedObstacle> planned = new List<PlannedObstacle>(8);
         private IConfigProvider configProvider;
         private IPoolService poolService;
         private IDifficultyService difficulty;
+        private ObstacleTrack obstacleTrack;
 
         /// <summary>Resets before the world generator, which populates the opening tiles in its own reset.</summary>
         public int RunOrder => -5;
@@ -54,20 +57,31 @@ namespace MoveRush.Gameplay.Obstacles
 
             for (int i = 0; i < definitions.Count; i++)
             {
-                if (definitions[i]?.Prefab != null)
+                ObstacleDefinition definition = definitions[i];
+                if (definition == null || definition.Prefab == null)
                 {
-                    poolService?.Prewarm(definitions[i].Prefab, runnerConfig.ObstaclePrewarmCount);
+                    continue;
                 }
+
+                ObstacleBase prefab = definition.Prefab;
+                prefabs.Add(prefab);
+                kinds.Add(new ObstacleKind(
+                    prefab.LengthMeters,
+                    definition.Weight,
+                    definition.MinTier,
+                    prefab.Avoidance != ObstacleAvoidance.Dodge));
+                poolService?.Prewarm(prefab, runnerConfig.ObstaclePrewarmCount);
             }
         }
 
         /// <inheritdoc />
         public void OnRunReset(uint seed)
         {
-            if (runnerConfig != null)
-            {
-                planner.Reset(runnerConfig.SafeStartDistance);
-            }
+            planned.Clear();
+            TrackConfig track = configProvider?.Track;
+            obstacleTrack = track != null && runnerConfig != null
+                ? new ObstacleTrack(GetRules(track), kinds, seed)
+                : null;
         }
 
         /// <inheritdoc />
@@ -75,162 +89,72 @@ namespace MoveRush.Gameplay.Obstacles
         {
         }
 
-        /// <summary>Places obstacle rows on a freshly streamed tile.</summary>
+        /// <summary>Places the obstacles of a freshly streamed tile.</summary>
         /// <param name="tile">Tile being populated.</param>
         /// <param name="tileRunDistance">Distance into the run at which the tile begins.</param>
         public void Populate(RoadTile tile, float tileRunDistance)
         {
-            if (tile == null || !enabled || definitions.Count == 0 || configProvider?.Track == null)
+            if (tile == null || obstacleTrack == null)
             {
                 return;
             }
 
-            TrackConfig track = configProvider.Track;
-            float speed = difficulty?.GetPlannedSpeed(tileRunDistance + tile.Length) ?? 0f;
-            float spacing = ObstacleRowPlanner.GetSpacing(
-                track.TileLength, GetRowsPerTile(), runnerConfig.MinObstacleGap, speed, runnerConfig.MinReactionSeconds);
+            // A long obstacle of the tile before may reach into this one.
+            ReserveRoad(tile, tileRunDistance);
 
-            if (float.IsPositiveInfinity(spacing))
+            // The gap after the last row ends on the next tile, where the run may be faster already.
+            float speed = difficulty?.GetPlannedSpeed(tileRunDistance + (tile.Length * 2f)) ?? 0f;
+            float intensity = difficulty?.GetPlannedIntensity(tileRunDistance) ?? 0f;
+            int tier = difficulty?.GetPlannedTier(tileRunDistance) ?? 0;
+            obstacleTrack.Plan(tileRunDistance, tile.Length, speed, intensity, tier, planned);
+
+            for (int i = 0; i < planned.Count; i++)
             {
-                return;
+                Place(tile, planned[i], tile.StartZ + planned[i].Middle - tileRunDistance);
             }
 
-            while (planner.TryGetRow(tileRunDistance, tile.Length, out float offset))
-            {
-                float rowLength = SpawnRow(tile, tile.StartZ + offset);
-                planner.Advance(spacing * Random.Range(1f, 1f + runnerConfig.RowSpacingJitter), rowLength);
-            }
+            ReserveRoad(tile, tileRunDistance);
         }
 
-        /// <summary>Scales the density target with the current difficulty.</summary>
-        /// <returns>Average number of rows wanted per tile.</returns>
-        private float GetRowsPerTile()
+        private TrackRules GetRules(TrackConfig track)
         {
-            float intensity = difficulty?.NormalizedIntensity ?? 0f;
-            return Mathf.Lerp(runnerConfig.MinRowsPerTile, runnerConfig.MaxRowsPerTile, intensity);
+            return new TrackRules
+            {
+                LaneCount = track.LaneCount,
+                MinFreeLanes = runnerConfig.MinFreeLanes,
+                SafeStart = runnerConfig.SafeStartDistance,
+                MinGap = runnerConfig.MinObstacleGap,
+                ReactionSeconds = runnerConfig.MinReactionSeconds,
+                Jitter = runnerConfig.RowSpacingJitter,
+                MinRowsPerTile = runnerConfig.MinRowsPerTile,
+                MaxRowsPerTile = runnerConfig.MaxRowsPerTile
+            };
         }
 
-        /// <summary>Blocks a random subset of lanes at one position, always leaving a way through.</summary>
-        /// <param name="tile">Tile being populated.</param>
-        /// <param name="z">World Z of the row.</param>
-        /// <returns>Length of the longest obstacle placed, in metres.</returns>
-        private float SpawnRow(RoadTile tile, float z)
+        private void Place(RoadTile tile, PlannedObstacle item, float z)
         {
-            TrackConfig track = configProvider.Track;
-            int laneCount = track.LaneCount;
-            if (laneCount <= 0)
-            {
-                return 0f;
-            }
-
-            int maxBlocked = Mathf.Max(1, laneCount - runnerConfig.MinFreeLanes);
-            int blocked = Random.Range(1, maxBlocked + 1);
-
-            ShuffleLanes(laneCount);
-            RefreshUnlocked();
-
-            if (unlocked.Count == 0)
-            {
-                return 0f;
-            }
-
-            float longest = 0f;
-            for (int i = 0; i < blocked && i < laneBag.Count; i++)
-            {
-                longest = Mathf.Max(longest, SpawnOne(tile, track, laneBag[i], z));
-            }
-
-            return longest;
-        }
-
-        /// <summary>Rents one obstacle, places it and reserves the road it covers.</summary>
-        /// <param name="tile">Tile being populated.</param>
-        /// <param name="track">Track geometry.</param>
-        /// <param name="lane">Lane to block.</param>
-        /// <param name="z">World Z of the row.</param>
-        /// <returns>Length of the obstacle, or zero when nothing was placed.</returns>
-        private float SpawnOne(RoadTile tile, TrackConfig track, int lane, float z)
-        {
-            ObstacleDefinition definition = PickWeighted();
-            if (definition?.Prefab == null)
-            {
-                return 0f;
-            }
-
-            ObstacleBase obstacle = poolService?.Rent(definition.Prefab);
+            ObstacleBase obstacle = poolService?.Rent(prefabs[item.Kind]);
             if (obstacle == null)
             {
-                return 0f;
+                return;
             }
 
+            TrackConfig track = configProvider.Track;
             obstacle.transform.SetParent(tile.ContentRoot, false);
-            obstacle.transform.position = new Vector3(track.GetLaneOffset(lane), track.GroundHeight, z);
+            obstacle.transform.position = new Vector3(track.GetLaneOffset(item.Lane), track.GroundHeight, z);
             obstacle.transform.rotation = Quaternion.identity;
-
-            float half = obstacle.LengthMeters * 0.5f;
             tile.AddContent(obstacle);
-            tile.ReserveLane(lane, z - half - 1.5f, z + half + 1.5f);
-            return obstacle.LengthMeters;
         }
 
-        /// <summary>Rebuilds the list of obstacles unlocked at the current tier.</summary>
-        private void RefreshUnlocked()
+        private void ReserveRoad(RoadTile tile, float tileRunDistance)
         {
-            int tier = difficulty?.Tier ?? 0;
-            unlocked.Clear();
-
-            for (int i = 0; i < definitions.Count; i++)
+            float origin = tile.StartZ - tileRunDistance;
+            for (int i = 0; i < planned.Count; i++)
             {
-                if (definitions[i] != null && definitions[i].IsUnlocked(tier))
-                {
-                    unlocked.Add(definitions[i]);
-                }
-            }
-        }
-
-        /// <summary>Picks an unlocked obstacle using the configured weights.</summary>
-        /// <returns>The chosen definition, or null when none is unlocked.</returns>
-        private ObstacleDefinition PickWeighted()
-        {
-            float total = 0f;
-            for (int i = 0; i < unlocked.Count; i++)
-            {
-                total += Mathf.Max(0f, unlocked[i].Weight);
-            }
-
-            if (total <= 0f)
-            {
-                return unlocked.Count > 0 ? unlocked[0] : null;
-            }
-
-            float roll = Random.value * total;
-
-            for (int i = 0; i < unlocked.Count; i++)
-            {
-                roll -= Mathf.Max(0f, unlocked[i].Weight);
-                if (roll <= 0f)
-                {
-                    return unlocked[i];
-                }
-            }
-
-            return unlocked[unlocked.Count - 1];
-        }
-
-        /// <summary>Shuffles the lane order so the blocked lanes differ from row to row.</summary>
-        /// <param name="laneCount">Number of lanes on the track.</param>
-        private void ShuffleLanes(int laneCount)
-        {
-            laneBag.Clear();
-            for (int i = 0; i < laneCount; i++)
-            {
-                laneBag.Add(i);
-            }
-
-            for (int i = laneBag.Count - 1; i > 0; i--)
-            {
-                int swap = Random.Range(0, i + 1);
-                (laneBag[i], laneBag[swap]) = (laneBag[swap], laneBag[i]);
+                tile.ReserveLane(
+                    planned[i].Lane,
+                    origin + planned[i].Start - CoinMargin,
+                    origin + planned[i].End + CoinMargin);
             }
         }
     }
