@@ -3,16 +3,16 @@ import { randomFrom } from '../random';
 import { ball, build, type Part } from '../shapes';
 import type { WorldPlan } from './plan';
 
-/** Soft white heaps that drift very slowly. */
-export function cloudShape({ color, count }: WorldPlan['clouds'], seed: number): THREE.BufferGeometry {
+/** Soft white heaps that drift very slowly, high up or as mist between the hills. */
+export function cloudShape({ color, count }: WorldPlan['clouds'], seed: number, isMist = false): THREE.BufferGeometry {
   const next = randomFrom(seed);
   const parts: Part[] = [];
   for (let i = 0; i < count; i++) {
     const angle = -Math.PI * (0.12 + (0.76 * (i + next() * 0.7)) / count);
     const far = 165 + next() * 30;
     const [x, z] = [Math.cos(angle) * far, Math.sin(angle) * far];
-    const height = 34 + next() * 42;
-    const size = 5 + next() * 6;
+    const height = isMist ? 1 + next() * 7 : 34 + next() * 42;
+    const size = (isMist ? 7 : 5) + next() * 6;
     const puffs = 5 + Math.floor(next() * 4);
     for (let k = 0; k < puffs; k++) {
       const share = (k + 0.5) / puffs - 0.5;
@@ -23,7 +23,7 @@ export function cloudShape({ color, count }: WorldPlan['clouds'], seed: number):
         shape: ball(radius, 12),
         color,
         at: [x - Math.sin(angle) * shift, height + radius * 0.45, z + Math.cos(angle) * shift],
-        scale: [1, 0.62, 1]
+        scale: [1, isMist ? 0.3 : 0.62, 1]
       });
     }
   }

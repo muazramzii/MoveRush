@@ -1,8 +1,9 @@
 import * as THREE from 'three';
-import { air, matt } from '../material';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { air, follow, matt } from '../material';
 import { AHEAD, BEHIND } from '../scale';
 import type { World } from '../world';
-import { Ground } from './ground';
+import { footOf, Ground } from './ground';
 import type { Prop, SegmentPlan, Spot, WorldPlan } from './plan';
 import { spotsOf } from './placer';
 import { Route } from './route';
@@ -34,6 +35,7 @@ export class Scenery implements World {
   private readonly water: Water | null;
   private readonly clouds: THREE.Mesh;
   private readonly shapes = new Map<string, THREE.BufferGeometry>();
+  private readonly lights = new Map<string, THREE.Mesh>();
   private readonly paints = new Map<number, THREE.MeshStandardMaterial>();
   private readonly dense: Dense[] = [];
   private readonly soil = matt({ roughness: 1 });
@@ -55,7 +57,9 @@ export class Scenery implements World {
     );
     // Painted in the colours of the haze already, so no light and no fog changes them.
     const far = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false, toneMapped: false, side: THREE.DoubleSide });
-    this.clouds = new THREE.Mesh(cloudShape(plan.clouds, 9), far);
+    const heaps = [cloudShape(plan.clouds, 9), ...(plan.mist ? [cloudShape(plan.mist, 10, true)] : [])];
+    this.clouds = new THREE.Mesh(mergeGeometries(heaps), far);
+    heaps.forEach(shape => shape.dispose());
     const horizon = new THREE.Mesh(plan.horizon(), far);
     horizon.frustumCulled = this.clouds.frustumCulled = false;
     this.root.add(this.track.root, horizon, this.clouds, ...this.segments);
@@ -104,12 +108,23 @@ export class Scenery implements World {
     for (const [name, spots] of kinds) {
       const prop = plan.props[name];
       if (!prop) throw new Error(`${plan.id}/${segment.name} has no prop called ${name}`);
-      group.add(this.instances(name, prop, spots, ground));
+      const things = this.instances(name, prop, spots, (x, along) => footOf(prop, ground, plan.water, x, along));
+      group.add(things);
+      if (prop.lights) group.add(this.shine(name, prop.lights, prop.traffic, things));
     }
     return group;
   }
 
-  private instances(name: string, prop: Prop, spots: readonly Spot[], ground: Ground): THREE.InstancedMesh {
+  /** Stands wherever the things stand, but no shadow and no evening makes it darker. */
+  private shine(name: string, shape: () => THREE.BufferGeometry, drift: Prop['traffic'], things: THREE.InstancedMesh): THREE.InstancedMesh {
+    const first = this.lights.get(name) ?? new THREE.Mesh(shape(), follow(new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, side: THREE.DoubleSide }), drift ? { drift } : {}));
+    this.lights.set(name, first);
+    const mesh = new THREE.InstancedMesh(first.geometry, first.material, things.count);
+    mesh.instanceMatrix.copy(things.instanceMatrix);
+    return mesh;
+  }
+
+  private instances(name: string, prop: Prop, spots: readonly Spot[], footAt: (x: number, along: number) => number): THREE.InstancedMesh {
     const shape = this.shapes.get(name) ?? prop.shape();
     this.shapes.set(name, shape);
     const sway = prop.sway ?? 0;
@@ -120,7 +135,7 @@ export class Scenery implements World {
     // Dense props are mixed, so that a part of them still covers the whole field.
     const order = prop.isDense ? spots.map((spot, i) => ({ spot, key: (i * 7919) % spots.length })).sort((a, b) => a.key - b.key).map(({ spot }) => spot) : spots;
     order.forEach(({ x, along, turn, size }, i) => {
-      place.position.set(x, prop.isLevel ? 0 : ground.heightAt(x, along), -along);
+      place.position.set(x, footAt(x, along), -along);
       place.rotation.y = turn;
       place.scale.setScalar(size);
       place.updateMatrix();

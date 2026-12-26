@@ -3,13 +3,15 @@ import type * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { HURDLE_HEIGHT } from '../src/view/obstacles';
 import { AHEAD, BEHIND } from '../src/view/scale';
-import { Ground, TRACK } from '../src/view/worlds/ground';
+import { footOf, Ground, TRACK } from '../src/view/worlds/ground';
 import { PLANS, WORLD_IDS } from '../src/view/worlds';
 import { spotsOf } from '../src/view/worlds/placer';
 import { APART } from '../src/view/worlds/route';
 
 /** The camera is 3.5 metres high. Nothing above the track may come down to it. */
 const HEADROOM = 4.2;
+/** What keeps a runner from falling off a bridge. */
+const RAILS = ['railing', 'ropes'];
 
 describe.each(WORLD_IDS)('the world %s', id => {
   const plan = PLANS[id];
@@ -44,7 +46,7 @@ describe.each(WORLD_IDS)('the world %s', id => {
   it('keeps the lanes free, so that whatever stands on them is an obstacle', () => {
     for (const { segment, spots: places, ground } of spots) {
       for (const { prop, x, along, turn, size } of places) {
-        const height = plan.props[prop]!.isLevel ? 0 : ground.heightAt(x, along);
+        const height = footOf(plan.props[prop]!, ground, plan.water, x, along);
         const place = shapes.get(prop)!.getAttribute('position') as THREE.BufferAttribute;
         for (let i = 0; i < place.count; i++) {
           const across = x + size * (place.getX(i) * Math.cos(turn) + place.getZ(i) * Math.sin(turn));
@@ -59,7 +61,7 @@ describe.each(WORLD_IDS)('the world %s', id => {
   it('has a fence or a rail wherever the ground beside the track is deep', () => {
     for (const { segment, spots: places, ground } of spots) {
       for (const side of [-1, 1]) {
-        const rails = places.filter(({ prop, x }) => prop === 'railing' && Math.sign(x) === side);
+        const rails = places.filter(({ prop, x }) => RAILS.includes(prop) && Math.sign(x) === side);
         for (let along = 0; along <= segment.length; along += 1) {
           const isDeep = ground.heightAt(side * 3.9, along) < -HURDLE_HEIGHT;
           if (isDeep) expect(rails.some(rail => Math.abs(rail.along - along) <= 1.6), `${segment.name} at ${along}`).toBe(true);

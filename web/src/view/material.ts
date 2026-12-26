@@ -42,22 +42,24 @@ export interface Following {
   readonly sway?: number;
   /** Dissolves close to the camera. */
   readonly dissolves?: boolean;
+  /** Moves along z: metres in a second, and after how many metres the pattern repeats. */
+  readonly drift?: readonly [speed: number, every: number];
 }
 
-export interface MattOptions extends THREE.MeshStandardMaterialParameters, Following {}
+export interface MattOptions extends THREE.MeshStandardMaterialParameters, Omit<Following, 'drift'> {}
 
 /** Makes a material follow the bend of the way, and the wind if it is asked for. */
-export function follow<T extends THREE.Material>(material: T, { sway = 0, dissolves = false }: Following = {}): T {
+export function follow<T extends THREE.Material>(material: T, { sway = 0, dissolves = false, drift }: Following = {}): T {
   material.onBeforeCompile = shader => {
-    Object.assign(shader.uniforms, { bend: air.bend, time: air.time, sway: { value: sway } });
-    shader.vertexShader = `uniform vec2 bend;\nuniform float time;\nuniform float sway;\n${shader.vertexShader}`
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\n${sway > 0 ? SWAY : ''}`)
+    Object.assign(shader.uniforms, { bend: air.bend, time: air.time, sway: { value: sway }, drift: { value: new THREE.Vector2(...(drift ?? [0, 1])) } });
+    shader.vertexShader = `uniform vec2 bend;\nuniform float time;\nuniform float sway;\nuniform vec2 drift;\n${shader.vertexShader}`
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\n${sway > 0 ? SWAY : ''}${drift ? 'transformed.z += mod(time * drift.x, drift.y);' : ''}`)
       .replace('#include <project_vertex>', `#include <project_vertex>\n${BEND}`);
     // Leaves are as bright from below as from above.
     if (sway > 0) shader.fragmentShader = shader.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nnormal *= faceDirection;');
     if (dissolves) shader.fragmentShader = shader.fragmentShader.replace('#include <clipping_planes_fragment>', DISSOLVE);
   };
-  material.customProgramCacheKey = () => `follow${sway > 0 ? '-sway' : ''}${dissolves ? '-dissolve' : ''}`;
+  material.customProgramCacheKey = () => `follow${sway > 0 ? '-sway' : ''}${dissolves ? '-dissolve' : ''}${drift ? '-drift' : ''}`;
   return material;
 }
 

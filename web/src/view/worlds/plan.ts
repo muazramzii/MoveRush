@@ -14,6 +14,12 @@ export interface Prop {
   readonly isDense?: boolean;
   /** Stands at the height of the track and not on the ground, like the sides of a bridge. */
   readonly isLevel?: boolean;
+  /** Lies on the water, and so many metres deep in it. */
+  readonly floats?: number;
+  /** Parts that shine by themselves, like windows at dusk. */
+  readonly lights?: () => THREE.BufferGeometry;
+  /** The lights move along the prop: metres in a second, and after how many metres they repeat. */
+  readonly traffic?: readonly [speed: number, every: number];
 }
 
 /** A point of the ground beside the track: metres from the middle of the track, height, colour. */
@@ -70,6 +76,7 @@ export interface WorldPlan {
   /** The same for the picture on the card of the world, which looks straight ahead. */
   readonly portrait: number;
   readonly track: TrackLook;
+  /** Metres below the track. */
   readonly water: { readonly level: number; readonly deep: string; readonly shine: string } | null;
   readonly props: Readonly<Record<string, Prop>>;
   /** The ground at both ends of every segment, so that any two fit together. */
@@ -79,4 +86,6 @@ export interface WorldPlan {
   /** Far shapes that never come closer. */
   readonly horizon: () => THREE.BufferGeometry;
   readonly clouds: { readonly color: string; readonly count: number };
+  /** Banks of mist that lie between the hills. */
+  readonly mist?: { readonly color: string; readonly count: number };
 }
