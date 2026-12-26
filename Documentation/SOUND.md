@@ -13,10 +13,20 @@ mark is the rhythm of its first bar.
 | Home | 100 | D major | Mallets and plucked strings, soft hand drums |
 | Sawah Sprint | 128 | D major | Plucked strings over a straight electronic beat |
 | Kampung Express | 130 | G major | Mallets, bamboo and hand drums, with a tune of its own |
+| Metro Rush | 134 | E major | Synthetic plucks and a bass that never rests |
+| Heritage Dash | 126 | F major | Plucked strings, hand drums and synthetic horns |
+| Coastal Rush | 129 | F sharp major | Glassy tones and a long pipe over light hand drums |
+| Borneo Adventure | 130 | C major | Mallets and pieces of wood that talk to each other |
+| Penang Street Run | 132 | E flat major | Struck funk strings between the beats, horns that answer |
+| Sarawak River Trail | 127 | D major | A long lute with wooden bars, light beat |
 
 A song is data: chords, patterns and lines of notes (`score.ts`, `songs/`). The instruments and drums are formulas
-(`instruments.ts`, `drums.ts`). Bamboo, mallets and hand drums give a colour of the region. No traditional piece,
-sacred music or recording was used, and the melodies were composed from scratch.
+(`instruments.ts`, `drums.ts`). Bamboo, mallets, hand drums and the lute give a colour of the region. The lute is a new
+sound made from sine waves and not a copy of a sape. No traditional piece, sacred music or recording was used, and the
+melodies were composed from scratch.
+
+The sound of a place is made in the same way: wind, insects, calls of birds that do not exist, a soft wave every six
+seconds, running water, or the hum of a far city (`ambience.ts`).
 
 ## What is heard when
 
