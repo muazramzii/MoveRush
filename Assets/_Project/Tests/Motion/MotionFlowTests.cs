@@ -119,8 +119,8 @@ namespace MoveRush.Tests.Motion
             var timer = new StartTimer();
             timer.Start(10, 3f);
             Assert.That(timer.Left, Is.EqualTo(3f));
-            Assert.That(timer.IsOver(12), Is.False);
-            Assert.That(timer.Left, Is.EqualTo(1f));
+            Assert.That(timer.IsOver(12.75), Is.False);
+            Assert.That(timer.Left, Is.EqualTo(0.25f));
             Assert.That(timer.IsOver(13.5), Is.True);
             Assert.That(timer.Left, Is.Zero);
         }

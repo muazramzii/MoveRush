@@ -117,17 +117,36 @@ namespace MoveRush.Tests.Motion
         }
 
         [Test]
+        public void HandsRaisedOutsideThePictureDoNothing()
+        {
+            var player = new SyntheticPlayer
+            {
+                Hidden = time => time > 1 && time < 3,
+                Arms = Both(2, 3, 0.8f)
+            };
+            MotionSession session = Play(player, 4.5);
+            Assert.That(session.Interpreter.IsReady, Is.True);
+            Assert.That(session.Until(7).Gestures, Is.Empty);
+        }
+
+        [Test]
         public void OnlyTheChosenWayCounts([Values] JumpStyle chosen)
         {
             var player = new SyntheticPlayer
             {
-                // The deep landing is no crouch, whether the hop counts or not.
-                Hop = SyntheticPlayer.Jump(1, 0.5f, 0.25f, 0.55f),
+                Hop = SyntheticPlayer.Jump(1, 0.5f),
                 Arms = Both(4, 0.2, 0.8f)
             };
             MotionSession session = Play(player, 6, style: chosen);
             Assert.That(session.Gestures, Is.EqualTo(new[] { Jump }));
             Assert.That(session.Seen[0].Time, chosen == JumpStyle.Hop ? Is.LessThan(2) : Is.GreaterThan(4));
+        }
+
+        [Test]
+        public void LandingFromAHopThatDoesNotCountIsNoCrouch([ValueSource(nameof(FrameRates))] double rate)
+        {
+            var player = new SyntheticPlayer { Hop = SyntheticPlayer.Jump(1, 0.5f, 0.25f, 0.7f) };
+            Assert.That(Play(player, 4, rate).Gestures, Is.Empty);
         }
 
         [Test]
