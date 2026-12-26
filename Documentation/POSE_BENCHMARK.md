@@ -1,0 +1,69 @@
+# Choosing the pose model
+
+Measured on 26 December 2026 on one laptop: Intel i5-11400H, NVIDIA GTX 1650 Max-Q, Intel UHD, 24 GB, Windows 11,
+Chrome 159. **The player in all of it is a drawn figure.** Nobody stood in front of a camera, so these
+numbers compare the models. They do not promise how well real players are recognised.
+
+## Why
+
+A recording of the earlier test page showed 7 to 10 poses a second and 90 to 138 ms for the model, on the
+processor. Movements arrived late or not at all.
+
+## Speed
+
+Every model ran in a worker in the same page and saw the same film, 640 × 360 at 30 pictures a second for 20
+seconds. The time runs from the moment the page had a picture to the moment it had the pose.
+
+| Model | Runs on | Time p50 / p95 | Poses a second |
+| --- | --- | --- | --- |
+| **MediaPipe Pose Landmarker Lite** | GTX 1650, WebGL | 16.5 / 29.0 ms | 30 |
+| MediaPipe Pose Landmarker Full | GTX 1650, WebGL | 18.6 / 31.2 ms | 30 |
+| MoveNet Lightning | GTX 1650, WebGL | 17.8 / 27.0 ms | 30 |
+| MoveNet Lightning | GTX 1650, WebGPU | 14.5 / 21.5 ms | 30 |
+| MoveNet Thunder | GTX 1650, WebGL | 19.6 / 24.9 ms | 30 |
+| MediaPipe Pose Landmarker Lite | Intel UHD, WebGL | 25.3 / 30.5 ms | 30 |
+| MoveNet Lightning | Intel UHD, WebGL | 24.3 / 48.5 ms | 29 |
+| MoveNet Thunder | Intel UHD, WebGL | 80.4 / 105.0 ms | 15 |
+| MediaPipe Pose Landmarker Lite | Processor | 58.0 / 77.1 ms | 24 |
+| Earlier: two BlazePose networks, two looks a picture | Processor, outside the browser | 47.9 / 69.2 ms | — |
+
+The film had 30 pictures a second, so 30 is the most that any model could reach.
+
+The first look takes between 0.3 and 18.6 seconds, because the graphics card has to compile the model. The
+game does this while the menu is open.
+
+## Accuracy
+
+The place of each joint in 1,680 drawn pictures is known. The table shows how far the answers scatter, in lengths
+of the upper body (p50 / p95).
+
+| Model | Hips | Ankles | Movements found, of 9 |
+| --- | --- | --- | --- |
+| **MediaPipe Lite** | 0.017 / 0.087 | 0.022 / 0.095 | 9, none added |
+| MediaPipe Full | like Lite | like Lite | 9, none added |
+| MoveNet Lightning | — | 0.17 / 0.53 | The calibration refused the player. With looser limits 0 to 8 |
+| MoveNet Thunder | like Lite | 0.055 to 0.08 / 0.24 | The calibration refused the player. With looser limits 9, but marching was seen only half of the time |
+
+MoveNet gives low confidence to a drawn figure. With people it may do better, and that was not measured. A single
+real photograph, moved about, gave the same order but is weak evidence: it shows one unusual yoga pose.
+
+## Decision
+
+MediaPipe Pose Landmarker Lite on the graphics card. It is as fast as the fastest here, keeps the ankles, and
+still works on the small Intel card. MoveNet Lightning on WebGPU is 2 ms faster, which nobody sees.
+
+## In the finished game
+
+One run of `node e2e/run.mjs measureMovements`: the game in 1920 × 1080, the drawn player marching in front of the
+camera, 32 leans, jumps and squats in mixed order through the real model.
+
+| Target | Result |
+| --- | --- |
+| 25 to 30 poses a second | 30 |
+| 60 pictures a second | 16.6 ms p50, 18.3 ms p99 |
+| Below 100 ms from input to screen, p95 | 35 ms from the camera picture to the drawn answer. **The camera itself and the display are not in it.** They usually add several pictures and could not be measured here |
+| At least 95% of the movements | 32 of 32, none added |
+
+From the start of a movement to its recognition 271 ms pass (p50). Most of it is the body: a lean needs time to become
+a lean.
+
