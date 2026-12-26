@@ -24,6 +24,7 @@ export class Scenery implements World {
   readonly root = new THREE.Group();
   readonly weather: World['weather'];
   readonly obstacles: World['obstacles'];
+  readonly blocks: World['blocks'];
   readonly dust: string;
   readonly vista: number;
   readonly portrait: number;
@@ -40,6 +41,7 @@ export class Scenery implements World {
   constructor(plan: WorldPlan, seed: number) {
     this.weather = plan.weather;
     this.obstacles = plan.obstacles;
+    this.blocks = plan.blocks;
     this.dust = plan.dust;
     this.vista = plan.vista;
     this.portrait = plan.portrait;

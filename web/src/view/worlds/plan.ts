@@ -1,5 +1,5 @@
 import type * as THREE from 'three';
-import type { ObstacleColors } from '../obstacles';
+import type { BlockKind, ObstacleColors } from '../obstacles';
 import type { Weather } from '../world';
 
 export const WORLD_IDS = ['sawah', 'kampung'] as const;
@@ -63,6 +63,7 @@ export interface WorldPlan {
   readonly id: WorldId;
   readonly weather: Weather;
   readonly obstacles: ObstacleColors;
+  readonly blocks: readonly BlockKind[];
   readonly dust: string;
   /** Metres from the start to the best view behind the menus, where the runner stands in front of the right side. */
   readonly vista: number;

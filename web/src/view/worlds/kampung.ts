@@ -62,6 +62,7 @@ export const kampung: WorldPlan = {
     glow: { color: '#ffffff', from: [-0.45, 0.5, -1], strength: 0.55 }
   },
   obstacles: { frame: '#3c2f2a', body: '#2b5f8a', cover: '#fff0d1', warning: '#f0573d', light: '#e0a860' },
+  blocks: ['cart', 'crates'],
   dust: '#e6cda0',
   vista: 4,
   portrait: 6,

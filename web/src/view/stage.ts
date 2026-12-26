@@ -86,7 +86,7 @@ export class Stage {
     if (this.course) this.scene.remove(this.course.root);
     this.world = world;
     world.setDetail?.(DETAIL[this.quality]);
-    this.course = new CourseView(obstacleKit(world.obstacles));
+    this.course = new CourseView(obstacleKit(world.obstacles, world.blocks));
     const { weather } = world;
     this.scene.add(world.root, this.course.root);
     this.scene.fog = new THREE.Fog(weather.fog, weather.fogFrom, weather.fogTo);

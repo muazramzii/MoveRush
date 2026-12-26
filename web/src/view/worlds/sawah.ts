@@ -83,6 +83,7 @@ export const sawah: WorldPlan = {
     glow: { color: '#fff3c9', from: [0.34, 0.2, -1], strength: 0.95 }
   },
   obstacles: { frame: '#5b4030', body: '#1f6f78', cover: '#fff1cf', warning: '#f0573d', light: '#d9a94f' },
+  blocks: ['cart', 'crates'],
   dust: '#ead09a',
   vista: 74,
   portrait: 74,
