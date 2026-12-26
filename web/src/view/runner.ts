@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { blend, cheering, ducking, jumping, running, stumbling, waiting, type BodyPose } from './poses';
-import { ball, box, build, limb, matt, rod, type Part } from './shapes';
+import { ball, box, build, cut, limb, matt, rod, type Part } from './shapes';
 
 export interface Outfit {
   readonly skin: string;
@@ -212,6 +212,10 @@ function poseOf(kind: Action['kind'], progress: number): BodyPose {
 }
 
 /** A loose jacket: narrow at the waist, wide at the shoulders, flat from front to back, with a diagonal panel. */
+/** Half the width of the diagonal line on the jacket. */
+const SASH = 0.02;
+const acrossJacket = (x: number, y: number) => y - 0.24 + x * 1.05;
+
 function jacketShape(outfit: Outfit): THREE.BufferGeometry {
   const outline = [
     [0.0001, -0.05],
@@ -228,19 +232,19 @@ function jacketShape(outfit: Outfit): THREE.BufferGeometry {
     [0.0001, 0.5]
   ] as const;
   const smooth = new THREE.SplineCurve(outline.map(([x, y]) => new THREE.Vector2(x, y))).getPoints(44);
-  const shape = new THREE.LatheGeometry(smooth, 40).toNonIndexed();
+  let shape: THREE.BufferGeometry = new THREE.LatheGeometry(smooth, 40).toNonIndexed();
   shape.scale(1, 1, 0.68);
+  for (const line of [-SASH, SASH]) shape = cut(shape, (x, y) => acrossJacket(x, y) - line);
   const place = shape.getAttribute('position');
   const colors = new Float32Array(place.count * 3);
   const base = new THREE.Color(outfit.jacket);
   const panel = new THREE.Color(outfit.panel);
   const trim = new THREE.Color(outfit.shoes);
   for (let i = 0; i < place.count; i += 3) {
-    // Whole triangles get one colour, so the edge of the panel stays sharp.
     const x = (place.getX(i) + place.getX(i + 1) + place.getX(i + 2)) / 3;
     const y = (place.getY(i) + place.getY(i + 1) + place.getY(i + 2)) / 3;
-    const across = y - 0.24 + x * 1.05;
-    const color = y < -0.02 ? panel : Math.abs(across) < 0.018 ? trim : across < 0 ? panel : base;
+    const across = acrossJacket(x, y);
+    const color = Math.abs(across) < SASH ? trim : across < 0 ? panel : base;
     for (let k = 0; k < 3; k++) colors.set([color.r, color.g, color.b], (i + k) * 3);
   }
   shape.setAttribute('color', new THREE.BufferAttribute(colors, 3));

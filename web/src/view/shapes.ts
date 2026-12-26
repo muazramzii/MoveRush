@@ -41,6 +41,40 @@ export function build(parts: readonly Part[]): THREE.BufferGeometry {
   return whole;
 }
 
+/** Distance to an edge between two colours: negative on one side, positive on the other. */
+export type Edge = (x: number, y: number, z: number) => number;
+
+/** Splits the triangles that cross an edge, so that each can have one colour and the edge is a clean line. */
+export function cut(shape: THREE.BufferGeometry, edge: Edge): THREE.BufferGeometry {
+  const place = shape.getAttribute('position');
+  const normal = shape.getAttribute('normal');
+  const kept: number[] = [];
+  for (let i = 0; i < place.count; i += 3) {
+    const corners = [i, i + 1, i + 2].map(k => {
+      const at = [place.getX(k), place.getY(k), place.getZ(k)] as const;
+      return { values: [...at, normal.getX(k), normal.getY(k), normal.getZ(k)], side: edge(...at) };
+    });
+    for (const sign of [-1, 1]) {
+      const outline: number[][] = [];
+      corners.forEach((from, k) => {
+        const to = corners[(k + 1) % 3]!;
+        if (from.side * sign >= 0) outline.push(from.values);
+        if (from.side * to.side >= 0) return;
+        const share = from.side / (from.side - to.side);
+        outline.push(from.values.map((value, n) => value + (to.values[n]! - value) * share));
+      });
+      if (sign > 0 && corners.every(corner => corner.side === 0)) continue;
+      for (let k = 1; k + 1 < outline.length; k++) kept.push(...outline[0]!, ...outline[k]!, ...outline[k + 1]!);
+    }
+  }
+  const parts = new THREE.BufferGeometry();
+  const column = (offset: number) => kept.filter((_, i) => i % 6 >= offset && i % 6 < offset + 3);
+  parts.setAttribute('position', new THREE.Float32BufferAttribute(column(0), 3));
+  parts.setAttribute('normal', new THREE.Float32BufferAttribute(column(3), 3));
+  shape.dispose();
+  return parts;
+}
+
 export const box = (width: number, height: number, depth: number, radius = 0.05) =>
   new RoundedBoxGeometry(width, height, depth, 2, Math.min(radius, width / 2, height / 2, depth / 2));
 
