@@ -144,6 +144,7 @@ namespace MoveRush.Network.Runs
                 RunCommand.Right => "lane_right",
                 RunCommand.Jump => "jump",
                 RunCommand.Slide => "slide",
+                RunCommand.SlideEnd => "slide_end",
                 RunCommand.PaceStart => "pace_start",
                 RunCommand.PaceStop => "pace_stop",
                 _ => throw new ArgumentOutOfRangeException(nameof(command))

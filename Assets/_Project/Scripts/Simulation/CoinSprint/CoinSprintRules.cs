@@ -1,18 +1,18 @@
 namespace MoveRush.Simulation.CoinSprint
 {
     /// <summary>
-    /// Ruleset version 1. Every number is an integer in ticks or millimetres so the client and the
+    /// Ruleset version 2. Every number is an integer in ticks or millimetres so the client and the
     /// server agree bit for bit. Changing any value here requires a new <see cref="Version"/>.
     /// </summary>
     public static class CoinSprintRules
     {
         /// <summary>Identifies this exact set of numbers and generation steps.</summary>
-        public const int Version = 1;
+        public const int Version = 2;
 
         /// <summary>Simulation steps per second.</summary>
         public const int TickRate = 50;
 
-        /// <summary>Length of a run: 120 seconds. The clock never stops, not even when standing still.</summary>
+        /// <summary>Longest run: 120 seconds. The clock runs on while the runner stands still.</summary>
         public const int DurationTicks = 120 * TickRate;
 
         /// <summary>Number of lanes.</summary>
@@ -26,15 +26,6 @@ namespace MoveRush.Simulation.CoinSprint
 
         /// <summary>Ticks a jump keeps the runner off the ground.</summary>
         public const int JumpTicks = 36;
-
-        /// <summary>Ticks a slide lasts.</summary>
-        public const int SlideTicks = 40;
-
-        /// <summary>Ticks after a jump or a slide before the next one is accepted.</summary>
-        public const int RecoveryTicks = 5;
-
-        /// <summary>Ticks without progress after a hit.</summary>
-        public const int StumbleTicks = 40;
 
         /// <summary>Distance of the first obstacle row.</summary>
         public const int FirstRowMm = 20_000;

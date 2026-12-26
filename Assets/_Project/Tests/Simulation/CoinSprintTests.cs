@@ -27,7 +27,7 @@ namespace MoveRush.Tests.Simulation
                     reachable++;
                 }
 
-                Assert.AreEqual(0, run.Hits, $"Seed {seed} forced a hit.");
+                Assert.IsFalse(run.IsCrashed, $"Seed {seed} forced a hit.");
                 Assert.AreEqual(reachable, run.Coins, $"Seed {seed} placed a coin off the safe route.");
                 Assert.Less(run.DistanceMm, CoinSprintRules.CourseLengthMm, "The course must outlast the clock.");
             }
@@ -45,7 +45,7 @@ namespace MoveRush.Tests.Simulation
             for (uint seed = 0; seed < SeedsToCheck; seed++)
             {
                 CoinSprintRun run = CoursePilot.Guided(new CoinSprintCourse(seed), out _, delayTicks);
-                Assert.AreEqual(0, run.Hits, $"Seed {seed} forced a hit at {delayTicks} ticks of delay.");
+                Assert.IsFalse(run.IsCrashed, $"Seed {seed} forced a hit at {delayTicks} ticks of delay.");
             }
         }
 
@@ -88,7 +88,7 @@ namespace MoveRush.Tests.Simulation
 
             Assert.AreEqual(live.Coins, replay.Coins);
             Assert.AreEqual(live.DistanceMm, replay.DistanceMm);
-            Assert.AreEqual(live.BestCombo, replay.BestCombo);
+            Assert.AreEqual(live.Cleared, replay.Cleared);
         }
 
         [Test]
@@ -115,20 +115,6 @@ namespace MoveRush.Tests.Simulation
         public void WithoutMarching_NothingIsCollected()
         {
             Assert.AreEqual(0, new RunTrace().Replay(new CoinSprintCourse(7)).Coins);
-        }
-
-        [Test]
-        public void Run_IgnoresCommandsTheRulesDoNotAllow()
-        {
-            CoinSprintRun run = new CoinSprintRun(new CoinSprintCourse(1));
-            run.Apply(RunCommand.Left);
-            run.Apply(RunCommand.Left);
-            Assert.AreEqual(0, run.TargetLane, "A lane change is locked until the previous one ends.");
-
-            run.Apply(RunCommand.Jump);
-            run.Apply(RunCommand.Slide);
-            Assert.IsTrue(run.IsAirborne);
-            Assert.IsFalse(run.IsSliding, "A jump and a slide must never overlap.");
         }
 
         [Test]

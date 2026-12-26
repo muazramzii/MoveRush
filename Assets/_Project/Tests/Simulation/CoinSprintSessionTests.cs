@@ -14,7 +14,6 @@ namespace MoveRush.Tests.Simulation
         public void RunLastsTwoMinutesAtEveryFrameRate(int rate)
         {
             CoinSprintSession session = new CoinSprintSession(7);
-            session.SetMarching(true);
             int frames = 0;
             while (!session.Run.IsFinished && frames < rate * 200)
             {
@@ -37,9 +36,10 @@ namespace MoveRush.Tests.Simulation
                 session.SetMarching(random.Next(200) != 0);
                 if (random.Next(30) == 0)
                 {
-                    session.Press((RunCommand)random.Next(1, 5));
+                    session.Press((RunCommand)random.Next(1, 4));
                 }
 
+                session.SetDucking(random.Next(3) == 0);
                 session.SetPaused(random.Next(40) == 0);
                 session.Advance(random.NextDouble() * 0.05);
             }
@@ -47,8 +47,8 @@ namespace MoveRush.Tests.Simulation
             CoinSprintRun counted = session.Trace.Replay(new CoinSprintCourse((uint)seed));
             Assert.AreEqual(session.Run.Coins, counted.Coins);
             Assert.AreEqual(session.Run.DistanceMm, counted.DistanceMm);
-            Assert.AreEqual(session.Run.Hits, counted.Hits);
-            Assert.AreEqual(session.Run.BestCombo, counted.BestCombo);
+            Assert.AreEqual(session.Run.IsCrashed, counted.IsCrashed);
+            Assert.AreEqual(session.Run.Tick, counted.Tick);
         }
 
         /// <summary>A pause stops the clock and refuses commands.</summary>
@@ -125,7 +125,7 @@ namespace MoveRush.Tests.Simulation
             CoinSprintSession session = new CoinSprintSession(7);
             for (int i = 0; i < 6; i++)
             {
-                session.Press(RunCommand.PaceStart);
+                session.Press(RunCommand.PaceStop);
             }
 
             Assert.AreEqual(4, session.Trace.Entries.Count);
@@ -152,14 +152,51 @@ namespace MoveRush.Tests.Simulation
             while (session.Issue == RankingIssue.None)
             {
                 session.Advance(0.0201);
-                session.Press(RunCommand.PaceStart);
-                session.Press(RunCommand.PaceStart);
+                session.Press(RunCommand.PaceStop);
+                session.Press(RunCommand.PaceStop);
             }
 
             Assert.IsFalse(session.Run.IsFinished);
-            session.SetMarching(false);
-            Assert.IsFalse(session.Run.IsPaceActive);
+            session.SetMarching(true);
+            Assert.IsTrue(session.Run.IsPaceActive);
             Assert.AreEqual(RunTrace.MaxEntries, session.Trace.Entries.Count);
+        }
+
+        /// <summary>The clock and the commands stop with the hit.</summary>
+        [Test]
+        public void AHitStopsTheSession()
+        {
+            CoinSprintSession session = new CoinSprintSession(7);
+            session.SetMarching(true);
+            while (!session.Run.IsFinished)
+            {
+                session.Advance(0.02);
+            }
+
+            Assert.IsTrue(session.Run.IsCrashed);
+            double left = session.SecondsLeft;
+            Assert.Greater(left, 60);
+            session.Advance(5);
+            Assert.AreEqual(left, session.SecondsLeft);
+            Assert.IsFalse(session.Press(RunCommand.Jump));
+            session.SetDucking(true);
+            Assert.AreEqual(1, session.Trace.Entries.Count);
+        }
+
+        /// <summary>Standing up during a pause must not be forgotten.</summary>
+        [Test]
+        public void DuckingFollowsThePlayerAfterAPause()
+        {
+            CoinSprintSession session = new CoinSprintSession(7);
+            session.SetDucking(true);
+            session.SetDucking(true);
+            Assert.AreEqual(1, session.Trace.Entries.Count);
+            session.SetPaused(true);
+            session.SetDucking(false);
+            Assert.IsTrue(session.Run.IsSliding);
+            session.SetPaused(false);
+            session.SetDucking(false);
+            Assert.IsFalse(session.Run.IsSliding);
         }
 
         /// <summary>A computer that sleeps is a pause like any other.</summary>
