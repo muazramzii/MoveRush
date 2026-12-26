@@ -42,8 +42,9 @@ export class Effects {
     this.burst(2, x, 0.05, 0.15, color, { spread: 0.7, up: 0.7, size: 0.07, life: 0.4, fall: 1 });
   }
 
+  /** A ring of dust that runs away over the ground. */
   landing(x: number, color: string): void {
-    this.burst(12, x, 0.05, 0, color, { spread: 2.4, up: 0.8, size: 0.09, life: 0.45, fall: 2 });
+    this.burst(18, x, 0.05, 0, color, { spread: 2.7, up: 0.5, size: 0.1, life: 0.42, fall: 1.5, isRing: true });
   }
 
   crash(x: number): void {
@@ -71,15 +72,15 @@ export class Effects {
     for (const grain of this.grains) grain.life = 0;
   }
 
-  private burst(count: number, x: number, y: number, z: number, color: string, kind: { spread: number; up: number; size: number; life: number; fall: number }): void {
+  private burst(count: number, x: number, y: number, z: number, color: string, kind: { spread: number; up: number; size: number; life: number; fall: number; isRing?: boolean }): void {
     if (this.isQuiet) return;
     this.color.set(color);
     for (let i = 0; i < count; i++) {
       const index = this.next;
       this.next = (this.next + 1) % MOST;
       const grain = this.grains[index]!;
-      const angle = Math.random() * Math.PI * 2;
-      const speed = kind.spread * (0.4 + Math.random() * 0.6);
+      const angle = ((kind.isRing ? i + 0.5 : Math.random() * count) / count) * Math.PI * 2;
+      const speed = kind.spread * (kind.isRing ? 1 : 0.4 + Math.random() * 0.6);
       grain.place.set(x, y, z);
       grain.speed.set(Math.cos(angle) * speed, kind.up * (0.4 + Math.random()), Math.sin(angle) * speed * 0.6);
       grain.size = kind.size * (0.6 + Math.random() * 0.8);
