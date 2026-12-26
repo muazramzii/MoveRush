@@ -4,7 +4,9 @@ import type { Session } from '../sim/session';
 import { CourseView } from './course-view';
 import { Effects } from './effects';
 import { Hitboxes } from './hitboxes';
+import { air } from './material';
 import { obstacleKit } from './obstacles';
+import { paintSky, skyDome, type SkyDome } from './sky-dome';
 import { ARI, Runner, type Action } from './runner';
 import { laneX, METRES } from './scale';
 import type { World } from './world';
@@ -22,6 +24,9 @@ export interface Scene {
 
 const PIXELS: Record<Quality, number> = { low: 0.75, medium: 1.25, high: 2 };
 const SHADOWS: Record<Quality, number> = { low: 0, medium: 1024, high: 2048 };
+const DETAIL: Record<Quality, number> = { low: 0.45, medium: 0.8, high: 1 };
+/** The way falls gently at the horizon and swings from side to side while somebody runs. */
+const BEND = { down: -0.00042, side: 0.00075, often: 0.011 };
 const VIEW = { height: 3.5, back: 5.7, lookHeight: 1.35, lookAhead: 9, angle: 58 };
 
 /** The three-dimensional picture. It reads the run and never changes it. */
@@ -35,7 +40,7 @@ export class Stage {
   private readonly runner = new Runner(ARI);
   private readonly sun = new THREE.DirectionalLight();
   private readonly air = new THREE.HemisphereLight();
-  private readonly sky: THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial>;
+  private readonly sky: SkyDome;
   private readonly blob: THREE.Mesh;
   private course: CourseView | null = null;
   private world: World | null = null;
@@ -75,6 +80,7 @@ export class Stage {
     this.course?.dispose();
     if (this.course) this.scene.remove(this.course.root);
     this.world = world;
+    world.setDetail?.(DETAIL[this.quality]);
     this.course = new CourseView(obstacleKit(world.obstacles));
     const { weather } = world;
     this.scene.add(world.root, this.course.root);
@@ -86,13 +92,12 @@ export class Stage {
     this.air.color.set(weather.skyLight);
     this.air.groundColor.set(weather.groundLight);
     this.air.intensity = weather.ambient;
-    const colors = this.sky.material.uniforms as { top: { value: THREE.Color }; low: { value: THREE.Color } };
-    colors.top.value.set(weather.skyTop);
-    colors.low.value.set(weather.skyLow);
+    paintSky(this.sky, weather);
   }
 
   setQuality(quality: Quality, pixels = 1): void {
     this.quality = quality;
+    this.world?.setDetail?.(DETAIL[quality]);
     this.pixels = pixels;
     const size = SHADOWS[quality];
     this.renderer.shadowMap.enabled = size > 0;
@@ -137,6 +142,7 @@ export class Stage {
     const metres = run ? mm * METRES : this.strolled;
     const x = run ? laneX(run.lanePlace) : 0;
     this.follow(scene, metres, x, seconds, now);
+    air.bend.value.set(this.isCalm ? 0 : Math.sin(metres * BEND.often) * BEND.side, BEND.down);
     this.world?.update(metres, now);
     if (run) this.course?.update(run, mm, now);
     if (this.course) this.course.root.visible = Boolean(run);
@@ -182,22 +188,6 @@ export class Stage {
     camera.lookAt(x * 0.74, VIEW.lookHeight, -VIEW.lookAhead);
     this.sky.position.copy(camera.position);
   }
-}
-
-function skyDome(): THREE.Mesh<THREE.SphereGeometry, THREE.ShaderMaterial> {
-  const material = new THREE.ShaderMaterial({
-    side: THREE.BackSide,
-    depthWrite: false,
-    fog: false,
-    uniforms: { top: { value: new THREE.Color() }, low: { value: new THREE.Color() } },
-    vertexShader: 'varying float h; void main() { h = normalize(position).y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader:
-      'uniform vec3 top; uniform vec3 low; varying float h; void main() { gl_FragColor = vec4(mix(low, top, smoothstep(-0.02, 0.42, h)), 1.0);\n#include <colorspace_fragment>\n}'
-  });
-  const dome = new THREE.Mesh(new THREE.SphereGeometry(230, 24, 16), material);
-  dome.renderOrder = -1;
-  dome.frustumCulled = false;
-  return dome;
 }
 
 /** Stands in for the real shadow at low quality, so that the feet still touch the ground. */
