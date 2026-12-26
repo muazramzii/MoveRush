@@ -47,6 +47,7 @@ export class Hud {
   private readonly count = el('p', { class: 'count', attr: { 'aria-hidden': 'true' } });
   private readonly flying = Array.from({ length: FLYING }, () => el('i', { class: 'coin flying', attr: { 'aria-hidden': 'true' } }));
   private nextFlying = 0;
+  private goal = { size: '', x: 0, y: 0 };
   private shownCoins = 0;
   private tracking: Tracking = 'none';
   private countEnd = 0;
@@ -81,14 +82,23 @@ export class Hud {
     this.status.textContent = { none: '', good: t.tracking, slow: t.trackingSlow, lost: t.trackingLost }[tracking];
   }
 
+  /** The middle of the coin beside the counter. It only moves with the size of the window. */
+  private counter(): { x: number; y: number } {
+    const size = `${innerWidth} ${innerHeight}`;
+    if (size !== this.goal.size) {
+      const { left, top, height } = this.coinBox.getBoundingClientRect();
+      this.goal = { size, x: left + height / 2, y: top + height / 2 };
+    }
+    return this.goal;
+  }
+
   /** A coin flies from the runner to the counter. */
   collect(x: number, y: number): void {
     if (document.documentElement.classList.contains('calm')) return;
-    const { left, top, height } = this.coinBox.getBoundingClientRect();
+    const { x: goalX, y: goalY } = this.counter();
     const coin = this.flying[this.nextFlying]!;
     this.nextFlying = (this.nextFlying + 1) % FLYING;
     const at = (px: number, py: number, size: number) => `translate(${px.toFixed(0)}px, ${py.toFixed(0)}px) translate(-50%, -50%) scale(${size})`;
-    const [goalX, goalY] = [left + height / 2, top + height / 2];
     coin.animate(
       [
         { transform: at(x, y, 0.8), opacity: 1 },
