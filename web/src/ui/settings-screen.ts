@@ -74,6 +74,7 @@ export function settingsScreen(
         : null,
       pick(t.mirror, 'isMirrored', yesNo),
       pick(t.quality, 'quality', [
+        ['auto', t.auto],
         ['low', t.low],
         ['medium', t.medium],
         ['high', t.high]

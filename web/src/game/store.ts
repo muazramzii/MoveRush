@@ -10,7 +10,7 @@ export interface Choices {
   isAlwaysRunning: boolean;
   isMirrored: boolean;
   camera: string;
-  quality: Quality;
+  quality: Quality | 'auto';
   isCalm: boolean;
   hasPreview: boolean;
   hasDiagnostics: boolean;
@@ -38,7 +38,7 @@ export class Store {
       isAlwaysRunning: true,
       isMirrored: false,
       camera: '',
-      quality: 'medium',
+      quality: 'auto',
       isCalm: prefersCalm,
       hasPreview: false,
       hasDiagnostics: false,

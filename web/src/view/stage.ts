@@ -40,6 +40,7 @@ export class Stage {
   private course: CourseView | null = null;
   private world: World | null = null;
   private quality: Quality = 'medium';
+  private pixels = 1;
   private last = 0;
   private tilt = 0;
   private lastX = 0;
@@ -90,8 +91,9 @@ export class Stage {
     colors.low.value.set(weather.skyLow);
   }
 
-  setQuality(quality: Quality): void {
+  setQuality(quality: Quality, pixels = 1): void {
     this.quality = quality;
+    this.pixels = pixels;
     const size = SHADOWS[quality];
     this.renderer.shadowMap.enabled = size > 0;
     this.sun.castShadow = size > 0;
@@ -108,7 +110,7 @@ export class Stage {
   resize(): void {
     const { clientWidth: width, clientHeight: height } = this.renderer.domElement;
     if (width === 0 || height === 0) return;
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, PIXELS[this.quality]));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, PIXELS[this.quality]) * this.pixels);
     this.renderer.setSize(width, height, false);
     this.camera.aspect = width / height;
     // A narrow window still has to show all three lanes.

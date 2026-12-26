@@ -9,6 +9,7 @@ import { Diagnostics } from './ui/diagnostics';
 import type { Tracking } from './ui/hud';
 import { listenToKeys } from './ui/keys';
 import { Presenter } from './ui/presenter';
+import { AdaptiveQuality } from './view/adaptive';
 import { practiceWorld } from './view/practice-world';
 import { laneX } from './view/scale';
 import { Stage } from './view/stage';
@@ -30,9 +31,11 @@ export class App {
   private readonly stage: Stage;
   private readonly screens: Presenter;
   private readonly flow: MotionFlow;
+  private readonly quality: AdaptiveQuality;
   private pose: Pose | null = null;
   private isOpening = false;
   private crashedAt = 0;
+  private lastDraw = 0;
   private wrongSides = 0;
   private lastSide = 0;
   private wake: WakeLockSentinel | null = null;
@@ -44,6 +47,7 @@ export class App {
     this.camera = new Camera(video);
     this.stage = new Stage(canvas);
     this.stage.setWorld(practiceWorld());
+    this.quality = new AdaptiveQuality(({ quality, pixels }) => this.stage.setQuality(quality, pixels));
     const path = `${location.origin}${import.meta.env.BASE_URL}pose`;
     this.tracker = new PoseTracker(video, path, () => new Worker(new URL('./pose/worker.ts', import.meta.url), { type: 'module' }));
     this.diagnostics = new Diagnostics(this.game, this.tracker, this.stage);
@@ -103,7 +107,8 @@ export class App {
     document.documentElement.classList.toggle('calm', choices.isCalm);
     this.tracker.isMirrored = choices.isMirrored;
     stage.isCalm = stage.effects.isQuiet = choices.isCalm;
-    stage.setQuality(choices.quality);
+    if (choices.quality === 'auto') this.quality.restart();
+    else stage.setQuality(choices.quality);
     this.diagnostics.root.hidden = !choices.hasDiagnostics;
     this.game.isAlwaysRunning = choices.isAlwaysRunning;
     flow.jump = choices.jump;
@@ -254,6 +259,8 @@ export class App {
     const hasWon = game.isRunOver && crashedFor === null;
     this.stage.draw({ session: game.session, crashedFor, isRunning: game.phase === 'playing', hasWon }, now);
     this.diagnostics.drawn(now);
+    if (this.choices.quality === 'auto') this.quality.add((now - this.lastDraw) * 1000);
+    this.lastDraw = now;
   }
 
   private tracking(now: number): Tracking {
