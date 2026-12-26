@@ -143,8 +143,9 @@ changes it before a run, like the way to jump.
   the runner stumbles, so the request is repeated every 0.2 seconds until the runner is there. Without
   the real lane it would never stop, or stop too early.
 - All three lanes have to fit into the picture. If they do not, the calibration asks the player to step
-  back or to come to the middle. In the narrow picture of a camera on its side that happens once the
-  player fills more than about half of its height. Before this check, the networks lost crouches and most steps there.
+  back or to come to the middle. In the narrow picture of a camera on its side that happens once
+  shoulders and feet are more than 42% of its height apart. Closer than that the networks missed steps
+  of a player at the side, and at last crouches as well.
 
 ## From the camera to the run
 
