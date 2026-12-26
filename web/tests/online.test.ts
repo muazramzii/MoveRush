@@ -94,6 +94,21 @@ describe('playing online', () => {
     expect([last.player, server.heard.length]).toEqual([null, length]);
   });
 
+  it('takes up the session later when the page opened without a connection', async () => {
+    await account.signIn('aina', 'a long password');
+    const later = visit();
+    server.answers['/auth/refresh'] = () => 'offline';
+    await later.restore();
+    expect(later.player).toBeNull();
+    server.answers['/auth/refresh'] = () => [200, signedIn()];
+    server.answers['/me'] = () => [200, { id: 'p1', display_name: 'Aina' }];
+    await later.restore();
+    expect(later.player).toEqual({ id: 'p1', name: 'Aina' });
+    const { length } = server.heard;
+    await later.restore();
+    expect(server.heard.length).toBe(length);
+  });
+
   it('deletes the account only with the right password', async () => {
     await account.signIn('aina', 'a long password');
     server.answers['/me/data'] = ({ body }) => (body.password === 'right' ? [204, null] : [403, refusal('invalid_credentials')]);

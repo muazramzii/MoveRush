@@ -37,8 +37,9 @@ export class Account {
     private readonly now: () => number = () => Date.now() / 1000
   ) {}
 
-  /** Takes up the session of the last visit. Without one, or without a server, the player stays a guest. */
+  /** Takes up the session of the last visit. May be asked again, for example when the connection is back. */
   async restore(): Promise<void> {
+    if (this.player) return;
     try {
       if (!this.storage?.getItem(MEMBER)) return;
       await this.renew();

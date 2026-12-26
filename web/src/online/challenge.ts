@@ -46,7 +46,7 @@ export class Challenge {
       this.screen?.welcome(this.account.player?.name ?? null);
       void this.runs.deliver();
     };
-    window.addEventListener('online', () => void this.runs.deliver());
+    window.addEventListener('online', () => void this.account.restore().then(() => this.runs.deliver()));
     void this.account.restore();
   }
 
@@ -72,6 +72,7 @@ export class Challenge {
       home: this.wishes.home
     });
     this.screen.welcome(this.account.player?.name ?? null);
+    void this.account.restore();
     this.wishes.show('challenge', this.screen.root);
     void this.load();
   }
