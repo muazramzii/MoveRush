@@ -28,7 +28,8 @@ const ms: WorldStrings = {
     kampung: { name: 'Kampung Express', place: 'Selangor', mood: 'Rumah kayu, gerai buah dan jalan di bawah pokok kelapa.' },
     metro: { name: 'Metro Rush', place: 'Kuala Lumpur', mood: 'Laluan tinggi di celah menara ketika lampu kota mula menyala.' },
     heritage: { name: 'Heritage Dash', place: 'Melaka', mood: 'Lorong kedai lama, tanglung dan sungai di celah rumah berwarna.' },
-    coast: { name: 'Coastal Rush', place: 'Terengganu', mood: 'Laut biru kehijauan, bot nelayan dan wau di atas pantai.' }
+    coast: { name: 'Coastal Rush', place: 'Terengganu', mood: 'Laut biru kehijauan, bot nelayan dan wau di atas pantai.' },
+    borneo: { name: 'Borneo Adventure', place: 'Sabah', mood: 'Jambatan di celah pucuk rimba, kabus dan gunung besar di hadapan.' }
   }
 };
 
@@ -43,7 +44,8 @@ const en: WorldStrings = {
     kampung: { name: 'Kampung Express', place: 'Selangor', mood: 'Wooden houses, fruit stalls and a road under coconut palms.' },
     metro: { name: 'Metro Rush', place: 'Kuala Lumpur', mood: 'A high line between towers while the lights of the city come on.' },
     heritage: { name: 'Heritage Dash', place: 'Melaka', mood: 'A lane of old shops, paper lamps and a river between coloured houses.' },
-    coast: { name: 'Coastal Rush', place: 'Terengganu', mood: 'Turquoise sea, fishing boats and kites above the beach.' }
+    coast: { name: 'Coastal Rush', place: 'Terengganu', mood: 'Turquoise sea, fishing boats and kites above the beach.' },
+    borneo: { name: 'Borneo Adventure', place: 'Sabah', mood: 'A bridge between treetops, mist and a great mountain ahead.' }
   }
 };
 
