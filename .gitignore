@@ -58,3 +58,9 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+
+# Web game: packages, the build, and the pose model with its runtime (scripts/assets.mjs fetches them)
+web/node_modules/
+web/dist/
+web/public/pose/
+web/e2e/out/
