@@ -179,3 +179,13 @@ the settings offer "while I march" for those who want the exercise. Both send th
 rules.
 
 Unity's `MotionFlow` still expects marching.
+
+## D21 — A stamp follows from the best run and stays on the device
+
+A world gives its stamp for 40 coins in one run. The game does not store stamps. It reads them from the best
+run that it keeps for each world, so runs from before count, and no second list can disagree with the
+first. They open nothing but colours. Worlds, ways to play and speed are the same for everybody from the
+start.
+
+The stamps are not sent to the server. They change nothing that others can see, and playing alone must
+work without an account. Whoever changes the storage of the own browser only gets other clothes.

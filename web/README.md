@@ -59,6 +59,12 @@ the course is, and which rows come first. `Course` and `Run` are the same for al
 
 `tests/modes.test.ts` runs through dozens of courses of every kind without a hit, and checks the time between two rows.
 
+## A stamp
+
+`game/stamps.ts` says what a stamp costs and what it opens. Nothing is stored for it: a world has its stamp when the best
+run there has enough coins ([D21](../Documentation/DECISIONS.md)). A new world needs a sign in `ui/stamp.ts`, and new
+clothes need an entry in `OUTFITS` and in `STAMPS_FOR`.
+
 ## A runner
 
 `characters/cast.ts` describes who can run: clothes, hair, what is on the back, height. `body.ts` and `head.ts` turn a

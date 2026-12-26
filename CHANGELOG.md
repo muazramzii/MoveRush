@@ -46,6 +46,8 @@ Nothing has been released yet. Each entry links the pull request with the detail
 - The camera is set up in three steps: clear a space, check the position inside an outline, and try the movements that
   the runner shows. Players who have done it go straight to a run, and the settings lead back to the movements
   ([#51](https://github.com/muazramzii/MoveRush/pull/51)).
+- A stamp for every world, clothes that the stamps open, confetti at the finish, coins that fly to the counter, and a
+  podium for the first three of a leaderboard ([#52](https://github.com/muazramzii/MoveRush/pull/52)).
 
 ### Changed
 

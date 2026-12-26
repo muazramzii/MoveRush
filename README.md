@@ -44,6 +44,9 @@ After that the game only measures you. **The camera pictures stay in the browser
 | Training | Twelve obstacles, with words that say what to do. A hit does not end it and nothing is counted |
 | Challenge of the week | The first hit or two minutes. Everybody has the same course, and the server counts again |
 
+Forty coins in one run earn the stamp of a world. Two, four and all eight stamps open new clothes for the runners.
+Everything else is open from the start.
+
 Settings has the sensitivity, which can be tried in front of the camera, a switch for mirrored cameras, and less
 movement on the screen.
 
@@ -62,6 +65,7 @@ movement on the screen.
 | Keyboard runner in Unity ([details](PHASE2.md)) | Written, never run | Type check only |
 | Eight Malaysian worlds, from rice fields to a river in Sarawak ([how they are made](web/README.md#a-world)) | Played, measured at 60 pictures a second in 1080p | CI for layout and course, by hand for looks and speed |
 | Original music and sounds in the browser ([how they are made](Documentation/SOUND.md)) | Measured, not judged by ear | CI |
+| Stamps, clothes that they open, and the celebration at the finish ([why](Documentation/DECISIONS.md)) | Played | CI |
 | Endless, timed and training runs ([rules](web/README.md#a-way-to-play)) | Every course tested to be passable, training played by a drawn figure that follows the words | CI |
 
 ## Open it in Unity
