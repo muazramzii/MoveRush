@@ -66,6 +66,21 @@ namespace MoveRush.Tests.Motion
             return calibrator.Baseline;
         }
 
+        /// <summary>
+        /// Lets the player walk towards the camera or away from it between one and four seconds.
+        /// </summary>
+        /// <param name="size">Size of the body in the picture, compared with the calibration.</param>
+        public MotionSession Resize(float size)
+        {
+            for (int i = 0; i <= 30; i++)
+            {
+                player.Scale = 1f + ((size - 1f) * i / 30f);
+                Until(1 + (i * 0.1));
+            }
+
+            return this;
+        }
+
         public MotionSession Until(double end)
         {
             for (; Now < end; index++)

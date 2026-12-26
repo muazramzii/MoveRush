@@ -241,5 +241,21 @@ namespace MoveRush.Tests.Motion
             };
             Assert.That(new MotionSession(player).Until(5).Gestures, Is.EqualTo(new[] { Left, Jump }));
         }
+
+        // Further away the feet look as if they never touched the floor again.
+        [Test]
+        public void MovementsFollowAJumpSoonAfterMovingFromOrToTheCamera(
+            [Values(15, 30, 60)] double rate, [Values(0.9f, 0.95f, 1.05f, 1.1f)] float size)
+        {
+            Func<double, (float Hips, float Feet)> first = SyntheticPlayer.Jump(5, 0.4f);
+            Func<double, (float Hips, float Feet)> second = SyntheticPlayer.Jump(6, 0.4f);
+            var player = new SyntheticPlayer
+            {
+                Hop = time => time < 6 ? first(time) : second(time),
+                Squat = SyntheticPlayer.Pulse(7, 0.3, 0.6f)
+            };
+            MotionSession session = new MotionSession(player, rate).Resize(size).Until(9);
+            Assert.That(session.Gestures, Is.EqualTo(new[] { Jump, Jump, Crouch }));
+        }
     }
 }

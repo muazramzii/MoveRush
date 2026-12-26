@@ -67,9 +67,10 @@ namespace MoveRush.Motion.Detection
                     return false;
 
                 case Phase.Airborne:
-                    // A flight that never ends means that the floor moved, for example because the
-                    // player walked towards the camera.
-                    if (body.FeetRise < settings.jumpFeet / 2f || time - since > LongestFlight)
+                    // After a step back the feet look higher for good. Then the hips show the landing.
+                    // A flight that never ends means that the floor moved.
+                    if (body.FeetRise < settings.jumpFeet / 2f || body.Rise < rise / 2f
+                        || time - since > LongestFlight)
                     {
                         Enter(Phase.Landing, time);
                     }
