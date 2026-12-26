@@ -89,6 +89,41 @@ namespace MoveRush.Tests.Motion
             Assert.That(session.Paces.Where(item => item.Time > 7).Max(item => item.Pace), Is.Zero);
         }
 
+        [Test]
+        public void HopsWithUnevenFeetAreNoSteps(
+            [Values(15, 30, 60)] double rate,
+            [Values(0.1f, 0.2f)] float higher,
+            [Values(0.95f, 1f, 1.05f)] float size)
+        {
+            var player = new SyntheticPlayer();
+            for (int i = 0; i < 6; i++)
+            {
+                double start = 5 + (i * 1.2);
+                Func<double, (float Hips, float Feet)> before = player.Hop;
+                Func<double, (float Hips, float Feet)> hop = SyntheticPlayer.Jump(start, 0.4f);
+                player.Hop = time => time < start ? before(time) : hop(time);
+                Func<double, (float Left, float Right)> legs = player.Legs;
+                Func<double, float> foot = SyntheticPlayer.Pulse(start, 0.2, higher, 0.1);
+                player.Legs = time => time < start ? legs(time) : (foot(time), 0f);
+            }
+
+            MotionSession session = Play(player, Move.Hop, rate).Resize(size).Until(13);
+            Assert.That(session.Seen.Count, Is.EqualTo(6));
+            Assert.That(session.Paces.Max(item => item.Pace), Is.Zero);
+        }
+
+        // Further away the feet look as if they were off the floor all the time.
+        [Test]
+        public void WhoMovesFromOrToTheCameraKeepsRunning([Values(0.9f, 0.95f, 1.05f, 1.1f)] float size)
+        {
+            SyntheticPlayer player = Marching(130);
+            double end = Do(player, Move.Hop, 7);
+            player.Stand(6.7, end);
+            MotionSession session = Play(player, Move.Hop).Resize(size).Until(12);
+            Assert.That(session.Seen.Count, Is.EqualTo(1));
+            Assert.That(session.Paces.Where(item => item.Time > 3).Min(item => item.Pace), Is.GreaterThan(0.35f));
+        }
+
         // Steps at 0 and 0.5 seconds, then a movement.
         [TestCase(1.5, true)]
         [TestCase(1.7, false)]
