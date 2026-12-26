@@ -81,9 +81,17 @@ namespace MoveRush.Gameplay.Obstacles
         /// <returns>True when the obstacle does not hit.</returns>
         protected abstract bool IsAvoidedBy(IPlayerService playerService);
 
-        /// <summary>Kills the character unless its current state avoids this obstacle.</summary>
+        /// <summary>Tests the character as soon as it touches the obstacle.</summary>
         /// <param name="other">Collider that entered the trigger.</param>
-        private void OnTriggerEnter(Collider other)
+        private void OnTriggerEnter(Collider other) => TestHit(other);
+
+        /// <summary>Tests again while it is inside, where a jump or a slide may end too early.</summary>
+        /// <param name="other">Collider inside the trigger.</param>
+        private void OnTriggerStay(Collider other) => TestHit(other);
+
+        /// <summary>Kills the character unless its current state avoids this obstacle.</summary>
+        /// <param name="other">Collider that touches the trigger.</param>
+        private void TestHit(Collider other)
         {
             if (resolved || player == null || !player.IsAlive || !other.CompareTag("Player"))
             {
