@@ -36,11 +36,14 @@
 }
 
 .podium .name {
+  display: -webkit-box;
   overflow: hidden;
   max-width: none;
   font: 750 max(calc(var(--u) * 32), 15px) / 1.2 var(--display);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .podium .number {
