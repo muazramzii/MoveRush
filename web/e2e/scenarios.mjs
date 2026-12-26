@@ -145,7 +145,7 @@ export async function camera({ open, out, isWithoutCard }) {
 
 /** The setup is explained once. Afterwards the way leads straight to a run, and the movements can be tried on request. */
 export async function setup({ open }) {
-  const page = await open({ hasCamera: true, isDrawn: true, choices: { quality: 'low' } });
+  const page = await open({ hasCamera: true, viewport: { width: 1280, height: 720 }, choices: { quality: 'low' } });
   const isOpen = () => page.evaluate(() => window.moverush.camera.isOpen);
   const step = name => page.locator('.steps [aria-current]', { hasText: name }).waitFor({ timeout: 40000 });
   const learnt = () => page.evaluate(() => [...window.moverush.game.flow.practised]);
