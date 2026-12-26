@@ -14,6 +14,15 @@ it('keeps what the player chose', () => {
   expect(new Store(first).choices).toMatchObject({ language: 'en', quality: 'low', isMirrored: true, camera: 'abc' });
 });
 
+it('explains the setup of the camera until it was done once', () => {
+  const storage = storageWith({});
+  const store = new Store(storage);
+  expect(store.choices.hasSetUp).toBe(false);
+  store.choices.hasSetUp = true;
+  store.save();
+  expect(new Store(storage).choices.hasSetUp).toBe(true);
+});
+
 it('takes the default for everything it does not offer', () => {
   const { choices } = new Store(storageWith({ quality: 'ultra', mode: 'ranked', runner: 'someone', sensitivity: 3, isCalm: 'yes', jump: 'hands', extra: 1 }));
   expect(choices).toMatchObject({ quality: 'auto', sensitivity: 'normal', isCalm: false, jump: 'hands', runner: 'ari', mode: 'quick' });
