@@ -17,7 +17,8 @@ export function el<K extends keyof HTMLElementTagNameMap>(
   return element;
 }
 
-export const button = (text: string, press: () => void, kind: 'main' | 'side' | 'plain' = 'side') =>
+/** `plain back` leads out of a screen and sounds like it. */
+export const button = (text: string, press: () => void, kind: 'main' | 'side' | 'plain' | 'plain back' = 'side') =>
   el('button', { class: `button ${kind}`, attr: { type: 'button' }, on: { click: press } }, text);
 
 /** Turns the sound on and off. Its words say what it does next, and its picture how it is now. */

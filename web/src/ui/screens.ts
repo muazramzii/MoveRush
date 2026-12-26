@@ -88,7 +88,7 @@ export class SetupScreen {
   }
 
   waitFor(text: string): void {
-    this.show('wait', this.t.setupTitle, text, 0, () => [button(this.t.cancel, this.wishes.home, 'plain')]);
+    this.show('wait', this.t.setupTitle, text, 0, () => [button(this.t.cancel, this.wishes.home, 'plain back')]);
   }
 
   problem(problem: CameraProblem | 'model'): void {
@@ -96,14 +96,14 @@ export class SetupScreen {
     this.show(`problem-${problem}`, this.t.camera, text, 0, () => [
       problem === 'model' ? null : button(this.t.retry, this.wishes.retryCamera, 'main'),
       button(this.t.keyboard, this.wishes.keyboard),
-      button(this.t.home, this.wishes.home, 'plain')
+      button(this.t.home, this.wishes.home, 'plain back')
     ]);
   }
 
   place(issue: PlaceIssue | null, progress: number): void {
     const text = issue ? this.t.issues[issue] : this.t.measuring;
     this.show('place', this.t.setupTitle, issue === 'no-body' ? `${this.t.setupHint} ${text}` : text, progress, () => [
-      button(this.t.cancel, this.wishes.home, 'plain')
+      button(this.t.cancel, this.wishes.home, 'plain back')
     ]);
   }
 
@@ -161,7 +161,7 @@ export function pauseScreen(t: Strings, wishes: Wishes, hasCamera: boolean, isMu
     button(t.restart, wishes.again),
     hasCamera ? button(t.recalibrate, wishes.recalibrate) : null,
     muteButton(isMuted, t.sound, wishes.mute),
-    button(t.home, wishes.home, 'plain')
+    button(t.home, wishes.home, 'plain back')
   );
 }
 
@@ -172,7 +172,7 @@ export function lostScreen(t: Strings, wishes: Wishes, reason: string): HTMLElem
     el('h1', {}, t.lostTitle),
     el('p', { class: 'advice' }, reason),
     button(t.recalibrate, wishes.recalibrate),
-    button(t.home, wishes.home, 'plain')
+    button(t.home, wishes.home, 'plain back')
   );
 }
 
@@ -197,6 +197,6 @@ export function resultScreen(t: Strings, wishes: Wishes, result: Result): HTMLEl
     button(t.again, wishes.again, 'main'),
     result.note ? button(t.online.challenge, wishes.challenge) : button(t.travel.choose, wishes.worlds),
     result.hasCamera ? el('p', { class: 'small hands' }, el('i', { class: 'hold' }), t.handsAgain) : null,
-    button(t.home, wishes.home, 'plain')
+    button(t.home, wishes.home, 'plain back')
   );
 }

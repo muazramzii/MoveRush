@@ -79,7 +79,7 @@ export function worldScreen(t: Strings, wishes: Wishes, chosen: WorldId, bestOf:
       'div',
       { class: 'lead' },
       el('div', { class: 'title' }, name, place, mood, best),
-      el('div', { class: 'doors' }, button(t.travel.runHere, wishes.start, 'main'), button(t.keyboard, wishes.keyboard, 'plain'), button(t.home, wishes.home, 'plain'))
+      el('div', { class: 'doors' }, button(t.travel.runHere, wishes.start, 'main'), button(t.keyboard, wishes.keyboard, 'plain'), button(t.home, wishes.home, 'plain back'))
     ),
     el('ol', { class: 'journey', attr: { 'aria-label': t.travel.choose } }, ...cards.map(({ card }) => el('li', {}, card)))
   );

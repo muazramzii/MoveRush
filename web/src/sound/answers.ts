@@ -59,7 +59,7 @@ export class Answers {
   press(target: EventTarget | null): void {
     const button = target instanceof Element ? target.closest('button') : null;
     if (!button) return;
-    if (button.classList.contains('plain')) this.ui.play('cancel');
+    if (button.classList.contains('back')) this.ui.play('cancel');
     else this.ui.play(button.classList.contains('button') ? 'confirm' : 'focus');
   }
 
