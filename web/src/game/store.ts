@@ -22,6 +22,14 @@ export interface Best {
 }
 
 const CHOICES = 'moverush.choices.1';
+/** What can be chosen. Anything else in the storage is from another version or another hand. */
+const OFFERED: Partial<Record<keyof Choices, readonly string[]>> = {
+  language: ['ms', 'en'],
+  sensitivity: ['gentle', 'normal', 'firm'],
+  jump: ['hop', 'hands'],
+  lanes: ['lean', 'position'],
+  quality: ['auto', 'low', 'medium', 'high']
+};
 const BEST = 'moverush.best.1';
 
 /** Keeps the settings and the own record in this browser. Neither poses nor measurements are stored. */
@@ -41,10 +49,9 @@ export class Store {
       quality: 'auto',
       isCalm: prefersCalm,
       hasPreview: false,
-      hasDiagnostics: false,
-      ...this.read(CHOICES)
+      hasDiagnostics: false
     };
-    if (!['ms', 'en'].includes(this.choices.language)) this.choices.language = 'ms';
+    this.takeOver(this.read(CHOICES) as Record<string, unknown>);
   }
 
   save(): void {
@@ -62,6 +69,15 @@ export class Store {
   get best(): Best | null {
     const { coins, score } = this.read(BEST) as Partial<Best>;
     return typeof coins === 'number' && typeof score === 'number' ? { coins, score } : null;
+  }
+
+  private takeOver(stored: Record<string, unknown>): void {
+    const { choices } = this;
+    for (const name of Object.keys(choices) as (keyof Choices)[]) {
+      const value = stored[name];
+      const isKnown = OFFERED[name]?.includes(value as string) ?? true;
+      if (typeof value === typeof choices[name] && isKnown) Object.assign(choices, { [name]: value });
+    }
   }
 
   private read(key: string): object {
