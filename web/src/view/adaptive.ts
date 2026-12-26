@@ -11,7 +11,8 @@ const LEVELS: readonly Level[] = [
   { quality: 'low', pixels: 1 },
   { quality: 'low', pixels: 0.62 }
 ];
-const FRAMES = 90;
+/** Enough to judge twice while a run is counted in. */
+const FRAMES = 50;
 /** Slower than this is visibly not smooth on a display with 60 pictures per second. */
 const SLOW = 21;
 /** A tab in the background or a stop of the whole computer says nothing about the graphics card. */
@@ -25,25 +26,43 @@ const WORTH = 0.88;
 export class AdaptiveQuality {
   private times: number[] = [];
   private step = 0;
-  private before = 0;
+  private before = Infinity;
   private isSettled = false;
+  private isFixed = false;
 
   constructor(private readonly apply: (level: Level) => void) {}
 
+  /** Follows the computer, or keeps what the player chose. */
+  choose(quality: Quality | 'auto'): void {
+    if (quality === 'auto') {
+      this.restart();
+      return;
+    }
+    this.isFixed = true;
+    this.apply({ quality, pixels: 1 });
+  }
+
   restart(): void {
+    this.isFixed = false;
     this.step = 0;
-    this.isSettled = false;
-    this.times = [];
     this.apply(LEVELS[0]!);
+    this.judgeAgain();
+  }
+
+  /** What was measured in a menu, or while the page was still loading, says little about a run. */
+  judgeAgain(): void {
+    this.isSettled = false;
+    this.before = Infinity;
+    this.times = [];
   }
 
   add(milliseconds: number): void {
-    if (this.isSettled || milliseconds > PAUSE) return;
+    if (this.isFixed || this.isSettled || milliseconds > PAUSE) return;
     this.times.push(milliseconds);
     if (this.times.length < FRAMES) return;
     const typical = this.times.sort((a, b) => a - b)[FRAMES >> 1]!;
     this.times = [];
-    const hasHelped = this.step === 0 || typical < this.before * WORTH;
+    const hasHelped = typical < this.before * WORTH;
     if (!hasHelped) {
       this.isSettled = true;
       this.use(this.step - 1);
