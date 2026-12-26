@@ -28,6 +28,9 @@ namespace MoveRush.Motion
         /// <summary>Least confidence for knees and ankles.</summary>
         public float legConfidence = 0.4f;
 
+        /// <summary>Least confidence for the wrists.</summary>
+        public float handConfidence = 0.5f;
+
         /// <summary>
         /// Least confidence for the ankles while the player is measured. Feet below the picture are
         /// still reported inside it, only with less confidence, and would spoil the pace.
@@ -69,6 +72,12 @@ namespace MoveRush.Motion
 
         /// <summary>Least upward speed of the hips at take-off, per second.</summary>
         public float jumpSpeed = 1.4f;
+
+        /// <summary>Height of the lower hand above the shoulders that can replace a jump.</summary>
+        public float handsUp = 0.2f;
+
+        /// <summary>Height of the lower hand that ends it. Negative is below the shoulders.</summary>
+        public float handsDown = -0.1f;
 
         /// <summary>Longest time that landing may absorb before a low body is a crouch.</summary>
         public float landing = 0.35f;
@@ -143,6 +152,7 @@ namespace MoveRush.Motion
             settings.laneExit *= scale;
             settings.jumpRise *= scale;
             settings.jumpFeet *= scale;
+            settings.handsUp *= scale;
             settings.crouchEnter *= scale;
             settings.crouchExit *= scale;
             settings.stepLead *= scale;
