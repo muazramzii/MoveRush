@@ -186,7 +186,10 @@ export class App {
 
   /** Settings can be opened from the menu and from a run that rests. */
   private async openSettings(): Promise<void> {
+    const { name } = this.screens;
     const cameras = await Camera.list();
+    // Whoever has gone on in the meantime does not want them any more.
+    if (this.screens.name !== name) return;
     const change = (part: Partial<Choices>) => {
       const { language } = this.choices;
       this.change(part);
