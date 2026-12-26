@@ -17,6 +17,8 @@ interface SignedIn extends Tokens {
 
 /** Says that somebody was signed in here. Guests never cause a request. */
 const MEMBER = 'moverush.member.1';
+/** The player left without a connection, so the server still has to end the session. */
+const OWED = 'signed out';
 /** Renewed this many seconds before the end, so that no request arrives with an old one. */
 const MARGIN = 60;
 
@@ -41,8 +43,13 @@ export class Account {
   async restore(): Promise<void> {
     if (this.player) return;
     try {
-      if (!this.storage?.getItem(MEMBER)) return;
+      const memory = this.storage?.getItem(MEMBER);
+      if (!memory) return;
       await this.renew();
+      if (memory === OWED) {
+        await this.signOut();
+        return;
+      }
       const { id, display_name: name } = await this.call<{ id: string; display_name: string }>('/me');
       this.enter({ id, name });
     } catch {
@@ -59,9 +66,13 @@ export class Account {
   }
 
   async signOut(): Promise<void> {
-    // Signed out here in any case. Without a connection the session on the server ends by itself.
-    await this.call('/auth/logout', { method: 'POST' }).catch(() => undefined);
+    const isOwed = await this.call('/auth/logout', { method: 'POST' }).then(
+      () => false,
+      (error: unknown) => error instanceof ApiError && error.failure === 'unreachable'
+    );
+    // Signed out here in any case.
     this.leave();
+    if (isOwed) this.remember(OWED);
   }
 
   /** Deletes the account with everything that belongs to it. */
@@ -102,22 +113,22 @@ export class Account {
   }
 
   private enter(player: Player): void {
-    this.remember(true);
+    this.remember('1');
     this.player = player;
     this.onChange();
   }
 
   private leave(): void {
-    this.remember(false);
+    this.remember(null);
     this.token = '';
     if (!this.player) return;
     this.player = null;
     this.onChange();
   }
 
-  private remember(isMember: boolean): void {
+  private remember(state: string | null): void {
     try {
-      if (isMember) this.storage?.setItem(MEMBER, '1');
+      if (state) this.storage?.setItem(MEMBER, state);
       else this.storage?.removeItem(MEMBER);
     } catch {
       // Then the player signs in again next time.
