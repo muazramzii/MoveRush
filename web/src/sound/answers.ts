@@ -37,7 +37,7 @@ export class Answers {
     if (event.type === 'coins') this.ring(now);
     else if (event.type === 'move') this.move(event.command);
     else if (event.type === 'missed') this.effects.play('hit', { gain: MISSED_GAIN });
-    else if (event.type === 'cleared') this.praise();
+    else if (event.type === 'cleared') this.praise(event.wasHit);
     else if (event.type === 'count') this.effects.play('count');
     else if (event.type === 'confirm') this.ui.play('confirm');
     else this.enter(event.phase, event.before, isRecord);
@@ -74,9 +74,8 @@ export class Answers {
   }
 
   /** In training, a chime says that the movement worked. */
-  private praise(): void {
-    const { mode, run } = this.game.session!;
-    if (mode === 'training' && !run.missed.has(run.course.rows[run.cleared - 1]!)) this.effects.play('gesture');
+  private praise(wasHit: boolean): void {
+    if (!wasHit && this.game.session?.mode === 'training') this.effects.play('gesture');
   }
 
   private ring(now: number): void {

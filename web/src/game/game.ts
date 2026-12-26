@@ -26,7 +26,8 @@ export type GameEvent =
   | { readonly type: 'count'; readonly left: number }
   | { readonly type: 'move'; readonly command: Command }
   | { readonly type: 'coins'; readonly count: number }
-  | { readonly type: 'cleared' }
+  /** An obstacle is behind the runner. In training it may have been hit. */
+  | { readonly type: 'cleared'; readonly wasHit: boolean }
   /** A hit in training, which goes on. */
   | { readonly type: 'missed' }
   | { readonly type: 'confirm' };
@@ -182,7 +183,7 @@ export class Game {
     session.advance(seconds);
     if (run.coins > coins) this.onEvent({ type: 'coins', count: run.coins - coins });
     if (run.missed.size > missed) this.onEvent({ type: 'missed' });
-    if (run.cleared > cleared) this.onEvent({ type: 'cleared' });
+    if (run.cleared > cleared) this.onEvent({ type: 'cleared', wasHit: run.missed.has(run.course.rows[run.cleared - 1]!) });
     if (!run.isFinished) return;
     this.endedAt = now;
     this.isStarted = this.isDucking = false;

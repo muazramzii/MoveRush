@@ -219,20 +219,15 @@ export class App {
       if (game.phase === 'result') void this.director.playAgain();
       else if (game.phase === 'paused') this.resume();
       else game.go();
-    } else if (event.type === 'cleared' || event.type === 'missed') {
-      if (game.session?.mode === 'training') this.assess(event.type === 'missed');
+    } else if (event.type === 'missed') {
+      screens.answer(false);
+    } else if (event.type === 'cleared') {
+      if (!event.wasHit && game.session?.mode === 'training') screens.answer(true);
     } else if (event.type === 'phase') {
       const note = game.isRunOver && game.session ? this.challenge.finish(game.session) : null;
       screens.changePhase(event.phase, event.before, this.store, note);
     }
     this.sound.hear(event, clock(), screens.hasRecord);
-  }
-
-  /** Says once for every obstacle of the training how it went. */
-  private assess(wasHit: boolean): void {
-    const { run } = this.game.session!;
-    if (wasHit) this.screens.answer(false);
-    else if (!run.missed.has(run.course.rows[run.cleared - 1]!)) this.screens.answer(true);
   }
 
   private draw(): void {
