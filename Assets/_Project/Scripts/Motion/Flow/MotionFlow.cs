@@ -98,10 +98,7 @@ namespace MoveRush.Motion.Flow
             }
         }
 
-        /// <summary>
-        /// Changes how the player asks for a jump. A practice in progress asks for the new way, but one
-        /// that is over does not start again.
-        /// </summary>
+        /// <summary>Changes how to ask for a jump. Only a practice in progress asks for the new way.</summary>
         /// <param name="style">Way that counts from now on.</param>
         /// <returns>False during a run, because its result belongs on one board.</returns>
         public bool ChooseJump(JumpStyle style)
