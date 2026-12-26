@@ -14,7 +14,7 @@
 | The arcade runner moves with the frame rate | The track of a seed can be repeated, a run on it cannot. Only Coin Sprint is ranked |
 | Thresholds for movements were tested with drawn poses and a drawn figure only | They will need tuning with people |
 | Drawn poses are recognised reliably up to 8% point error; at 12% every fifth calibration is refused, at 16% every second | A poor camera or bad light may not be playable |
-| A computer that manages fewer than about 10 pictures a second misses quick movements | With the drawn figure at 7 pictures a second, practice noticed neither leaning nor jumping nor crouching. A laptop on battery power took 35 to 45 ms for a picture instead of 19 ms, and over 100 ms beside other busy programs |
+| A computer that manages fewer than about 10 pictures a second misses quick movements | With the drawn figure at 7 pictures a second, practice noticed neither leaning nor jumping nor crouching; at 11 it noticed everything. A laptop on battery power took 35 to 45 ms for a picture instead of 19 ms, and over 100 ms beside other busy programs |
 | Somebody very close to the camera, at least 2.5 times as large as the player in the picture, hides the feet before they are noticed | The game can report a jump ([guide](AI_MOTION_GUIDE.md#measured-with-the-real-networks)) |
 | Somebody of similar size who stays in front of the player for about 6 seconds is taken for the player | They control the run until they leave |
 | Somebody of similar size right beside or behind the player counts as being in the way, up to 1.4 torso lengths from hips to hips | The run waits until they step aside. With lanes by position the player comes one torso length closer |
