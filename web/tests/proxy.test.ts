@@ -40,6 +40,19 @@ it('passes on what the game needs and nothing else', async () => {
   expect(heard[0]!.headers).not.toHaveProperty('x-forwarded-for');
 });
 
+it('gives up the call when the player has left', async () => {
+  const left = new Promise<void>(done => {
+    void listen(createServer(request => request.on('close', done))).then(async api => {
+      const page = await listen(createServer((request, response) => passOn(api, request, response)));
+      const gone = new AbortController();
+      const answer = fetch(new URL(`${API}me`, page), { signal: gone.signal }).catch(() => undefined);
+      setTimeout(() => gone.abort(), 200);
+      await answer;
+    });
+  });
+  await left;
+}, 3000);
+
 it('says so when the server is away or the method is not for the game', async () => {
   const gone = await listen(createServer());
   servers.pop()!.close();

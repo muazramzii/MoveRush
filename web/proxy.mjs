@@ -28,10 +28,11 @@ export function passOn(server, incoming, outgoing) {
   );
   call.on('timeout', () => call.destroy(new Error('no answer')));
   call.on('error', () => {
-    if (outgoing.headersSent) outgoing.destroy();
+    if (outgoing.headersSent || outgoing.destroyed) outgoing.destroy();
     // Not in the form of the server, so the game knows that nobody has decided anything.
     else outgoing.writeHead(502, { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' }).end('The game server does not answer');
   });
-  incoming.on('aborted', () => call.destroy());
+  // Nobody waits for the answer any more.
+  outgoing.on('close', () => outgoing.writableFinished || call.destroy());
   incoming.pipe(call);
 }
