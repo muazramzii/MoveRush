@@ -429,9 +429,16 @@ a {
   display: flex;
   gap: 0.28em;
   align-items: center;
-  font: 800 max(calc(var(--u) * 88), 38px) / 1 var(--display);
+  padding: 0.1em 0.3em 0.12em 0.22em;
+  font: 800 max(calc(var(--u) * 80), 34px) / 1 var(--display);
   font-variant-numeric: tabular-nums;
-  text-shadow: 0 0.05em 0.16em rgb(16 43 43 / 0.75);
+}
+
+/* The numbers stay readable from the sofa in front of clouds, walls and lit windows. */
+.coins,
+.time {
+  border-radius: max(calc(var(--u) * 14), 8px);
+  background: rgb(16 49 59 / 0.78);
 }
 
 .coin {
@@ -472,22 +479,25 @@ a {
   top: var(--safe-y);
   right: var(--safe-x);
   display: flex;
-  gap: max(calc(var(--u) * 28), 12px);
-  align-items: center;
+  gap: max(calc(var(--u) * 16), 8px);
+  align-items: stretch;
 }
 
 .time {
-  font: 800 max(calc(var(--u) * 60), 28px) / 1 var(--display);
+  display: grid;
+  padding: 0 0.35em;
+  align-items: center;
+  font: 800 max(calc(var(--u) * 56), 26px) / 1 var(--display);
   font-variant-numeric: tabular-nums;
-  text-shadow: 0 0.05em 0.16em rgb(16 43 43 / 0.75);
+}
+
+.time:empty {
+  display: none;
 }
 
 .time.late {
-  padding: 0.1em 0.3em;
-  border-radius: 0.2em;
   background: var(--gold);
   color: var(--ink);
-  text-shadow: none;
 }
 
 .count {
