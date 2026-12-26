@@ -27,6 +27,8 @@ from app.models import (
 
 RUN_COINS_PER_WALLET_COIN = 10
 SCORE_PER_XP = 100
+# Rows a run has to clear before it counts as played, about 15 seconds.
+ROWS_FOR_A_PLAYED_RUN = 5
 XP_PER_LEVEL_STEP = 100
 
 
@@ -89,11 +91,17 @@ def reward_run(db: Session, settings: Settings, now: datetime, result: RunResult
         .where(
             RunResult.player_id == result.player_id,
             RunResult.status == "accepted",
+            RunResult.cleared >= ROWS_FOR_A_PLAYED_RUN,
             RunResult.accepted_at >= today,
             RunResult.challenge_id == result.challenge_id,
         )
     )
-    gains = {"runs": 1, "coins": result.coins, "days": 1 if played_today == 1 else 0}
+    is_played = result.cleared >= ROWS_FOR_A_PLAYED_RUN
+    gains = {
+        "runs": int(is_played),
+        "coins": result.coins,
+        "days": int(is_played and played_today == 1),
+    }
     season_id = db.get_one(Challenge, result.challenge_id).season_id
     for mission in db.scalars(select(Mission).where(Mission.enabled)):
         gain = gains[mission.metric]

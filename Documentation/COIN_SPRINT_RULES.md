@@ -70,6 +70,8 @@ stored runs. Old results stay with the version they were played on.
 | 1 | A hit cost 0.8 seconds and the run went on. A slide lasted 0.8 seconds. Commands during a lane change, a landing or a stumble were lost |
 | 2 | As described here ([D17](DECISIONS.md)). The courses are the same |
 
+Weekly missions count a run, and the day it was played on, once it has cleared five rows.
+
 ## Not decided yet
 
 Row spacing and action timing are untested with people. They need playtests with

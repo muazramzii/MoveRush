@@ -56,6 +56,19 @@ def test_payouts_stop_at_the_daily_limit(
     assert progress(account)["wallet_coins"] == 150 + earned
 
 
+def test_a_run_that_ends_at_once_is_not_a_played_run(
+    account: Account, engine: Engine, clock: FakeClock
+) -> None:
+    short = next(run for run in RUNS if run.cleared < 5)
+    play(engine, clock, account, short)
+    assert missions(account)["first_run"]["progress"] == 0
+    play(engine, clock, account, STORED)
+    play(engine, clock, account, STORED)
+    after = missions(account)
+    assert after["first_run"]["progress"] == 1
+    assert {item["progress"] for item in after.values() if item["metric"] == "days"} == {1}
+
+
 def test_unranked_runs_pay_nothing(account: Account, clock: FakeClock) -> None:
     ticket = start(account, "motion")
     clock.advance(seconds=121)
@@ -104,7 +117,7 @@ def test_days_count_once_and_need_not_be_consecutive(
     clock.advance(days=2)
     play(engine, clock, account, RUNS[14])
     clock.advance(days=1)
-    play(engine, clock, account, RUNS[15])
+    play(engine, clock, account, RUNS[16])
     assert missions(account)["three_days"]["progress"] == 3
 
     owned = {item["cosmetic_id"] for item in account.get("/me/inventory").json()}

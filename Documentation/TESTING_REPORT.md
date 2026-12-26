@@ -14,7 +14,7 @@ person. The runs: [rules-ci](https://github.com/muazramzii/MoveRush/actions/runs
 | Network client | 107 | Passed | `rules-ci` |
 | Network client against the running server | 3 | Passed | `compose-smoke` |
 | Coin Sprint, arcade track, score and game states | 114 | Passed | `rules-ci` |
-| Server against PostgreSQL | 153 | Passed | `backend-ci` |
+| Server against PostgreSQL | 154 | Passed | `backend-ci` |
 | Docker stack: health, a ranked run, restart, backup, restore | Script | Passed | `compose-smoke` |
 | EditMode tests that need Unity | — | **Never run** | Editor |
 | PlayMode, Windows build | — | **Do not exist** | Editor |
