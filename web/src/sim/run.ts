@@ -19,8 +19,8 @@ export class Run {
   isCrashed = false;
   /** Whether the camera is too slow for the player to be read well. */
   isHeldBack = false;
-  /** Rows that the runner of a training ran into. */
-  readonly missed = new Set<Row>();
+  /** Rows that the runner of a training ran into, with the lane. */
+  readonly missed = new Map<Row, number>();
   /** For drawing only. */
   readonly taken = new Set<Coin>();
 
@@ -140,7 +140,7 @@ export class Run {
         this.isCrashed = true;
         return;
       }
-      this.missed.add(row);
+      this.missed.set(row, this.lane);
       this.tripTicks = TRIP_TICKS;
       course.repeat(row);
     }

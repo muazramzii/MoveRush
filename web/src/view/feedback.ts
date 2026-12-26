@@ -13,6 +13,7 @@ export class Feedback {
     const { stage } = this;
     const x = run ? laneX(run.lanePlace) : 0;
     if (event.type === 'coins') stage.effects.coin(x, run?.isAirborne ? 2 : 1);
+    if (event.type === 'missed') stage.effects.crash(x);
     if (event.type !== 'phase') return;
     if (event.phase === 'countdown') stage.show('run');
     if (event.phase === 'crashed') {

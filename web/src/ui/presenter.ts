@@ -2,7 +2,6 @@ import type { Game } from '../game/game';
 import type { Best, Choices, Store } from '../game/store';
 import type { Pose } from '../motion/body';
 import type { CameraProblem } from '../pose/camera';
-import { RUN_SECONDS } from '../game/game';
 import type { LookChoice } from '../view/characters/cast';
 import type { WorldId } from '../view/worlds/plan';
 import { el, showMute } from './dom';
@@ -154,10 +153,10 @@ export class Presenter {
 
   private showResult(store: Store, note: HTMLElement | null): void {
     const { t, game } = this;
-    const { run, secondsLeft } = game.session!;
+    const { run, seconds } = game.session!;
     const { coins, score, obstacle } = run;
     this.hasRecord = store.finish(coins, score, this.choices.world);
-    const result = { coins, score, obstacle, metres: run.mm / 1000, seconds: RUN_SECONDS - secondsLeft, isRecord: this.hasRecord, hasCamera: game.input === 'camera', note };
+    const result = { coins, score, obstacle, metres: run.mm / 1000, seconds, isRecord: this.hasRecord, hasCamera: game.input === 'camera', note };
     this.show('result', resultScreen(t, this.wishes, result));
     this.spoken.textContent = `${run.isCrashed ? t.overTitle : t.doneTitle} ${coins} ${t.coins}`;
   }

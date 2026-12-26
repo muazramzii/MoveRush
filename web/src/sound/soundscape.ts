@@ -59,7 +59,7 @@ export class Soundscape {
     if (!desk) return;
     desk.answers.hear(event, now, isRecord);
     // The run and its first bar begin together.
-    if (event.type === 'count') desk.music.prepare(world, this.bar, fullnessOf(run?.mm ?? 0));
+    if (event.type === 'count') desk.music.prepare(world, this.bar, fullnessOf(run?.pace ?? 0));
   }
 
   /** Call it for every drawn picture. */
@@ -69,7 +69,7 @@ export class Soundscape {
     if (!desk) return;
     if (this.place?.world !== world) this.travel(desk, world);
     const { phase, session } = game;
-    const scene = sceneOf({ phase, since: now - this.since, screen, world, mm: session?.run.mm ?? 0 });
+    const scene = sceneOf({ phase, since: now - this.since, screen, world, pace: session?.run.pace ?? 0 });
     const { music } = desk;
     music.fullness = scene.fullness;
     if (scene.song !== music.song) {

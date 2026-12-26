@@ -61,7 +61,7 @@ export class CourseView {
       if (ahead > AHEAD) break;
       for (let lane = 0; lane < RULES.laneCount; lane++) {
         const hazard = row.hazards[lane]!;
-        if (hazard === Hazard.None) continue;
+        if (hazard === Hazard.None || run.missed.get(row) === lane) continue;
         const block = (index * 7 + lane * 3) % this.blockKinds;
         const kind = this.kinds[hazard === Hazard.Block ? block : this.blockKinds + (hazard === Hazard.Low ? 0 : 1)]!;
         if (kind.count >= MOST_OBSTACLES) continue;
