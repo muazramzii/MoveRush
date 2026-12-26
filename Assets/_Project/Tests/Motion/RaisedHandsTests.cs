@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using MoveRush.Motion;
+using MoveRush.Motion.Detection;
 using NUnit.Framework;
 using static MoveRush.Motion.MotionGesture;
 
@@ -120,7 +121,8 @@ namespace MoveRush.Tests.Motion
         {
             var player = new SyntheticPlayer
             {
-                Hop = SyntheticPlayer.Jump(1, 0.5f),
+                // The deep landing is no crouch, whether the hop counts or not.
+                Hop = SyntheticPlayer.Jump(1, 0.5f, 0.25f, 0.55f),
                 Arms = Both(4, 0.2, 0.8f)
             };
             MotionSession session = Play(player, 6, style: chosen);
@@ -194,6 +196,39 @@ namespace MoveRush.Tests.Motion
             var session = new MotionSession(player, 30, MotionSettings.For(sensitivity));
             session.Interpreter.Jump = JumpStyle.RaisedHands;
             Assert.That(session.Until(4).Seen.Count, Is.EqualTo(expected));
+        }
+
+        // Heights of both hands above the shoulders, pose by pose.
+        [TestCase(1, -1f, -1f, 0.5f, 0.5f, 0.5f)]
+        [TestCase(1, -1f, -1f, 0.5f, 0.5f, -1f, 0.5f, 0.5f)]
+        [TestCase(1, -1f, -1f, 0.25f, 0.25f, 0.1f, 0.1f, 0.25f, 0.25f)]
+        [TestCase(2, -1f, -1f, 0.5f, 0.5f, -0.2f, -0.2f, 0.5f, 0.5f)]
+        [TestCase(0, -1f, -1f, 0.5f, -1f, 0.5f, -1f)]
+        [TestCase(0, -1f, 0.5f, 0.5f)]
+        public void TwoPosesInARowDecide(int jumps, params float[] heights)
+        {
+            var detector = new HandsDetector(new MotionSettings());
+            Assert.That(heights.Count(height => Raised(detector, height)), Is.EqualTo(jumps));
+        }
+
+        [Test]
+        public void ResetForgetsAMovementInProgress()
+        {
+            var detector = new HandsDetector(new MotionSettings());
+            Raised(detector, -1f);
+            Raised(detector, -1f);
+            Raised(detector, 0.5f);
+            detector.Reset();
+            bool[] after = { Raised(detector, -1f), Raised(detector, 0.5f), Raised(detector, 0.5f) };
+            Assert.That(after, Has.None.True, "the hands were not seen low for long enough");
+        }
+
+        private static bool Raised(HandsDetector detector, float height)
+        {
+            const float Torso = 0.2f;
+            var frame = new PoseFrame();
+            frame[BodyPoint.LeftWrist] = frame[BodyPoint.RightWrist] = new PosePoint(0f, height * Torso, 1f);
+            return detector.Update(frame, Torso);
         }
 
         private static Func<double, (float Left, float Right)> Both(double start, double hold, float amount)

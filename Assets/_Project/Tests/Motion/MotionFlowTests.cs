@@ -114,6 +114,18 @@ namespace MoveRush.Tests.Motion
         }
 
         [Test]
+        public void CountdownShowsTheSecondsLeft()
+        {
+            var timer = new StartTimer();
+            timer.Start(10, 3f);
+            Assert.That(timer.Left, Is.EqualTo(3f));
+            Assert.That(timer.IsOver(12), Is.False);
+            Assert.That(timer.Left, Is.EqualTo(1f));
+            Assert.That(timer.IsOver(13.5), Is.True);
+            Assert.That(timer.Left, Is.Zero);
+        }
+
+        [Test]
         public void LeaningAtTheEndOfTheCountdownDelaysTheStart()
         {
             var player = new SyntheticPlayer();
