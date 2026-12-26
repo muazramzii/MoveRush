@@ -161,7 +161,7 @@ export class Presenter {
     const now = performance.now() / 1000;
     if (phase !== 'setup' || tracking !== 'slow') this.slowSince = now;
     this.setup.warnAboutSpeed(now - this.slowSince > SLOW_SECONDS);
-    this.preview.draw(pose, flow.issue === null, choices.isMirrored);
+    this.preview.draw(pose, flow.issue === null, choices.isMirrored, flow.isMeasured);
     if (phase === 'result') this.root.querySelector<HTMLElement>('.hold')?.style.setProperty('--held', game.confirm.progress.toFixed(2));
   }
 
