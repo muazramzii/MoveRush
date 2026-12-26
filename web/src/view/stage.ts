@@ -2,13 +2,14 @@ import * as THREE from 'three';
 import { speedAt } from '../sim/rules';
 import type { Session } from '../sim/session';
 import { CameraWork, type View } from './camera-work';
+import type { Look } from './characters/cast';
 import { CourseView } from './course-view';
 import { Effects } from './effects';
 import { Hitboxes } from './hitboxes';
 import { air } from './material';
 import { obstacleKit } from './obstacles';
 import { paintSky, skyDome, type SkyDome } from './sky-dome';
-import { ARI, Runner, type Action } from './runner';
+import { Runner, type Action } from './runner';
 import { laneX, METRES } from './scale';
 import type { World } from './world';
 
@@ -26,9 +27,9 @@ export interface Scene {
 const PIXELS: Record<Quality, number> = { low: 0.75, medium: 1.25, high: 2 };
 const SHADOWS: Record<Quality, number> = { low: 0, medium: 1024, high: 2048 };
 const DETAIL: Record<Quality, number> = { low: 0.45, medium: 0.8, high: 1 };
-/** The way falls gently at the horizon and swings from side to side while somebody runs. */
 /** Seconds without another choice before the new picture is prepared for a run. */
 const CALM = 0.35;
+/** The way falls gently at the horizon and swings from side to side while somebody runs. */
 const BEND = { down: -0.00042, side: 0.00075, often: 0.011 };
 
 /** The three-dimensional picture. It reads the run and never changes it. */
@@ -40,7 +41,7 @@ export class Stage {
   private readonly scene = new THREE.Scene();
   private readonly camera = new THREE.PerspectiveCamera(58, 16 / 9, 0.1, 260);
   private readonly work = new CameraWork(this.camera);
-  private readonly runner = new Runner(ARI);
+  private runner: Runner;
   private readonly sun = new THREE.DirectionalLight();
   private readonly air = new THREE.HemisphereLight();
   private readonly sky: SkyDome;
@@ -58,7 +59,8 @@ export class Stage {
   /** When to prepare what only appears in a run. Infinity while everything is ready. */
   private rehearsal = Infinity;
 
-  constructor(canvas: HTMLCanvasElement) {
+  constructor(canvas: HTMLCanvasElement, look: Look) {
+    this.runner = new Runner(look);
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.08;
@@ -97,6 +99,16 @@ export class Stage {
     this.air.intensity = weather.ambient;
     paintSky(this.sky, weather);
     this.rehearsal = this.last + CALM;
+  }
+
+  /** Another runner, or other clothes. Nothing else changes. */
+  dress(look: Look): void {
+    const before = this.runner;
+    this.runner = new Runner(look);
+    this.runner.root.visible = before.root.visible;
+    this.scene.remove(before.root);
+    before.dispose();
+    this.scene.add(this.runner.root);
   }
 
   setQuality(quality: Quality, pixels = 1): void {
@@ -197,9 +209,12 @@ export class Stage {
     if (!run) return { kind: this.isCalm ? 'waiting' : 'greeting', progress: now };
     if (run.isAirborne) return { kind: 'jumping', progress: run.jumpProgress };
     if (run.isLow) return { kind: 'ducking', progress: metres };
-    return run.isMoving && isRunning ? { kind: 'running', progress: metres } : { kind: 'waiting', progress: now };
+    return run.isMoving && isRunning ? { kind: 'running', progress: metres, energy: energyOf(run.mm) } : { kind: 'waiting', progress: now };
   }
 }
+
+/** A run begins as a jog and ends as a sprint. */
+const energyOf = (mm: number) => 0.84 + ((speedAt(mm) - speedAt(0)) / speedAt(0)) * 1.1;
 
 /** Stands in for the real shadow at low quality, so that the feet still touch the ground. */
 function blobShadow(): THREE.Mesh {
