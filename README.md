@@ -3,9 +3,36 @@
 An original three-lane arcade runner for the living room, with a webcam as the controller: run on the
 spot, lean to change lanes, jump, crouch, and collect more coins than everyone else.
 
-> **Not playable yet.** The project has never been opened in the Unity editor, so there are no scenes,
-> no build and no screenshots. The rules, the movement recognition, the online client and the server
-> are written and tested without the engine. [STATUS.md](Documentation/STATUS.md) says what is proven.
+![The runner between two obstacles](Documentation/images/run.jpg)
+
+The game runs in the browser. It is under construction: one practice track, one character, no music yet.
+[STATUS.md](Documentation/STATUS.md) says what is proven and what is not.
+
+## Play
+
+With [Node.js](https://nodejs.org) 22.12 or later:
+
+```powershell
+npm --prefix web ci
+npm --prefix web run dev
+```
+
+Then open <http://localhost:5180> in Chrome or Edge. The first start fetches the pose model from Google, 6 MB.
+[With Docker](Documentation/DOCKER_DEPLOYMENT.md) nothing else has to be installed.
+
+Stand 2 to 3 metres from the webcam, with your whole body in the picture. The game measures you, lets you try every
+movement and starts when you hold up both hands. **The camera pictures stay in the browser. Nothing is recorded
+or sent.**
+
+| Action | Body | Keyboard |
+| --- | --- | --- |
+| Change lane | Lean, or step to the side | Left and right, `A` and `D` |
+| Jump | Small jump, or raise both hands | Up, `W` or `Space` |
+| Duck | Squat for as long as the gate lasts | Hold down or `S` |
+| Pause | Leave the picture | `Esc` or `P` |
+
+The first hit ends the run. Settings has the sensitivity, a switch for mirrored cameras, and less movement on the
+screen.
 
 ## What exists
 
@@ -13,24 +40,13 @@ spot, lean to change lanes, jump, crouch, and collect more coins than everyone e
 | --- | --- | --- |
 | Recognising movements, from calibration to run ([guide](Documentation/AI_MOTION_GUIDE.md)) | Tested with drawn poses | CI |
 | Reading the BlazePose model ([check](tools/PoseCheck/README.md)) | Tested with a drawn figure and the real networks, outside Unity | CI for the reading, by hand for the networks |
-| Playing Coin Sprint with a webcam on a local [test page](tools/Playtest/README.md) | Tested with a drawn figure instead of a webcam | By hand |
+| The game in the browser, with camera and 3D picture ([more](web/README.md)) | Tested with a drawn figure instead of a person | CI, speed by hand ([numbers](Documentation/POSE_BENCHMARK.md)) |
 | Camera access, pose model inside Unity | Not started | — |
 | Coin Sprint, the ranked mode ([rules](Documentation/COIN_SPRINT_RULES.md)) | Rules, real time and replay tested | CI |
 | Online client ([API](Documentation/API_DOCUMENTATION.md)) | Tested against the running server, no screens | CI |
 | Server with weekly challenge and leaderboards ([Docker](Documentation/DOCKER_DEPLOYMENT.md)) | Tested, runs locally, not public | CI |
 | Keyboard runner in Unity ([details](PHASE2.md)) | Written, never run | Type check only |
-| Art, animation, music, final interface | Not started | — |
-
-## Controls
-
-| Action | Keyboard | Body, planned |
-| --- | --- | --- |
-| Run | Automatic | March on the spot |
-| Change lane | `A` / `D` or arrow keys | Lean or step to the side |
-| Jump | `Space`, `W` or up | Small jump, or raise both hands to the head |
-| Slide | `S` or down | Partial crouch |
-
-Camera pictures and poses stay on the computer. They are not stored and not sent.
+| Malaysian worlds, more characters, music | Not started | — |
 
 ## Open it in Unity
 
@@ -60,7 +76,15 @@ powershell -ExecutionPolicy Bypass -File scripts/server.ps1 up
 
 ## Tests
 
-Everything without an engine reference, with Docker:
+The browser game:
+
+```powershell
+npm --prefix web test
+npm --prefix web run build
+npm --prefix web run e2e
+```
+
+The C# code without an engine reference, with Docker:
 
 ```powershell
 docker run --rm -v "${PWD}:/repo" -w /repo/tools/SimulationTests mcr.microsoft.com/dotnet/sdk:8.0-alpine dotnet test
@@ -74,6 +98,7 @@ Tests that need Unity run in `Window > General > Test Runner > EditMode`. Result
 [Status](Documentation/STATUS.md) ·
 [Architecture](Documentation/ARCHITECTURE.md) ·
 [Decisions](Documentation/DECISIONS.md) ·
+[Pose models](Documentation/POSE_BENCHMARK.md) ·
 [Known issues](Documentation/KNOWN_ISSUES.md) ·
 [Security](Documentation/SECURITY_REPORT.md) ·
 [Database](Documentation/DATABASE_ERD.md) ·

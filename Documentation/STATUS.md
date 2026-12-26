@@ -7,10 +7,10 @@ Live handoff. Update it with every pull request. States: **Verified** (evidence 
 
 | Gate | State | Evidence or blocker |
 | --- | --- | --- |
-| A — Working build | **Blocked** | No Unity Editor or licence on the development machine |
-| B — Motion slice | Recognition and the way from calibration to run verified with drawn poses, reading the pose model verified with a drawn figure, rest not started | [AI_MOTION_GUIDE.md](AI_MOTION_GUIDE.md): 507 tests in `rules-ci`, and twenty-five scenarios with the real networks outside Unity. A drawn body played six whole courses of Coin Sprint without a hit, and replays counted the same coins. Raising both hands can replace the jump, and the place of the player can replace leaning. Interrupting the steps for a jump or a crouch no longer stops the runner. Somebody who walks past in front of the player no longer controls the game. A local [test page](../tools/Playtest/README.md) plays it with a webcam. In Unity there is no camera access and the networks have not run. No result with a person yet |
-| C — Original game experience | Not started | Needs the editor; Blender is not installed |
-| D — Audio and competition rules | Rules verified, rest not started | [COIN_SPRINT_RULES.md](COIN_SPRINT_RULES.md): 1,000 courses proven reachable and 40 stored runs, both in `rules-ci`. Real time, pauses and trace recording are tested too. Not connected to the scene, no audio |
+| A — Working build | Browser game verified, Unity **blocked** | [Browser game](../web/README.md): `web-ci` plays it in Chrome from the camera to the result. No Unity Editor or licence on the development machine |
+| B — Motion slice | Verified in the browser with a drawn figure, not with a person | Camera to picture in 38 ms (p95) at 30 poses and 60 pictures a second, 32 of 32 movements ([numbers](POSE_BENCHMARK.md)). Refused, missing, busy and unplugged cameras are tested, and so is somebody who leaves the picture. The recognition in C# has its own tests in `rules-ci` ([guide](AI_MOTION_GUIDE.md)). Nothing runs in Unity |
+| C — Original game experience | Begun in the browser | One practice track, one jointed character, obstacles, coins, crash and result screens. The Malaysian worlds, more characters and music follow |
+| D — Audio and competition rules | Rules verified, rest not started | [COIN_SPRINT_RULES.md](COIN_SPRINT_RULES.md): 1,000 courses proven reachable and 40 stored runs, both in `rules-ci`. Real time, pauses and trace recording are tested too. The browser game counts the same 40 runs identically (`web-ci`). No audio |
 | E — Backend, online, Docker | Server and client verified against each other, not connected to a screen | 154 server tests against PostgreSQL and 110 client tests. The client played a ranked run against the Docker stack, with a lost connection in between, and both sides counted the same coins; `smoke --full`, restart, backup and restore run on Docker. No public server. [API](API_DOCUMENTATION.md), [Docker](DOCKER_DEPLOYMENT.md), [security](SECURITY_REPORT.md) |
 | F — Release candidate | Not started | Depends on A to E |
 | G — Expansion | Not started | After F |
@@ -42,8 +42,7 @@ prefabs, config assets and `.meta` files, then add the PlayMode smoke test. Afte
 camera access, running the BlazePose networks for `PoseTracker` ([D14](DECISIONS.md)) and screens for the
 stages of `MotionFlow`.
 
-Without the editor: play on the [test page](../tools/Playtest/README.md) and tune the thresholds with what
-people do. Then the open entries of [KNOWN_ISSUES.md](KNOWN_ISSUES.md) that need no people.
+Without the editor: ranked runs in the browser game, then the worlds, characters and music of the Malaysian
+arcade plan. People have to try the thresholds.
 
-Not written because there is nothing true to say yet: art, audio, interface, camera and TV setup,
-performance, installation and release documents.
+Not written because there is nothing true to say yet: audio, TV setup and release documents.

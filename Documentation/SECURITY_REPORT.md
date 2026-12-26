@@ -32,6 +32,15 @@ be treated as friendly competition, not as proof.
 `security` in CI scans the full history for secrets, the locked packages for known vulnerabilities
 and the image for serious findings that have a fix.
 
+## Camera in the browser game
+
+| Promise | How it is kept | Checked by |
+| --- | --- | --- |
+| The camera starts only after a click and the browser's own question | The game asks nowhere else | Browser test with a refused, missing and busy camera |
+| Pictures and poses stay in the page | The page has no code that sends them, and its content policy blocks every other server | Browser test: no request at all during a run |
+| Nothing is recorded | Each picture is closed once the model has read it. The browser keeps the settings and the own record, nothing else | Browser test on the stored names |
+| The camera is off outside a game | The main menu ends the stream | Browser test |
+
 ## Known limits
 
 - Rate limits are per process and per address. They slow abuse down; they do not stop a botnet.

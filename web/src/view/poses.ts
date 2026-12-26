@@ -1,0 +1,206 @@
+/** Angles of the runner's joints in radians and shifts in metres. Forward and up are positive. */
+export interface BodyPose {
+  /** Tips the whole body backwards. */
+  tip: number;
+  roll: number;
+  spine: number;
+  twist: number;
+  head: number;
+  hipLeft: number;
+  hipRight: number;
+  kneeLeft: number;
+  kneeRight: number;
+  footLeft: number;
+  footRight: number;
+  armLeft: number;
+  armRight: number;
+  elbowLeft: number;
+  elbowRight: number;
+  /** How far both arms stand off to the side. */
+  spread: number;
+  /** Above the ground on which the lower foot stands. */
+  lift: number;
+  /** Metres behind the place on the track. */
+  back: number;
+}
+
+export const KEYS = [
+  'tip',
+  'roll',
+  'spine',
+  'twist',
+  'head',
+  'hipLeft',
+  'hipRight',
+  'kneeLeft',
+  'kneeRight',
+  'footLeft',
+  'footRight',
+  'armLeft',
+  'armRight',
+  'elbowLeft',
+  'elbowRight',
+  'spread',
+  'lift',
+  'back'
+] as const satisfies readonly (keyof BodyPose)[];
+
+const TURN = Math.PI * 2;
+
+/** The step at a point of the cycle: left foot forward at a quarter, right foot forward at three quarters. */
+export function running(cycle: number, energy = 1): BodyPose {
+  const angle = cycle * TURN;
+  const leg = (shift: number) => {
+    const swing = Math.sin(angle + shift);
+    const passing = Math.max(0, Math.cos(angle + shift));
+    return {
+      hip: 0.24 + swing * 0.78 * energy,
+      knee: 0.24 + passing * 1.35 * energy + Math.max(0, -swing) * 0.35,
+      foot: -0.1 + Math.max(0, swing) * 0.25 - Math.max(0, -swing) * 0.5 * energy
+    };
+  };
+  const left = leg(0);
+  const right = leg(Math.PI);
+  const swing = Math.sin(angle);
+  return {
+    tip: 0,
+    roll: 0,
+    spine: 0.16 + 0.03 * Math.cos(angle * 2),
+    twist: swing * 0.2,
+    head: -0.1,
+    hipLeft: left.hip,
+    hipRight: right.hip,
+    kneeLeft: left.knee,
+    kneeRight: right.knee,
+    footLeft: left.foot,
+    footRight: right.foot,
+    armLeft: -swing * 0.85 * energy - 0.05,
+    armRight: swing * 0.85 * energy - 0.05,
+    elbowLeft: 1.5 - swing * 0.3,
+    elbowRight: 1.5 + swing * 0.3,
+    spread: 0.16,
+    lift: Math.max(0, Math.cos(angle * 2 + 0.5)) * 0.07 * energy,
+    back: 0
+  };
+}
+
+/** Runs on with bent legs and the chest over the knees. */
+export function ducking(cycle: number): BodyPose {
+  const swing = Math.sin(cycle * TURN);
+  return {
+    ...running(cycle, 0.4),
+    spine: 0.98,
+    twist: swing * 0.12,
+    head: -0.62,
+    hipLeft: 1.42 + swing * 0.3,
+    hipRight: 1.42 - swing * 0.3,
+    kneeLeft: 2.05 - swing * 0.18,
+    kneeRight: 2.05 + swing * 0.18,
+    footLeft: 0.55,
+    footRight: 0.55,
+    armLeft: 0.5 - swing * 0.35,
+    armRight: 0.5 + swing * 0.35,
+    elbowLeft: 1.5,
+    elbowRight: 1.5,
+    spread: 0.3,
+    lift: 0
+  };
+}
+
+/** From the take-off at zero to the landing at one. */
+export function jumping(progress: number): BodyPose {
+  const tuck = Math.sin(Math.min(1, progress * 1.15) * Math.PI);
+  return {
+    tip: 0,
+    roll: 0,
+    spine: 0.12 + tuck * 0.28,
+    twist: 0,
+    head: -0.12,
+    hipLeft: 0.35 + tuck * 1.25,
+    hipRight: -0.15 + tuck * 1.05,
+    kneeLeft: 0.3 + tuck * 1.35,
+    kneeRight: 0.5 + tuck * 1.55,
+    footLeft: -0.3,
+    footRight: -0.45,
+    armLeft: 0.5 + tuck * 1.5,
+    armRight: 0.5 + tuck * 1.5,
+    elbowLeft: 0.9 - tuck * 0.35,
+    elbowRight: 0.9 - tuck * 0.35,
+    spread: 0.45,
+    lift: 0,
+    back: 0
+  };
+}
+
+/** Light on the toes, ready to go. */
+export function waiting(time: number): BodyPose {
+  const breath = Math.sin(time * 2.6);
+  return {
+    tip: 0,
+    roll: 0.02 * Math.sin(time * 1.3),
+    spine: 0.1 + breath * 0.02,
+    twist: 0.06 * Math.sin(time * 1.3),
+    head: -0.04 - breath * 0.02,
+    hipLeft: 0.24 + breath * 0.03,
+    hipRight: 0.12 + breath * 0.03,
+    kneeLeft: 0.36 + breath * 0.06,
+    kneeRight: 0.3 + breath * 0.06,
+    footLeft: 0.12,
+    footRight: 0.18,
+    armLeft: 0.12,
+    armRight: 0.12,
+    elbowLeft: 1.25 + breath * 0.05,
+    elbowRight: 1.25 + breath * 0.05,
+    spread: 0.2,
+    lift: 0,
+    back: 0
+  };
+}
+
+/** Bumps into something, hops back and sits down. Playful, and nobody is hurt. */
+export function stumbling(time: number): BodyPose {
+  const fall = Math.min(1, time / 0.42);
+  const ease = fall * fall * (3 - 2 * fall);
+  const wobble = Math.exp(-time * 3) * Math.sin(time * 17);
+  return {
+    tip: ease * 0.32,
+    roll: wobble * 0.14,
+    spine: 0.12 + ease * 0.16 + wobble * 0.1,
+    twist: wobble * 0.2,
+    head: 0.1 + ease * 0.22 + wobble * 0.15,
+    hipLeft: 0.3 + ease * 1.5,
+    hipRight: 0.2 + ease * 1.38,
+    kneeLeft: 0.3 + ease * 0.75,
+    kneeRight: 0.4 + ease * 1.05,
+    footLeft: 0.1,
+    footRight: 0.1,
+    armLeft: 2.4 * (1 - ease) - 0.75 * ease,
+    armRight: 2.2 * (1 - ease) - 0.75 * ease,
+    elbowLeft: 0.4,
+    elbowRight: 0.4,
+    spread: 0.75 - ease * 0.3,
+    lift: Math.sin(fall * Math.PI) * 0.28,
+    back: 0.35 + ease * 1.05
+  };
+}
+
+/** Arms up after a run without a hit. */
+export function cheering(time: number): BodyPose {
+  const bounce = Math.abs(Math.sin(time * 5));
+  return {
+    ...waiting(time),
+    spine: 0,
+    head: 0.16,
+    armLeft: 2.85 + bounce * 0.15,
+    armRight: 2.85 - bounce * 0.15,
+    elbowLeft: 0.35,
+    elbowRight: 0.35,
+    spread: 0.4,
+    lift: bounce * 0.13
+  };
+}
+
+/** Moves a pose towards another. A share of one takes it over. */
+export function blend(from: BodyPose, to: BodyPose, share: number): void {
+  for (const key of KEYS) from[key] += (to[key] - from[key]) * share;
+}

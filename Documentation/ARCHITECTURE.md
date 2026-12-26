@@ -1,5 +1,9 @@
 # Architecture
 
+Two games share one set of rules. The [browser game](../web/README.md) is the one that is played. The Unity project
+waits for an editor ([D18](DECISIONS.md)). The server replays the runs of both. The 40 stored runs in the tests keep
+all three in step.
+
 ## Assemblies
 
 An arrow points to the assembly that is used.

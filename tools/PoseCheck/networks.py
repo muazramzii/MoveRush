@@ -1,8 +1,8 @@
 """Shows pictures to the real BlazePose networks: a drawn, moving figure, or whatever it is given.
 
-PoseCheck and Playtest start this program and tell it what to do, one line of text at a time. Answers
+PoseCheck starts this program and tells it what to do, one line of text at a time. Answers
 are raw 32 bit numbers. PoseCheck draws its figure, so nobody has to be filmed. That is not a test with
-people. Playtest sends camera pictures. They stay in memory until the next one arrives.
+people.
 """
 import math
 import os

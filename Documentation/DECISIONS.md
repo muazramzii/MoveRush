@@ -151,3 +151,31 @@ low gates have to be jumped.
 A second lane change waits for the first instead of being lost, because nobody can press a body twice.
 
 Runs may now be very short. The daily limit on rewards therefore counts coins, not runs.
+
+## D18 — The game is played in the browser
+
+The owner plays the page on their computer, and Unity is still not installed there. The page was a test tool that drew
+squares. The game in `web/` replaces it, with its own 3D picture. A browser brings the camera, the
+permission for it, and the graphics card for the pose model, and nobody has to install anything.
+
+The rules and the recognition were moved to TypeScript. The C# code stays, because the Unity project and
+the checks against the server use it. Three programs now count the same runs, so all three have to agree on
+the 40 stored runs in their tests. Whoever changes a rule changes it in all three places.
+
+## D19 — MediaPipe Pose Landmarker Lite reads the body
+
+The measurements are in [POSE_BENCHMARK.md](POSE_BENCHMARK.md). MoveNet Lightning is as fast, but in the drawn pictures it
+lost the ankles, and the calibration never accepted a player. MoveNet Thunder needs a strong graphics
+card and lost most marching steps. The full MediaPipe model was not better than the lite one.
+
+The model runs in a worker on the graphics card. Without a card, or with one that is slower than the
+processor, it runs on the processor.
+
+## D20 — The runner runs by itself, and marching is a choice
+
+Until now the runner only moved while the player marched. A missed step then stopped the run, which felt
+like a fault of the game. In a runner the ground always comes closer. So the runner now always runs, and
+the settings offer "while I march" for those who want the exercise. Both send the same commands to the same
+rules.
+
+Unity's `MotionFlow` still expects marching.

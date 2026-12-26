@@ -46,11 +46,15 @@ jobs:
       - run: pip-audit --disable-pip --require-hashes -r server/requirements-dev.txt
 
   image:
+    strategy:
+      fail-fast: false
+      matrix:
+        folder: [server, web]
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: docker build -t moverush-api:scan server
+      - run: docker build -t moverush:scan ${{ matrix.folder }}
       - name: Fail on serious findings that have a fix
         env:
           URL: https://github.com/anchore/grype/releases/download/v0.124.0/grype_0.124.0_linux_amd64.tar.gz
@@ -59,4 +63,4 @@ jobs:
           curl -fsSL "$URL" -o /tmp/grype.tar.gz
           echo "$SHA256  /tmp/grype.tar.gz" | sha256sum --check
           tar -xzf /tmp/grype.tar.gz -C /tmp grype
-          /tmp/grype moverush-api:scan --only-fixed --fail-on high
+          /tmp/grype moverush:scan --only-fixed --fail-on high

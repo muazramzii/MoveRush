@@ -1,4 +1,4 @@
-# Local MoveRush backend. Create .env first: scripts/server.ps1 init or scripts/server.sh init.
+# Local MoveRush: the game, its server and the database. Create .env first: scripts/server.ps1 init or scripts/server.sh init.
 name: moverush
 
 x-service: &service
@@ -46,6 +46,18 @@ services:
     healthcheck: { disable: true }
     depends_on:
       db: { condition: service_healthy }
+    mem_limit: 256m
+
+  # The game alone. It works without the server, so it does not wait for one.
+  web:
+    <<: *service
+    build: ./web
+    image: moverush-web:local
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    ports:
+      - "127.0.0.1:${MOVERUSH_WEB_PORT:-5180}:8080"
     mem_limit: 256m
 
   api:

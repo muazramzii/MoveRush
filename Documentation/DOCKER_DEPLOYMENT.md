@@ -1,9 +1,19 @@
-# Running the backend
+# Running with Docker
 
-Docker runs the API and its database. It does not run the game. Docker Desktop, or Docker Engine
-with Compose, is the only requirement.
+Docker runs the game in the browser, the API and its database. Docker Desktop, or Docker Engine with
+Compose, is the only requirement.
 
-## Start
+## The game alone
+
+```powershell
+docker build -t moverush-web web
+docker run --rm -p 127.0.0.1:5180:8080 moverush-web
+```
+
+Then open <http://localhost:5180>. The camera belongs to the browser, not to the container: the container only
+hands out files, and no picture reaches it. Browsers give a camera to `localhost` and to HTTPS addresses only.
+
+## Everything
 
 Windows:
 
@@ -16,7 +26,7 @@ powershell -ExecutionPolicy Bypass -File scripts/server.ps1 smoke
 Linux and macOS use `sh scripts/server.sh` with the same commands.
 
 `init` writes `.env` with random secrets and never overwrites an existing one. The API listens on
-<http://127.0.0.1:8420>. The database has no port on the host.
+<http://127.0.0.1:8420> and the game on <http://localhost:5180>. The database has no port on the host.
 
 | Command | Effect |
 | --- | --- |

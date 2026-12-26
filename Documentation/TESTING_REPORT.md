@@ -1,12 +1,15 @@
 # Testing report
 
-State on 26 December 2026, commit `f50d46c`. Nothing here was tested in Unity, with a camera or with a
-person. The runs: [rules-ci](https://github.com/muazramzii/MoveRush/actions/runs/51889073271), [backend-ci](https://github.com/muazramzii/MoveRush/actions/runs/51889073204),
+State on 26 December 2026. Nothing here was tested in Unity or with a person in front of a real camera. The newest
+runs are on the [Actions page](https://github.com/muazramzii/MoveRush/actions). Those of the C# part at `f50d46c`: [rules-ci](https://github.com/muazramzii/MoveRush/actions/runs/51889073271), [backend-ci](https://github.com/muazramzii/MoveRush/actions/runs/51889073204),
 [security](https://github.com/muazramzii/MoveRush/actions/runs/51889073260). The Docker stack did not change since its last run at `405215c`:
 [compose-smoke](https://github.com/muazramzii/MoveRush/actions/runs/51812605661).
 
 | Suite | Tests | Result | Runs in |
 | --- | --- | --- | --- |
+| Browser game: rules, recognition, run, camera attempts, storage | 126 | Passed | `web-ci` |
+| Browser game in Chrome: crash and result, 20 restarts, camera to run, refused camera, privacy, phone to 4K | 8 scenarios | Passed | `web-ci` without, by hand with a graphics card |
+| 15 minutes of runs with the drawn camera ([numbers](POSE_BENCHMARK.md#a-quarter-of-an-hour)) | 84 runs | Passed | By hand |
 | Motion | 507 | Passed | `rules-ci` |
 | Real pose networks with a drawn figure ([PoseCheck](../tools/PoseCheck/README.md)) | 25 scenarios | Passed | By hand |
 | The same with a second figure in front, 0.6 to 2.4 times as large as the player | 42 tries | Passed | By hand |
@@ -25,6 +28,10 @@ One more test is skipped on purpose. It writes the stored Coin Sprint runs and i
 
 ```powershell
 docker run --rm -v "${PWD}:/repo" -w /repo/tools/SimulationTests mcr.microsoft.com/dotnet/sdk:8.0-alpine dotnet test
+```
+
+```powershell
+cd web; npm ci; npm test; npm run build; npm run e2e
 ```
 
 The server and the stack: [DOCKER_DEPLOYMENT.md](DOCKER_DEPLOYMENT.md). The client against a running
