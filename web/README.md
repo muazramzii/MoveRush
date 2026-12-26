@@ -36,6 +36,9 @@ least six segments. A segment says how the ground lies beside the track and wher
 - `route.ts` puts the segments in an endless order. It never shows the same one twice at once.
 - `ground.ts` makes neighbouring segments meet at the same height, the `seam` of the plan.
 - Props of one kind are drawn together, so hundreds of plants cost one draw call.
+- A prop can have `lights` that shine at dusk, `traffic` that passes, and `floats` on the water. `mist` lies between the
+  hills. `blocks` names the things that fill a lane here, from [`obstacle-blocks.ts`](src/view/obstacle-blocks.ts).
+- A new world is prepared while the one before is still on the screen, so nothing stops when somebody browses.
 - A plan cannot touch the course. Every world has the same obstacles and coins for the same seed.
 
 `tests/worlds.test.ts` checks every plan: at least twelve kinds of props, free lanes, rails wherever the ground beside

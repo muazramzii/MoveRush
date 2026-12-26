@@ -17,7 +17,8 @@ import { AdaptiveQuality } from './view/adaptive';
 import { lookOf } from './view/characters/cast';
 import { Feedback } from './view/feedback';
 import { Stage } from './view/stage';
-import { openWorld, type WorldId } from './view/worlds';
+import { openWorld } from './view/worlds';
+import { Traveller } from './view/worlds/traveller';
 
 const clock = () => performance.now() / 1000;
 
@@ -40,7 +41,7 @@ export class App {
   private isOpening = false;
   private lastDraw = 0;
   private readonly sides = new SideCheck();
-  private world: WorldId | null = null;
+  private readonly traveller = new Traveller(openWorld, world => this.stage.setWorld(world));
 
   constructor(screen: HTMLElement, spoken: HTMLElement, canvas: HTMLCanvasElement, video: HTMLVideoElement) {
     const settings = motionSettings(this.choices.sensitivity);
@@ -120,8 +121,7 @@ export class App {
     const { choices, stage, flow } = this;
     document.documentElement.classList.toggle('calm', choices.isCalm);
     this.tracker.isMirrored = choices.isMirrored;
-    if (choices.world !== this.world) stage.setWorld(openWorld(choices.world));
-    this.world = choices.world;
+    this.traveller.to(choices.world);
     stage.dress(lookOf(choices));
     stage.isCalm = stage.effects.isQuiet = choices.isCalm;
     this.sound.set(choices);

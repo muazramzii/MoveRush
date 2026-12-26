@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { randomFrom } from '../random';
 import { LANE_WIDTH } from '../scale';
-import type { GroundPoint, SegmentPlan, WorldPlan } from './plan';
+import type { GroundPoint, Prop, SegmentPlan, WorldPlan } from './plan';
 
 export const TRACK = LANE_WIDTH * 3;
 /** Metres between two cross-sections. Short enough for the bend of the way. */
@@ -15,6 +15,12 @@ const smooth = (t: number) => {
   const x = Math.min(Math.max(t, 0), 1);
   return x * x * (3 - 2 * x);
 };
+
+/** How high a thing stands at a place: on the ground, on the water or beside the track. */
+export function footOf(prop: Prop, ground: Ground, water: WorldPlan['water'], x: number, along: number): number {
+  if (prop.isLevel) return 0;
+  return prop.floats !== undefined && water ? water.level - prop.floats : ground.heightAt(x, along);
+}
 
 /** The land beside the track for one segment. */
 export class Ground {

@@ -58,6 +58,16 @@ function keys(pitch: number): Sound {
   });
 }
 
+/** A synthetic pluck with a ringing edge, for the lights of the city. */
+function pluck(pitch: number): Sound {
+  const f = hertz(pitch);
+  const [low, high, filter] = [new Saw(0.2), new Saw(0.7), new Filter()];
+  return render(0.55, time => {
+    const raw = low.next(f) * 0.6 + high.next(f * 2.003) * 0.4;
+    return filter.run(raw, f * 1.4 + 5200 * Math.exp(-time * 21), 3.2).low * strike(time, 0.0015, 7.5);
+  });
+}
+
 function bass(pitch: number): Sound {
   const f = hertz(pitch);
   const [saw, filter] = [new Saw(0.5), new Filter()];
@@ -92,4 +102,51 @@ function pad(pitch: number): Sound {
   });
 }
 
-export const INSTRUMENTS = { marimba, bamboo, string, keys, bass, flute, pad } as const;
+/** Three horns that start together: the filter opens after the tone has begun. */
+function brass(pitch: number): Sound {
+  const f = hertz(pitch);
+  const [saws, filter] = [[new Saw(), new Saw(0.3), new Saw(0.6)], new Filter()];
+  return render(1.1, time => {
+    const scoop = 1 - 0.03 * Math.exp(-time * 45);
+    const raw = saws.reduce((sum, saw, i) => sum + saw.next(f * scoop * (1 + (i - 1) * 0.004)), 0) / 3;
+    const open = Math.min(1, time / 0.045) * Math.exp(-time * 2.2);
+    return Math.tanh(1.5 * filter.run(raw, f * 1.2 + 4200 * open, 1.1).low) * hold(time, 1.1, 0.012, 0.25);
+  });
+}
+
+/** A string that is struck and stopped at once, dry and funky. */
+function clav(pitch: number): Sound {
+  const f = hertz(pitch);
+  const [saw, edge, filter] = [new Saw(0.1), new Saw(0.1 + 0.32), new Filter()];
+  return render(0.42, time => {
+    // Two saws that work against each other give a narrow pulse.
+    const pulse = saw.next(f) - edge.next(f);
+    return filter.run(pulse, 900 + 4600 * Math.exp(-time * 26), 2.6).band * strike(time, 0.0012, 9.5);
+  });
+}
+
+/** Rods of glass in the wind: a clear tone with a shimmer that fades slowly. */
+function glass(pitch: number): Sound {
+  const f = hertz(pitch);
+  return render(1.8, time => {
+    const shimmer = Math.sin(time * TURN * f * 2.76) * Math.exp(-time * 7) * 0.32;
+    const beat = Math.sin(time * TURN * f * 1.0024) + Math.sin(time * TURN * f * 0.9976);
+    return (beat * 0.5 + shimmer + 0.22 * Math.sin(time * TURN * f * 2) * Math.exp(-time * 4)) * strike(time, 0.006, 2.3);
+  });
+}
+
+/** A long lute with thin strings: a sharp start, a hollow body and a slight bend up into the tone. */
+function lute(pitch: number): Sound {
+  const f = hertz(pitch);
+  const [nail, body] = [noise(25), new Filter()];
+  let phase = 0;
+  return render(1.3, time => {
+    phase += (f * (1 - 0.018 * Math.exp(-time * 38))) / RATE;
+    let tone = 0;
+    for (let k = 1; k <= 9; k++) tone += (Math.sin(phase * TURN * k) * Math.exp(-time * (1.9 + k * 1.15)) * Math.abs(Math.sin(k * 0.5))) / k ** 0.75;
+    const click = nail() * Math.exp(-time * 260) * 0.5;
+    return (tone * 0.75 + body.run(tone + click, 620, 1.8).band * 0.6 + click) * strike(time, 0.0015, 1.1);
+  });
+}
+
+export const INSTRUMENTS = { marimba, bamboo, string, keys, pluck, bass, flute, pad, brass, clav, glass, lute } as const;

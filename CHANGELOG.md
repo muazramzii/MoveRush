@@ -37,6 +37,9 @@ Nothing has been released yet. Each entry links the pull request with the detail
   ([#42](https://github.com/muazramzii/MoveRush/pull/42)).
 - Original music that grows with the run, a sound for every place and movement, four volumes and a key to turn it off
   ([#44](https://github.com/muazramzii/MoveRush/pull/44)).
+- Six more worlds, each with its own light, places, obstacles, song and ambience: Metro Rush, Heritage Dash, Coastal
+  Rush, Borneo Adventure, Penang Street Run and Sarawak River Trail
+  ([#46](https://github.com/muazramzii/MoveRush/pull/46)).
 
 ### Changed
 

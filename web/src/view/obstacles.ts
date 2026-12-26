@@ -1,112 +1,16 @@
 import * as THREE from 'three';
-import { RULES } from '../sim/rules';
-import { LANE_WIDTH, METRES } from './scale';
-import { ball, box, build, rod, type Part } from './shapes';
+import { BLOCKS, type BlockKind } from './obstacle-blocks';
+import { chevron, GATE_DEPTH, INK, WIDTH, type ObstacleColors } from './obstacle-parts';
+import { LANE_WIDTH } from './scale';
+import { ball, box, build, type Part } from './shapes';
 
-/** Colours of the obstacles. Each kind also has a shape of its own, so nobody has to tell colours apart. */
-export interface ObstacleColors {
-  readonly frame: string;
-  readonly body: string;
-  readonly cover: string;
-  readonly warning: string;
-  readonly light: string;
-}
+export type { BlockKind, ObstacleColors };
 
-const INK = '#14262a';
-const BLOCK_DEPTH = 2 * RULES.blockHalfDepthMm * METRES;
-const GATE_DEPTH = 2 * RULES.gateHalfDepthMm * METRES;
-const WIDTH = LANE_WIDTH - 0.24;
 /** Low enough to step over on screen, and high enough to see that it has to be jumped. */
 export const HURDLE_HEIGHT = 0.62;
 /** Underside of the gate. A ducking runner is lower, a standing one is not. */
 export const GATE_CLEARANCE = 1.24;
 
-/** Slanted stripes on a panel that faces the runner. */
-function stripes(width: number, height: number, y: number, z: number, count: number, colors: readonly [string, string]): Part[] {
-  const step = width / count;
-  const slant = Math.min(step, height * 0.6);
-  return Array.from({ length: count }, (_, i): Part => {
-    const left = -width / 2 + i * step;
-    const inside = (x: number) => Math.min(Math.max(x, -width / 2), width / 2);
-    const outline = new THREE.Shape([
-      new THREE.Vector2(inside(left), -height / 2),
-      new THREE.Vector2(inside(left + step), -height / 2),
-      new THREE.Vector2(inside(left + step + slant), height / 2),
-      new THREE.Vector2(inside(left + slant), height / 2)
-    ]);
-    return { shape: new THREE.ShapeGeometry(outline), color: colors[i % 2]!, at: [0, y, z] };
-  });
-}
-
-/** A thick arrow without a shaft, pointing up or down. */
-function chevron(size: number, direction: 1 | -1, color: string, x: number, y: number, z: number): Part {
-  const s = size / 2;
-  const points = [
-    [-s, -s * 0.55],
-    [0, s * 0.45],
-    [s, -s * 0.55],
-    [s, 0],
-    [0, s],
-    [-s, 0]
-  ].map(([px, py]) => new THREE.Vector2(px, py! * direction));
-  if (direction < 0) points.reverse();
-  const shape = new THREE.ExtrudeGeometry(new THREE.Shape(points), { depth: 0.03, bevelEnabled: false });
-  return { shape, color, at: [x, y, z] };
-}
-
-/** A covered service cart. It fills its lane, so there is no way but around it. */
-function cart(colors: ObstacleColors): THREE.BufferGeometry {
-  const front = BLOCK_DEPTH / 2;
-  const wheels = [-1, 1].flatMap(side =>
-    [-0.32, 0.32].flatMap((along): Part[] => [
-      { shape: rod(0.3, 0.3, 0.16, 18), color: INK, at: [side * (WIDTH / 2 - 0.1), 0.3, along * BLOCK_DEPTH], turn: [0, 0, Math.PI / 2] },
-      { shape: rod(0.14, 0.14, 0.18, 12), color: colors.light, at: [side * (WIDTH / 2 - 0.09), 0.3, along * BLOCK_DEPTH], turn: [0, 0, Math.PI / 2] }
-    ])
-  );
-  const load = [-1, 0, 1].map((place): Part => {
-    const height = [0.62, 0.78, 0.55][place + 1]!;
-    return { shape: box(WIDTH - 0.32, height, BLOCK_DEPTH / 3 - 0.16, 0.07), color: place === 0 ? colors.cover : colors.light, at: [0, 1.05 + height / 2, (place * BLOCK_DEPTH) / 3] };
-  });
-  return build([
-    { shape: box(WIDTH, 0.72, BLOCK_DEPTH - 0.1, 0.1), color: colors.body, at: [0, 0.74, 0] },
-    { shape: box(WIDTH + 0.06, 0.1, BLOCK_DEPTH - 0.04, 0.04), color: colors.frame, at: [0, 0.42, 0] },
-    { shape: box(WIDTH + 0.06, 0.09, BLOCK_DEPTH - 0.04, 0.04), color: colors.frame, at: [0, 1.1, 0] },
-    ...load,
-    ...wheels,
-    { shape: box(WIDTH, 1.45, 0.12, 0.06), color: colors.frame, at: [0, 1.05, front - 0.06] },
-    ...stripes(WIDTH - 0.16, 0.5, 0.78, front + 0.012, 7, [colors.warning, '#fff7e6']),
-    { shape: ball(0.09), color: '#fff3bd', at: [-WIDTH / 2 + 0.24, 1.48, front], scale: [1, 1, 0.5] },
-    { shape: ball(0.09), color: '#fff3bd', at: [WIDTH / 2 - 0.24, 1.48, front], scale: [1, 1, 0.5] }
-  ]);
-}
-
-/** Stacked crates on a flat trolley. */
-function crates(colors: ObstacleColors): THREE.BufferGeometry {
-  const front = BLOCK_DEPTH / 2;
-  const parts: Part[] = [
-    { shape: box(WIDTH, 0.16, BLOCK_DEPTH - 0.06, 0.05), color: colors.frame, at: [0, 0.3, 0] },
-    { shape: box(WIDTH, 0.34, 0.1, 0.04), color: colors.warning, at: [0, 0.32, front - 0.05] }
-  ];
-  for (const side of [-1, 1]) {
-    for (const along of [-0.36, 0.36]) {
-      parts.push({ shape: rod(0.18, 0.18, 0.12, 14), color: INK, at: [side * (WIDTH / 2 - 0.16), 0.18, along * BLOCK_DEPTH], turn: [0, 0, Math.PI / 2] });
-    }
-  }
-  const crate = (x: number, y: number, z: number, width: number, height: number, depth: number, color: string) => {
-    parts.push({ shape: box(width, height, depth, 0.04), color, at: [x, y + height / 2, z] });
-    for (const level of [0.2, 0.5, 0.8]) {
-      parts.push({ shape: box(width + 0.025, height * 0.14, depth + 0.025, 0.02), color: colors.light, at: [x, y + height * level, z] });
-    }
-  };
-  const depth = BLOCK_DEPTH / 3 - 0.08;
-  for (let i = 0; i < 3; i++) {
-    const z = front - 0.14 - depth / 2 - i * (depth + 0.06);
-    crate(-WIDTH / 4, 0.38, z, WIDTH / 2 - 0.05, 0.72, depth, colors.body);
-    crate(WIDTH / 4, 0.38, z, WIDTH / 2 - 0.05, 0.72, depth, colors.cover);
-    crate(i % 2 === 0 ? 0.12 : -0.14, 1.12, z, WIDTH * 0.62, 0.6, depth * 0.9, i % 2 === 0 ? colors.cover : colors.body);
-  }
-  return build(parts);
-}
 
 /** Two rails with planks between them, and arrows that point up. */
 function hurdle(colors: ObstacleColors): THREE.BufferGeometry {
@@ -153,8 +57,8 @@ export interface ObstacleKit {
   readonly high: THREE.BufferGeometry;
 }
 
-export const obstacleKit = (colors: ObstacleColors): ObstacleKit => ({
-  blocks: [cart(colors), crates(colors)],
+export const obstacleKit = (colors: ObstacleColors, blocks: readonly BlockKind[]): ObstacleKit => ({
+  blocks: blocks.map(kind => BLOCKS[kind](colors)),
   low: hurdle(colors),
   high: gate(colors)
 });

@@ -1,5 +1,5 @@
 import type * as THREE from 'three';
-import type { ObstacleColors } from './obstacles';
+import type { BlockKind, ObstacleColors } from './obstacles';
 
 /** Light and air of a world. */
 export interface Weather {
@@ -24,6 +24,8 @@ export interface World {
   readonly root: THREE.Object3D;
   readonly weather: Weather;
   readonly obstacles: ObstacleColors;
+  /** What fills a lane here. */
+  readonly blocks: readonly BlockKind[];
   readonly dust: string;
   /** Metres from the start to the place that is shown behind the menus. */
   readonly vista: number;

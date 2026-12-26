@@ -25,7 +25,13 @@ const ms: WorldStrings = {
   inspired: 'Diilhamkan oleh',
   worlds: {
     sawah: { name: 'Sawah Sprint', place: 'Kedah', mood: 'Dari stesen kecil ke lautan padi pada waktu pagi.' },
-    kampung: { name: 'Kampung Express', place: 'Selangor', mood: 'Rumah kayu, gerai buah dan jalan di bawah pokok kelapa.' }
+    kampung: { name: 'Kampung Express', place: 'Selangor', mood: 'Rumah kayu, gerai buah dan jalan di bawah pokok kelapa.' },
+    metro: { name: 'Metro Rush', place: 'Kuala Lumpur', mood: 'Laluan tinggi di celah menara ketika lampu kota mula menyala.' },
+    heritage: { name: 'Heritage Dash', place: 'Melaka', mood: 'Lorong kedai lama, tanglung dan sungai di celah rumah berwarna.' },
+    coast: { name: 'Coastal Rush', place: 'Terengganu', mood: 'Laut biru kehijauan, bot nelayan dan wau di atas pantai.' },
+    borneo: { name: 'Borneo Adventure', place: 'Sabah', mood: 'Jambatan di celah pucuk rimba, kabus dan gunung besar di hadapan.' },
+    penang: { name: 'Penang Street Run', place: 'Pulau Pinang', mood: 'Lorong mural, payung tergantung dan pelabuhan di hujung jalan.' },
+    river: { name: 'Sarawak River Trail', place: 'Sarawak', mood: 'Titi kayu di tepi sungai lebar ketika matahari terbit.' }
   }
 };
 
@@ -37,7 +43,13 @@ const en: WorldStrings = {
   inspired: 'Inspired by',
   worlds: {
     sawah: { name: 'Sawah Sprint', place: 'Kedah', mood: 'From a small station into a sea of rice at sunrise.' },
-    kampung: { name: 'Kampung Express', place: 'Selangor', mood: 'Wooden houses, fruit stalls and a road under coconut palms.' }
+    kampung: { name: 'Kampung Express', place: 'Selangor', mood: 'Wooden houses, fruit stalls and a road under coconut palms.' },
+    metro: { name: 'Metro Rush', place: 'Kuala Lumpur', mood: 'A high line between towers while the lights of the city come on.' },
+    heritage: { name: 'Heritage Dash', place: 'Melaka', mood: 'A lane of old shops, paper lamps and a river between coloured houses.' },
+    coast: { name: 'Coastal Rush', place: 'Terengganu', mood: 'Turquoise sea, fishing boats and kites above the beach.' },
+    borneo: { name: 'Borneo Adventure', place: 'Sabah', mood: 'A bridge between treetops, mist and a great mountain ahead.' },
+    penang: { name: 'Penang Street Run', place: 'Penang', mood: 'Painted walls, hanging umbrellas and a harbour at the end of the street.' },
+    river: { name: 'Sarawak River Trail', place: 'Sarawak', mood: 'A timber walk along a broad river at sunrise.' }
   }
 };
 

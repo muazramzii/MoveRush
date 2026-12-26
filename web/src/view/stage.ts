@@ -48,6 +48,8 @@ export class Stage {
   private readonly blob: THREE.Mesh;
   private course: CourseView | null = null;
   private world: World | null = null;
+  /** Chosen already, but not ready to be drawn. */
+  private awaited: World | null = null;
   private quality: Quality = 'medium';
   private pixels = 1;
   private last = 0;
@@ -79,14 +81,30 @@ export class Stage {
     return this.renderer.info;
   }
 
+  /** Shows a world as soon as the graphics card knows its materials. Until then the one before stays. */
   setWorld(world: World): void {
+    this.awaited?.dispose();
+    this.awaited = null;
+    if (!this.world) {
+      this.enter(world);
+      return;
+    }
+    this.awaited = world;
+    void this.renderer.compileAsync(world.root, this.camera, this.scene).then(() => {
+      if (this.awaited !== world) return;
+      this.awaited = null;
+      this.enter(world);
+    });
+  }
+
+  private enter(world: World): void {
     if (this.world) this.scene.remove(this.world.root);
     this.world?.dispose();
     this.course?.dispose();
     if (this.course) this.scene.remove(this.course.root);
     this.world = world;
     world.setDetail?.(DETAIL[this.quality]);
-    this.course = new CourseView(obstacleKit(world.obstacles));
+    this.course = new CourseView(obstacleKit(world.obstacles, world.blocks));
     const { weather } = world;
     this.scene.add(world.root, this.course.root);
     this.scene.fog = new THREE.Fog(weather.fog, weather.fogFrom, weather.fogTo);
