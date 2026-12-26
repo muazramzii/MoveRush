@@ -244,6 +244,34 @@ export function cheering(time: number): BodyPose {
   };
 }
 
+/** Both hands above the head, held still. */
+export function raising(time: number): BodyPose {
+  return { ...waiting(time), spine: 0.02, head: 0.06, armLeft: 2.9, armRight: 2.9, elbowLeft: 0.2, elbowRight: 0.2, spread: 0.28 };
+}
+
+/** Low on the spot, with the back upright and the hands in front for the balance. */
+export function squatting(time: number): BodyPose {
+  return {
+    ...waiting(time),
+    roll: 0,
+    spine: 0.62,
+    twist: 0,
+    sway: 0,
+    head: -0.42,
+    hipLeft: 1.5,
+    hipRight: 1.5,
+    kneeLeft: 2,
+    kneeRight: 2,
+    footLeft: 0.5,
+    footRight: 0.5,
+    armLeft: 1.7,
+    armRight: 1.7,
+    elbowLeft: 0.5,
+    elbowRight: 0.5,
+    spread: 0.12
+  };
+}
+
 /** Moves a pose towards another. A share of one takes it over. */
 export function blend(from: BodyPose, to: BodyPose, share: number): void {
   for (const key of KEYS) from[key] += (to[key] - from[key]) * share;
