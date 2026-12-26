@@ -29,13 +29,16 @@ logger = logging.getLogger("moverush.runs")
 router = APIRouter(tags=["runs"])
 
 Division = Literal["motion", "motion_assisted", "keyboard"]
-EventKind = Literal["lane_left", "lane_right", "jump", "slide", "pace_start", "pace_stop"]
+EventKind = Literal[
+    "lane_left", "lane_right", "jump", "slide", "slide_end", "pace_start", "pace_stop"
+]
 
 _COMMANDS: dict[str, Command] = {
     "lane_left": Command.LEFT,
     "lane_right": Command.RIGHT,
     "jump": Command.JUMP,
     "slide": Command.SLIDE,
+    "slide_end": Command.SLIDE_END,
     "pace_start": Command.PACE_START,
     "pace_stop": Command.PACE_STOP,
 }

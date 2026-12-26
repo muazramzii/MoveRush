@@ -18,6 +18,7 @@ namespace MoveRush.Simulation.CoinSprint
 
         private double waiting;
         private double paused;
+        private bool isDucking;
 
         /// <summary>Prepares a run. It stands still until the player starts marching.</summary>
         /// <param name="seed">Seed of the course.</param>
@@ -45,7 +46,7 @@ namespace MoveRush.Simulation.CoinSprint
         /// <summary>Why the run no longer counts, or none.</summary>
         public RankingIssue Issue { get; private set; }
 
-        /// <summary>Seconds left on the clock of the run.</summary>
+        /// <summary>Seconds left on the clock of the run. It stops at a hit.</summary>
         public double SecondsLeft => (CoinSprintRules.DurationTicks - Run.Tick) * TickLength;
 
         /// <summary>Share of the next tick that has passed, for smooth drawing between two ticks.</summary>
@@ -82,6 +83,16 @@ namespace MoveRush.Simulation.CoinSprint
             if (marching != Run.IsPaceActive)
             {
                 Press(marching ? RunCommand.PaceStart : RunCommand.PaceStop);
+            }
+        }
+
+        /// <summary>Tells whether the player ducks. Call it as often as you like.</summary>
+        /// <param name="ducking">True until the player stands again.</param>
+        public void SetDucking(bool ducking)
+        {
+            if (ducking != isDucking && Press(ducking ? RunCommand.Slide : RunCommand.SlideEnd))
+            {
+                isDucking = ducking;
             }
         }
 

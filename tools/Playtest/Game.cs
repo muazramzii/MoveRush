@@ -29,6 +29,7 @@ namespace MoveRush.Tools.Playtest
         private CoinSprintSession session;
         private Eyes eyes;
         private bool isPausedByKey;
+        private bool isDownHeld;
         private double lastPose = double.NegativeInfinity;
         private double readySince = double.NaN;
         private double keyStart;
@@ -69,7 +70,11 @@ namespace MoveRush.Tools.Playtest
                         keyStart = Now + KeyCountdown;
                         break;
                     case "press" when words.Length == 2 && Enum.TryParse(words[1], out RunCommand command):
-                        if (eyes == null && command <= RunCommand.Slide)
+                        if (eyes == null && (command == RunCommand.Slide || command == RunCommand.SlideEnd))
+                        {
+                            isDownHeld = command == RunCommand.Slide;
+                        }
+                        else if (eyes == null && command <= RunCommand.Jump)
                         {
                             session?.Press(command);
                         }
@@ -125,6 +130,7 @@ namespace MoveRush.Tools.Playtest
                 {
                     session.SetPaused(isPausedByKey || now < keyStart);
                     session.SetMarching(!session.IsPaused);
+                    session.SetDucking(isDownHeld);
                 }
 
                 session?.Advance(now - last);
@@ -161,6 +167,7 @@ namespace MoveRush.Tools.Playtest
             eyes = null;
             session = null;
             isPausedByKey = false;
+            isDownHeld = false;
             readySince = double.NaN;
             Array.Clear(gestures, 0, gestures.Length);
             flow.EndRun();
@@ -209,6 +216,7 @@ namespace MoveRush.Tools.Playtest
             {
                 session.SetPaused(flow.Stage != MotionStage.Running);
                 session.SetMarching(flow.IsMarching);
+                session.SetDucking(flow.IsCrouching);
             }
         }
 
@@ -228,13 +236,19 @@ namespace MoveRush.Tools.Playtest
                 {
                     gestures[(int)gesture]++;
                     session.SetPaused(false);
-                    session.Press(gesture switch
+                    if (gesture == MotionGesture.Crouch)
                     {
-                        MotionGesture.Left => RunCommand.Left,
-                        MotionGesture.Right => RunCommand.Right,
-                        MotionGesture.Jump => RunCommand.Jump,
-                        _ => RunCommand.Slide
-                    });
+                        session.SetDucking(true);
+                    }
+                    else
+                    {
+                        session.Press(gesture switch
+                        {
+                            MotionGesture.Left => RunCommand.Left,
+                            MotionGesture.Right => RunCommand.Right,
+                            _ => RunCommand.Jump
+                        });
+                    }
                 }
 
                 lastPose = pose.Time;
@@ -275,7 +289,7 @@ namespace MoveRush.Tools.Playtest
             }
 
             CoinSprintRun run = session.Run;
-            bool isMoving = !session.IsPaused && run.IsPaceActive && !run.IsStumbling && !run.IsFinished;
+            bool isMoving = !session.IsPaused && run.IsPaceActive && !run.IsFinished;
             float speed = CoinSprintRules.SpeedAt(run.DistanceMm);
             return new
             {
@@ -284,12 +298,9 @@ namespace MoveRush.Tools.Playtest
                 lane = run.TargetLane,
                 air = run.IsAirborne,
                 slide = run.IsSliding,
-                stumble = run.IsStumbling,
                 coins = run.Coins,
                 cleared = run.Cleared,
-                hits = run.Hits,
-                combo = run.Combo,
-                best = run.BestCombo,
+                crashed = run.IsCrashed,
                 left = session.SecondsLeft,
                 paused = isPausedByKey,
                 countdown = eyes == null && !isPausedByKey ? Math.Max(keyStart - now, 0) : 0,

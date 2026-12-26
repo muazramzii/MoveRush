@@ -22,7 +22,7 @@ class Settings(BaseSettings):
 
     run_ticket_seconds: int = Field(default=1800, ge=180, le=7200)
     max_body_bytes: int = Field(default=262_144, ge=16_384, le=1_048_576)
-    rewarded_runs_per_day: int = Field(default=5, ge=0, le=50)
+    rewarded_coins_per_day: int = Field(default=150, ge=0, le=1000)
 
     auth_attempts_per_minute: int = Field(default=10, ge=1)
     run_starts_per_minute: int = Field(default=6, ge=1)

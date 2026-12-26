@@ -77,7 +77,7 @@ namespace MoveRush.Tests.Network
             await OpenRuns(outbox).FinishAsync(ticket, trace, played.Coins, default);
             Assert.That(outbox.Runs.Single().LastCode, Is.EqualTo("run_too_early"));
 
-            await Task.Delay(TimeSpan.FromSeconds(121));
+            await Task.Delay(TimeSpan.FromSeconds((played.Tick / (double)CoinSprintRules.TickRate) + 1));
             line.IsOpen = false;
             outbox.RetryNow();
             await outbox.SendDueAsync(default);
@@ -96,7 +96,7 @@ namespace MoveRush.Tests.Network
             RunVerdict verdict = verdicts.Single();
             Assert.That(verdict.Kind, Is.EqualTo(VerdictKind.Accepted));
             Assert.That(verdict.Coins, Is.EqualTo(played.Coins));
-            Assert.That(verdict.BestCombo, Is.EqualTo(played.BestCombo));
+            Assert.That(verdict.BestCombo, Is.EqualTo(played.Cleared));
             Assert.That(verdict.IsPersonalBest, Is.True);
             TestContext.Out.WriteLine($"{verdict.Coins} coins, combo {verdict.BestCombo}, rank {verdict.Rank}");
 
@@ -148,17 +148,27 @@ namespace MoveRush.Tests.Network
             Assert.That(session.IsSignedIn, Is.True, "a failed attempt does not sign out");
         }
 
+        /// <summary>Tries until the runner collects something, because a run without coins has no rank.</summary>
         private static RunTrace RandomRun(uint seed)
         {
+            var course = new CoinSprintCourse(seed);
             var random = new Random((int)(seed & 0x7FFFFFFF));
-            var trace = new RunTrace();
-            trace.TryAdd(0, RunCommand.PaceStart);
-            for (int tick = 40; tick < CoinSprintRules.DurationTicks; tick += 45)
+            for (int attempt = 0; attempt < 1000; attempt++)
             {
-                trace.TryAdd(tick, (RunCommand)random.Next((int)RunCommand.Left, (int)RunCommand.Slide + 1));
+                var trace = new RunTrace();
+                trace.TryAdd(0, RunCommand.PaceStart);
+                for (int tick = 40; tick < trace.Replay(course).Tick; tick += 45)
+                {
+                    trace.TryAdd(tick, (RunCommand)random.Next((int)RunCommand.Left, (int)RunCommand.Slide + 1));
+                }
+
+                if (trace.Replay(course).Coins > 0)
+                {
+                    return trace;
+                }
             }
 
-            return trace;
+            throw new InvalidOperationException($"No run on course {seed} collects a coin.");
         }
 
         private SubmissionOutbox OpenOutbox()

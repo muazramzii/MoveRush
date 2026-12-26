@@ -36,7 +36,7 @@ namespace MoveRush.Tests.Network
 
             HttpCall call = game.Server.Calls.Single();
             Assert.That(call.Method + call.Path, Is.EqualTo("POST/api/v1/runs/a/finish"));
-            var expected = JObject.Parse(@"{""ticket"":""ticket-a"",""ruleset_version"":1,""client_coins"":7,
+            var expected = JObject.Parse(@"{""ticket"":""ticket-a"",""ruleset_version"":2,""client_coins"":7,
                 ""events"":[{""seq"":1,""tick"":0,""kind"":""pace_start""},{""seq"":2,""tick"":60,""kind"":""lane_left""},
                 {""seq"":3,""tick"":60,""kind"":""jump""},{""seq"":4,""tick"":200,""kind"":""lane_right""},
                 {""seq"":5,""tick"":300,""kind"":""slide""},{""seq"":6,""tick"":5999,""kind"":""pace_stop""}]}");

@@ -58,23 +58,26 @@ def play(token):
     status, run = call(
         "POST",
         "/api/v1/runs/start",
-        {"division": "keyboard", "ruleset_version": 1, "client_build": "smoke"},
+        {"division": "keyboard", "ruleset_version": 2, "client_build": "smoke"},
         token,
     )
     expect("run started", status, 201)
     path = f"/api/v1/runs/{run['run_id']}/finish"
     body = {
         "ticket": run["ticket"],
-        "ruleset_version": 1,
+        "ruleset_version": 2,
         "events": [{"seq": 1, "tick": 0, "kind": "pace_start"}],
     }
     status, error = call("POST", path, body, token)
     expect("early finish refused", (status, error["error"]["code"]), (409, "run_too_early"))
 
     if "--full" in sys.argv:
-        print("...  waiting for the 120 second clock")
-        time.sleep(121)
-        status, result = call("POST", path, body, token)
+        print("...  waiting until the runner has hit something")
+        for _ in range(25):
+            time.sleep(5)
+            status, result = call("POST", path, body, token)
+            if status != 409:
+                break
         expect("run verified", (status, result["status"]), (200, "accepted"))
         print(f"     server counted {result['coins']} coins, rank {result['rank']}")
         expect("same answer when repeated", call("POST", path, body, token)[1], result)

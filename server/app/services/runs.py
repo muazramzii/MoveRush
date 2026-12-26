@@ -15,8 +15,8 @@ from app.security import hash_token, new_opaque_token
 from app.services.challenges import current_challenge
 from app.services.progression import reward_run
 from app.simulation.coin_sprint import (
-    DURATION_MS,
     RULESET_VERSION,
+    TICK_MS,
     TICK_RATE,
     Command,
     TraceError,
@@ -86,17 +86,20 @@ def finish_run(
     _require_ruleset(ruleset_version)
     if now >= run.expires_at:
         raise ApiError(410, "run_expired", "The ticket for this run has expired.")
-    if now < run.issued_at + timedelta(milliseconds=DURATION_MS):
-        raise ApiError(409, "run_too_early", "The run cannot be over yet.")
 
     challenge = db.get_one(Challenge, run.challenge_id)
-    counted = Counted(coins=0, distance_mm=0, cleared=0, hits=0, best_combo=0)
+    if challenge.ruleset_version != RULESET_VERSION:
+        raise ApiError(410, "run_expired", "The rules have changed since this run started.")
+    counted = Counted(coins=0, distance_mm=0, cleared=0, crashed=False, ticks=0)
     status, reason = "accepted", None
     try:
         counted = replay(challenge.seed, trace)
     except TraceError:
         status, reason = "rejected", "invalid_trace"
     else:
+        # A run lasts until its first hit. Nobody can have played it faster than the clock.
+        if now < run.issued_at + timedelta(milliseconds=counted.ticks * TICK_MS):
+            raise ApiError(409, "run_too_early", "The run cannot be over yet.")
         if run.division != "keyboard" and _is_beyond_a_body(trace):
             status, reason = "unranked", "unusual_input"
 
@@ -109,8 +112,8 @@ def finish_run(
         reason=reason,
         coins=counted.coins,
         cleared=counted.cleared,
-        hits=counted.hits,
-        best_combo=counted.best_combo,
+        hits=int(counted.crashed),
+        best_combo=counted.cleared,
         distance_mm=counted.distance_mm,
         score=counted.score,
         trace_digest=digest,

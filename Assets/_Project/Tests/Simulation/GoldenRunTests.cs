@@ -46,7 +46,7 @@ namespace MoveRush.Tests.Simulation
             List<string> lines = new List<string>
             {
                 Header,
-                "# seed|course digest|coins|distance mm|cleared|hits|best combo|trace"
+                "# seed|course digest|coins|distance mm|cleared|crashed|ticks|trace"
             };
 
             for (uint seed = 0; seed < 10; seed++)
@@ -56,9 +56,17 @@ namespace MoveRush.Tests.Simulation
                 lines.Add(Describe(wide, trace));
             }
 
-            for (int seed = 0; seed < 30; seed++)
+            for (int seed = 0; seed < 20; seed++)
             {
-                lines.Add(Describe((uint)(seed * 7919), CoursePilot.Random(seed)));
+                uint course = (uint)(seed * 7919);
+                CoursePilot.Careless(new CoinSprintCourse(course), seed, out RunTrace trace);
+                lines.Add(Describe(course, trace));
+            }
+
+            for (int seed = 0; seed < 10; seed++)
+            {
+                uint course = (uint)(seed * 104_729);
+                lines.Add(Describe(course, CoursePilot.Random(new CoinSprintCourse(course), seed)));
             }
 
             File.WriteAllText(FixturePath(), string.Join("\n", lines) + "\n");
@@ -69,7 +77,7 @@ namespace MoveRush.Tests.Simulation
             CoinSprintCourse course = new CoinSprintCourse(seed);
             CoinSprintRun run = trace.Replay(course);
             return string.Join("|", seed, course.ComputeDigest(), run.Coins, run.DistanceMm,
-                run.Cleared, run.Hits, run.BestCombo, trace.Encode());
+                run.Cleared, run.IsCrashed ? 1 : 0, run.Tick, trace.Encode());
         }
 
         private static RunTrace Decode(string text)
@@ -88,7 +96,7 @@ namespace MoveRush.Tests.Simulation
 
         private static string FixturePath([CallerFilePath] string source = "")
         {
-            return Path.Combine(Path.GetDirectoryName(source) ?? ".", "Fixtures", "coin_sprint_v1.txt");
+            return Path.Combine(Path.GetDirectoryName(source) ?? ".", "Fixtures", $"coin_sprint_v{CoinSprintRules.Version}.txt");
         }
     }
 }

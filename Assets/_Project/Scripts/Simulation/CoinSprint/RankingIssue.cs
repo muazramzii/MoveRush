@@ -1,6 +1,6 @@
 namespace MoveRush.Simulation.CoinSprint
 {
-    /// <summary>Why a run no longer counts for the board. It can still be played to the end.</summary>
+    /// <summary>Why a run no longer counts for the board. It can still be played on.</summary>
     public enum RankingIssue
     {
         /// <summary>Nothing. The run can be submitted.</summary>

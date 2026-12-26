@@ -16,7 +16,8 @@ be treated as friendly competition, not as proof.
 | Invented totals | Unknown fields are refused; `client_coins` never becomes a result |
 | Submitting twice, also in parallel | Row lock and primary key; six parallel requests give one result |
 | Someone else's run or ticket | 404 for the wrong player, 403 for the wrong ticket |
-| Finishing before 120 seconds or after expiry | Checked against server time |
+| Finishing sooner than the run lasted, or after expiry | The replay gives the length of the run, checked against server time |
+| Playing on after the hit that ended the run | A command after the hit makes the trace invalid |
 | Oversized or malformed traces | Size, count, order and value limits |
 | Forged, expired or unsigned tokens | Fixed algorithm, issuer, audience and key identifier |
 | Stolen refresh token | Single use; reuse ends the session |

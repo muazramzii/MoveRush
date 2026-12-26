@@ -1,43 +1,20 @@
 namespace MoveRush.Simulation.CoinSprint
 {
-    /// <summary>Everything a player can tell a run. The first four match the shared input commands.</summary>
-    public enum RunCommand
-    {
-        /// <summary>Move one lane left.</summary>
-        Left = 1,
-
-        /// <summary>Move one lane right.</summary>
-        Right = 2,
-
-        /// <summary>Jump.</summary>
-        Jump = 3,
-
-        /// <summary>Slide.</summary>
-        Slide = 4,
-
-        /// <summary>The player started marching.</summary>
-        PaceStart = 5,
-
-        /// <summary>The player stopped marching, or tracking was lost.</summary>
-        PaceStop = 6
-    }
-
     /// <summary>
     /// One Coin Sprint. Feed it commands and step it: the same commands on the same ticks always
     /// give the same coins, which is what lets the server recount a run instead of trusting it.
+    /// The first hit ends it.
     /// </summary>
     public sealed class CoinSprintRun
     {
         private readonly CoinSprintCourse course;
         private int nextCoin;
         private int nextRow;
-        private bool rowHit;
         private int previousLane = CoinSprintRules.StartLane;
         private int laneTicks;
+        private int waitingLane;
         private int jumpTicks;
-        private int slideTicks;
-        private int recoveryTicks;
-        private int stumbleTicks;
+        private bool isDucking;
 
         /// <summary>Creates a run at the start of a course.</summary>
         /// <param name="course">Layout to run on.</param>
@@ -61,11 +38,8 @@ namespace MoveRush.Simulation.CoinSprint
         /// <summary>True while off the ground.</summary>
         public bool IsAirborne => jumpTicks > 0;
 
-        /// <summary>True while sliding.</summary>
-        public bool IsSliding => slideTicks > 0;
-
-        /// <summary>True while recovering from a hit.</summary>
-        public bool IsStumbling => stumbleTicks > 0;
+        /// <summary>True while low enough for a high gate. Ducking in the air counts from the landing.</summary>
+        public bool IsSliding => isDucking && !IsAirborne;
 
         /// <summary>True while the player is marching.</summary>
         public bool IsPaceActive { get; private set; }
@@ -73,20 +47,14 @@ namespace MoveRush.Simulation.CoinSprint
         /// <summary>Coins collected. This is the competitive result.</summary>
         public int Coins { get; private set; }
 
-        /// <summary>Rows passed without a hit.</summary>
+        /// <summary>Rows passed.</summary>
         public int Cleared { get; private set; }
 
-        /// <summary>Rows that were hit.</summary>
-        public int Hits { get; private set; }
+        /// <summary>True once the runner has hit something. Nothing changes any more after that.</summary>
+        public bool IsCrashed { get; private set; }
 
-        /// <summary>Rows cleared since the last hit.</summary>
-        public int Combo { get; private set; }
-
-        /// <summary>Longest streak of cleared rows.</summary>
-        public int BestCombo { get; private set; }
-
-        /// <summary>True once the clock has run out.</summary>
-        public bool IsFinished => Tick >= CoinSprintRules.DurationTicks;
+        /// <summary>True after a hit or once the clock has run out.</summary>
+        public bool IsFinished => IsCrashed || Tick >= CoinSprintRules.DurationTicks;
 
         /// <summary>
         /// Applies a command on the current tick. A command the rules do not allow right now is
@@ -115,18 +83,17 @@ namespace MoveRush.Simulation.CoinSprint
                     ChangeLane(1);
                     break;
                 case RunCommand.Jump:
-                    if (CanStartAction)
+                    if (!IsAirborne)
                     {
                         jumpTicks = CoinSprintRules.JumpTicks;
                     }
 
                     break;
                 case RunCommand.Slide:
-                    if (CanStartAction)
-                    {
-                        slideTicks = CoinSprintRules.SlideTicks;
-                    }
-
+                    isDucking = true;
+                    break;
+                case RunCommand.SlideEnd:
+                    isDucking = false;
                     break;
             }
         }
@@ -139,23 +106,50 @@ namespace MoveRush.Simulation.CoinSprint
                 return;
             }
 
-            if (IsPaceActive && !IsStumbling)
+            Tick++;
+            if (IsPaceActive)
             {
-                DistanceMm += CoinSprintRules.SpeedAt(DistanceMm);
-                CollectCoins();
-                ResolveRow();
+                Move();
             }
 
-            TickTimers();
-            Tick++;
+            if (!IsCrashed)
+            {
+                TickTimers();
+            }
         }
 
-        private bool CanStartAction => !IsStumbling && !IsAirborne && !IsSliding && recoveryTicks == 0;
+        private void Move()
+        {
+            int from = DistanceMm;
+            DistanceMm += CoinSprintRules.SpeedAt(from);
+            if (nextRow < course.Rows.Count && IsHitBy(course.Rows[nextRow], from))
+            {
+                // A hit comes first, so the tick that ends the run collects nothing.
+                IsCrashed = true;
+                waitingLane = 0;
+                return;
+            }
 
+            CollectCoins();
+            if (nextRow < course.Rows.Count
+                && DistanceMm > course.Rows[nextRow].DistanceMm + CoinSprintRules.BlockHalfDepthMm)
+            {
+                Cleared++;
+                nextRow++;
+            }
+        }
+
+        // One lane change can wait for the one before it. The latest wins.
         private void ChangeLane(int direction)
         {
+            if (laneTicks > 0)
+            {
+                waitingLane = direction;
+                return;
+            }
+
             int next = TargetLane + direction;
-            if (IsStumbling || laneTicks > 0 || next < 0 || next >= CoinSprintRules.LaneCount)
+            if (next < 0 || next >= CoinSprintRules.LaneCount)
             {
                 return;
             }
@@ -177,47 +171,15 @@ namespace MoveRush.Simulation.CoinSprint
             }
         }
 
-        private void ResolveRow()
-        {
-            if (nextRow >= course.Rows.Count)
-            {
-                return;
-            }
-
-            CourseRow row = course.Rows[nextRow];
-
-            if (!rowHit && IsHitBy(row))
-            {
-                rowHit = true;
-                Hits++;
-                Combo = 0;
-                stumbleTicks = CoinSprintRules.StumbleTicks;
-            }
-
-            if (DistanceMm <= row.DistanceMm + CoinSprintRules.BlockHalfDepthMm)
-            {
-                return;
-            }
-
-            if (!rowHit)
-            {
-                Cleared++;
-                Combo++;
-                BestCombo = Combo > BestCombo ? Combo : BestCombo;
-            }
-
-            rowHit = false;
-            nextRow++;
-        }
-
-        private bool IsHitBy(CourseRow row)
+        // Looks at the whole way of this tick, so no speed is high enough to pass through anything.
+        private bool IsHitBy(CourseRow row, int from)
         {
             HazardKind hazard = row.Hazards[Lane];
             int halfDepth = hazard == HazardKind.Block
                 ? CoinSprintRules.BlockHalfDepthMm
                 : CoinSprintRules.GateHalfDepthMm;
 
-            if (DistanceMm < row.DistanceMm - halfDepth || DistanceMm > row.DistanceMm + halfDepth)
+            if (DistanceMm < row.DistanceMm - halfDepth || from >= row.DistanceMm + halfDepth)
             {
                 return false;
             }
@@ -229,17 +191,13 @@ namespace MoveRush.Simulation.CoinSprint
 
         private void TickTimers()
         {
-            bool wasActing = IsAirborne || IsSliding;
-
-            laneTicks = Decrease(laneTicks);
-            stumbleTicks = Decrease(stumbleTicks);
-            recoveryTicks = Decrease(recoveryTicks);
             jumpTicks = Decrease(jumpTicks);
-            slideTicks = Decrease(slideTicks);
-
-            if (wasActing && !IsAirborne && !IsSliding)
+            laneTicks = Decrease(laneTicks);
+            if (laneTicks == 0 && waitingLane != 0)
             {
-                recoveryTicks = CoinSprintRules.RecoveryTicks;
+                int direction = waitingLane;
+                waitingLane = 0;
+                ChangeLane(direction);
             }
         }
 

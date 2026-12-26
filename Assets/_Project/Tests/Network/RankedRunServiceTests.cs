@@ -13,7 +13,7 @@ namespace MoveRush.Tests.Network
     {
         private const string Ticket = @"{""run_id"":""a"",""ticket"":""secret"",""division"":""motion"",
             ""issued_at"":""2020-01-01T00:00:00Z"",""expires_at"":""2020-01-01T00:30:00Z"",
-            ""challenge"":{""id"":""week"",""ruleset_version"":1,""seed"":4294967295}}";
+            ""challenge"":{""id"":""week"",""ruleset_version"":2,""seed"":4294967295}}";
 
         [Test]
         public async Task TicketHoldsTheCourseAndIgnoresAWrongClock()
@@ -27,7 +27,7 @@ namespace MoveRush.Tests.Network
 
             JObject body = JObject.Parse(game.Server.Calls.Single().Body);
             Assert.That((string)body["division"], Is.EqualTo("motion_assisted"));
-            Assert.That((int)body["ruleset_version"], Is.EqualTo(1));
+            Assert.That((int)body["ruleset_version"], Is.EqualTo(2));
             Assert.That((string)body["client_build"], Is.EqualTo("dev"));
         }
 
@@ -35,7 +35,7 @@ namespace MoveRush.Tests.Network
         public async Task ChallengeWithOtherRulesIsRefused()
         {
             TestClient game = await new TestClient().SignIn();
-            game.Server.Reply(201, Ticket.Replace(@"""ruleset_version"":1", @"""ruleset_version"":2"));
+            game.Server.Reply(201, Ticket.Replace(@"""ruleset_version"":2", @"""ruleset_version"":3"));
             ApiException error = await TestClient.Failure(Service(game).StartAsync(Division.Motion, default));
             Assert.That(error.Code, Is.EqualTo("update_required"));
         }

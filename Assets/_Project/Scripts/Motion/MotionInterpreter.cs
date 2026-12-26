@@ -192,6 +192,12 @@ namespace MoveRush.Motion
                 return MotionGesture.None;
             }
 
+            crouches.Release(body);
+            if (crouches.IsHeld)
+            {
+                march.Hold(frame.Time);
+            }
+
             // Somebody who jumps off with one foot higher than the other makes no step. The speed of the
             // hips shows that. The height of the feet does not, because it changes with the distance.
             bool jumped = HasJumped(frame, body, legs);

@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from pathlib import Path
 
-_FILE = Path(__file__).parents[2] / "Assets/_Project/Tests/Simulation/Fixtures/coin_sprint_v1.txt"
+_FILE = Path(__file__).parents[2] / "Assets/_Project/Tests/Simulation/Fixtures/coin_sprint_v2.txt"
 KINDS = {
     1: "lane_left",
     2: "lane_right",
@@ -11,6 +11,7 @@ KINDS = {
     4: "slide",
     5: "pace_start",
     6: "pace_stop",
+    7: "slide_end",
 }
 
 
@@ -21,8 +22,8 @@ class StoredRun:
     coins: int
     distance_mm: int
     cleared: int
-    hits: int
-    best_combo: int
+    crashed: bool
+    ticks: int
     trace: list[tuple[int, int]]
 
     @property
@@ -40,10 +41,10 @@ def load() -> list[StoredRun]:
             continue
         *numbers, commands = line.split("|")
         trace = [(int(t), int(k)) for t, k in (pair.split(":") for pair in commands.split(","))]
-        seed, digest, coins, distance, cleared, hits, combo = (int(number) for number in numbers)
-        runs.append(StoredRun(seed, digest, coins, distance, cleared, hits, combo, trace))
+        seed, digest, coins, distance, cleared, crashed, ticks = (int(n) for n in numbers)
+        runs.append(StoredRun(seed, digest, coins, distance, cleared, crashed == 1, ticks, trace))
     return runs
 
 
 RUNS = load()
-GUIDED = [run for run in RUNS if run.hits == 0]
+GUIDED = [run for run in RUNS if not run.crashed]

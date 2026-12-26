@@ -184,11 +184,11 @@ export class Track {
   }
 
   runner(run, far, now) {
-    const x = this.x, moving = run && run.moving, stumble = run && run.stumble;
+    const x = this.x, moving = run && run.moving, crashed = run && run.crashed;
     if (!run || !run.air) this.airSince = -1; else if (this.airSince < 0) this.airSince = now;
     const t = this.airSince < 0 ? 0 : Math.min((now - this.airSince) / JUMP_TIME, 1);
     const up = 4 * 1.5 * t * (1 - t), duck = run && run.slide ? 0.5 : 0;
-    const swing = moving && !up ? Math.sin(far * 2.6) : 0, tilt = stumble ? Math.sin(now * 22) * 0.12 : 0;
+    const swing = moving && !up ? Math.sin(far * 2.6) : 0, tilt = crashed ? 0.35 : 0;
     const hip = 0.95 - duck * 0.95 + up, neck = hip + 0.62 - duck * 0.45, head = neck + 0.3;
     const line = (a, b, wide, colour) => {
       const p = this.at(...a), q = this.at(...b), pen = this.pen;
@@ -208,7 +208,7 @@ export class Track {
       line([x + side * 0.27 + tilt, neck - 0.02, 0], [x + side * 0.46 + tilt, (neck + hand) / 2 - 0.08, 0], 0.17, '#1f9e98');
       line([x + side * 0.46 + tilt, (neck + hand) / 2 - 0.08, 0], [x + side * 0.42 + tilt, hand, 0.15], 0.13, '#c98f68');
     }
-    line([x, hip + 0.05, 0], [x + tilt, neck - 0.08, 0], 0.55, stumble ? '#ef6351' : '#25b5ad');
+    line([x, hip + 0.05, 0], [x + tilt, neck - 0.08, 0], 0.55, crashed ? '#ef6351' : '#25b5ad');
     line([x - 0.2, hip + 0.3, -0.05], [x + 0.2, hip + 0.3, -0.05], 0.08, '#ffc53d');
     const [hx, hy, hs] = this.at(x + tilt, head, 0);
     this.pen.fillStyle = '#2f2430'; this.pen.beginPath(); this.pen.arc(hx, hy, 0.24 * hs, 0, 7); this.pen.fill();

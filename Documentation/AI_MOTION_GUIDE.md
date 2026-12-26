@@ -139,8 +139,8 @@ changes it before a run, like the way to jump.
 - The hips decide. Leaning moves the shoulders and does nothing.
 - The lanes stay where the calibration put them, also after a pause. A player who comes back in another
   lane gets the runner there after the countdown.
-- **The game has to set `MotionFlow.RunnerLane` before every pose.** Coin Sprint ignores a lane command while
-  the runner stumbles, so the request is repeated every 0.2 seconds until the runner is there. Without
+- **The game has to set `MotionFlow.RunnerLane` before every pose.** Coin Sprint ignores a lane command during
+  a pause, so the request is repeated every 0.2 seconds until the runner is there. Without
   the real lane it would never stop, or stop too early.
 - All three lanes have to fit into the picture. If they do not, the calibration asks the player to step
   back or to come to the middle. In the narrow picture of a camera on its side that happens once

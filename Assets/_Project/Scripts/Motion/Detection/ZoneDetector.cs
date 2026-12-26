@@ -52,7 +52,7 @@ namespace MoveRush.Motion.Detection
         /// <param name="time">Time of the pose.</param>
         /// <returns>
         /// The next lane change on the way to the player. It is repeated until the runner is there,
-        /// because a runner who stumbles ignores it.
+        /// because a paused runner ignores it.
         /// </returns>
         public MotionGesture Update(float place, int runner, double time)
         {

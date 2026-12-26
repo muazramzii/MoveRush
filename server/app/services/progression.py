@@ -27,6 +27,8 @@ from app.models import (
 
 RUN_COINS_PER_WALLET_COIN = 10
 SCORE_PER_XP = 100
+# Rows a run has to clear before it counts as played, about 15 seconds.
+ROWS_FOR_A_PLAYED_RUN = 5
 XP_PER_LEVEL_STEP = 100
 
 
@@ -66,17 +68,17 @@ def reward_run(db: Session, settings: Settings, now: datetime, result: RunResult
     today = day_start(now)
 
     paid_today = db.scalar(
-        select(func.count())
-        .select_from(WalletEntry)
-        .where(
+        select(func.coalesce(func.sum(WalletEntry.delta), 0)).where(
             WalletEntry.player_id == result.player_id,
             WalletEntry.reason == "run",
             WalletEntry.created_at >= today,
         )
     )
-    # Playing on after that is fine and still ranks. It just stops paying, so nobody has to grind.
-    if (paid_today or 0) < settings.rewarded_runs_per_day:
-        earned = result.coins // RUN_COINS_PER_WALLET_COIN
+    # Counted in coins and not in runs, because a run may be over after one obstacle. Playing on
+    # after that is fine and still ranks. It just stops paying, so nobody has to grind.
+    left = settings.rewarded_coins_per_day - int(paid_today or 0)
+    if left > 0:
+        earned = min(result.coins // RUN_COINS_PER_WALLET_COIN, left)
         if earned > 0:
             _pay(db, now, result.player_id, "run", str(result.run_id), earned)
         progress.xp += result.score // SCORE_PER_XP
@@ -89,11 +91,17 @@ def reward_run(db: Session, settings: Settings, now: datetime, result: RunResult
         .where(
             RunResult.player_id == result.player_id,
             RunResult.status == "accepted",
+            RunResult.cleared >= ROWS_FOR_A_PLAYED_RUN,
             RunResult.accepted_at >= today,
             RunResult.challenge_id == result.challenge_id,
         )
     )
-    gains = {"runs": 1, "coins": result.coins, "days": 1 if played_today == 1 else 0}
+    is_played = result.cleared >= ROWS_FOR_A_PLAYED_RUN
+    gains = {
+        "runs": int(is_played),
+        "coins": result.coins,
+        "days": int(is_played and played_today == 1),
+    }
     season_id = db.get_one(Challenge, result.challenge_id).season_id
     for mission in db.scalars(select(Mission).where(Mission.enabled)):
         gain = gains[mission.metric]

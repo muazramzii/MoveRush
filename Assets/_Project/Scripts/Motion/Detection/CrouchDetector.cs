@@ -35,6 +35,17 @@ namespace MoveRush.Motion.Detection
         /// <summary>Forgets a crouch that was about to start, because the legs are busy landing.</summary>
         public void Interrupt() => lowSince = double.NaN;
 
+        /// <summary>Ends a crouch that is over. The hips are enough for that, so call it for every pose.</summary>
+        /// <param name="body">Body signals.</param>
+        public void Release(in BodySignals body)
+        {
+            if (IsHeld && -body.Rise <= settings.crouchExit)
+            {
+                IsHeld = false;
+                Interrupt();
+            }
+        }
+
         /// <summary>Evaluates one pose.</summary>
         /// <param name="body">Signals of the pose.</param>
         /// <param name="time">Time of the pose.</param>
@@ -43,8 +54,6 @@ namespace MoveRush.Motion.Detection
         {
             if (IsHeld)
             {
-                IsHeld = -body.Rise > settings.crouchExit;
-                Interrupt();
                 return false;
             }
 
