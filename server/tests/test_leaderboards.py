@@ -4,6 +4,7 @@ from typing import Any
 import pytest
 from sqlalchemy import Engine, text
 
+from app.simulation.coin_sprint import RULESET_VERSION
 from tests.conftest import Account, FakeClock
 from tests.golden import RUNS
 from tests.ranked import finish, play, start
@@ -89,7 +90,7 @@ def test_players_can_hide_and_still_see_their_best(
 def test_a_run_without_coins_is_no_personal_best(account: Account, clock: FakeClock) -> None:
     ticket = start(account)
     clock.advance(seconds=121)
-    body = {"ticket": ticket["ticket"], "ruleset_version": 1, "events": []}
+    body = {"ticket": ticket["ticket"], "ruleset_version": RULESET_VERSION, "events": []}
     result = finish(account, ticket, body).json()
     assert (result["status"], result["coins"]) == ("accepted", 0)
     assert (result["rank"], result["personal_best"]) == (None, False)

@@ -4,6 +4,7 @@ from app.simulation.coin_sprint import (
     DURATION_TICKS,
     MAX_COMMANDS_PER_TICK,
     MAX_TRACE_ENTRIES,
+    Command,
     RunResult,
     TraceError,
     build_course,
@@ -23,13 +24,13 @@ def test_replay_matches_the_game(stored: StoredRun) -> None:
         coins=stored.coins,
         distance_mm=stored.distance_mm,
         cleared=stored.cleared,
-        hits=stored.hits,
-        best_combo=stored.best_combo,
+        crashed=stored.crashed,
+        ticks=stored.ticks,
     )
 
 
 def test_score_matches_the_reference() -> None:
-    result = RunResult(coins=412, distance_mm=2_840_999, cleared=0, hits=0, best_combo=18)
+    result = RunResult(coins=412, distance_mm=2_840_999, cleared=18, crashed=True, ticks=0)
     assert result.score == 10_700
 
 
@@ -40,7 +41,7 @@ def test_score_matches_the_reference() -> None:
         [(DURATION_TICKS, 5)],
         [(10, 5), (9, 1)],
         [(0, 0)],
-        [(0, 7)],
+        [(0, 8)],
         [(5, 3)] * (MAX_COMMANDS_PER_TICK + 1),
         [(tick, 3) for tick in range(MAX_TRACE_ENTRIES + 1)],
     ],
@@ -48,6 +49,13 @@ def test_score_matches_the_reference() -> None:
 def test_malformed_traces_are_refused(trace: list[tuple[int, int]]) -> None:
     with pytest.raises(TraceError):
         replay(1, trace)
+
+
+def test_a_command_after_the_hit_is_refused() -> None:
+    crashed = next(run for run in RUNS if run.crashed)
+    late = [*crashed.trace, (crashed.ticks, Command.JUMP)]
+    with pytest.raises(TraceError):
+        replay(crashed.seed, late)
 
 
 @pytest.mark.parametrize("seed", [-1, 2**32])

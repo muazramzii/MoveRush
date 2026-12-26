@@ -1,4 +1,4 @@
-"""Coin Sprint ruleset 1, the server side of ``MoveRush.Simulation.CoinSprint``.
+"""Coin Sprint ruleset 2, the server side of ``MoveRush.Simulation.CoinSprint``.
 
 The server never accepts a coin total. It replays the player's commands here and counts the coins
 itself, so this module has to match the C# implementation bit for bit. Both are held to the same
@@ -6,14 +6,15 @@ stored runs in ``Assets/_Project/Tests/Simulation/Fixtures``.
 """
 
 from collections.abc import Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from enum import IntEnum
 from functools import lru_cache
 
-RULESET_VERSION = 1
+RULESET_VERSION = 2
 TICK_RATE = 50
 DURATION_TICKS = 120 * TICK_RATE
-DURATION_MS = DURATION_TICKS * 1000 // TICK_RATE
+TICK_MS = 1000 // TICK_RATE
+DURATION_MS = DURATION_TICKS * TICK_MS
 
 MAX_TRACE_ENTRIES = 2000
 MAX_COMMANDS_PER_TICK = 4
@@ -22,9 +23,6 @@ _LANES = 3
 _START_LANE = 1
 _LANE_CHANGE_TICKS = 8
 _JUMP_TICKS = 36
-_SLIDE_TICKS = 40
-_RECOVERY_TICKS = 5
-_STUMBLE_TICKS = 40
 _FIRST_ROW_MM = 20_000
 _COURSE_LENGTH_MM = 720_000
 _MIN_ROW_TICKS = 75
@@ -52,6 +50,7 @@ class Command(IntEnum):
     SLIDE = 4
     PACE_START = 5
     PACE_STOP = 6
+    SLIDE_END = 7
 
 
 class TraceError(ValueError):
@@ -110,12 +109,12 @@ class RunResult:
     coins: int
     distance_mm: int
     cleared: int
-    hits: int
-    best_combo: int
+    crashed: bool
+    ticks: int
 
     @property
     def score(self) -> int:
-        return self.coins * 10 + self.distance_mm // 1000 * 2 + self.best_combo * 50
+        return self.coins * 10 + self.distance_mm // 1000 * 2 + self.cleared * 50
 
 
 def speed_at(distance_mm: int) -> int:
@@ -163,16 +162,18 @@ def build_course(seed: int) -> Course:
 
 
 def replay(seed: int, trace: Sequence[tuple[int, int]]) -> RunResult:
-    """Validates the structure of a trace and plays it from the first tick to the last."""
+    """Checks the structure of a trace and plays it until the first hit or the end of the clock."""
     commands = _validate(trace)
     run = _Run(build_course(seed))
     position = 0
-    for tick in range(DURATION_TICKS):
-        while position < len(commands) and commands[position][0] == tick:
+    while not run.finished:
+        while position < len(commands) and commands[position][0] == run.tick:
             run.apply(commands[position][1])
             position += 1
         run.step()
-    return RunResult(run.coins, run.distance_mm, run.cleared, run.hits, run.best_combo)
+    if position < len(commands):
+        raise TraceError("A command lies after the hit that ended the run.")
+    return RunResult(run.coins, run.distance_mm, run.cleared, run.crashed, run.tick)
 
 
 def _validate(trace: Sequence[tuple[int, int]]) -> list[tuple[int, Command]]:
@@ -230,23 +231,23 @@ def _mix(value: int, item: int) -> int:
 @dataclass(slots=True)
 class _Run:
     course: Course
+    tick: int = 0
     distance_mm: int = 0
     coins: int = 0
     cleared: int = 0
-    hits: int = 0
-    combo: int = 0
-    best_combo: int = 0
+    crashed: bool = False
     pacing: bool = False
+    ducking: bool = False
     target_lane: int = _START_LANE
     previous_lane: int = _START_LANE
     lane_ticks: int = 0
+    waiting_lane: int = 0
     jump_ticks: int = 0
-    slide_ticks: int = 0
-    recovery_ticks: int = 0
-    stumble_ticks: int = 0
     next_coin: int = 0
-    next_row: int = 0
-    row_hit: bool = field(default=False)
+
+    @property
+    def finished(self) -> bool:
+        return self.crashed or self.tick >= DURATION_TICKS
 
     @property
     def lane(self) -> int:
@@ -261,26 +262,41 @@ class _Run:
             self._change_lane(-1)
         elif command is Command.RIGHT:
             self._change_lane(1)
-        elif not (self.stumble_ticks or self.jump_ticks or self.slide_ticks or self.recovery_ticks):
-            if command is Command.JUMP:
-                self.jump_ticks = _JUMP_TICKS
-            else:
-                self.slide_ticks = _SLIDE_TICKS
+        elif command is Command.JUMP:
+            self.jump_ticks = self.jump_ticks or _JUMP_TICKS
+        else:
+            self.ducking = command is Command.SLIDE
 
     def step(self) -> None:
-        if self.pacing and not self.stumble_ticks:
-            self.distance_mm += speed_at(self.distance_mm)
-            self._collect_coins()
-            self._resolve_row()
-        self._tick_timers()
+        self.tick += 1
+        if self.pacing:
+            self._move()
+        if not self.crashed:
+            self._tick_timers()
+
+    def _move(self) -> None:
+        start = self.distance_mm
+        self.distance_mm += speed_at(start)
+        rows = self.course.rows
+        if self.cleared < len(rows) and self._is_hit_by(rows[self.cleared], start):
+            self.crashed = True
+            return
+        self._collect_coins()
+        if (
+            self.cleared < len(rows)
+            and self.distance_mm > rows[self.cleared].distance_mm + _BLOCK_HALF_DEPTH_MM
+        ):
+            self.cleared += 1
 
     def _change_lane(self, direction: int) -> None:
-        lane = self.target_lane + direction
-        if self.stumble_ticks or self.lane_ticks or not 0 <= lane < _LANES:
+        if self.lane_ticks:
+            self.waiting_lane = direction
             return
-        self.previous_lane = self.target_lane
-        self.target_lane = lane
-        self.lane_ticks = _LANE_CHANGE_TICKS
+        lane = self.target_lane + direction
+        if 0 <= lane < _LANES:
+            self.previous_lane = self.target_lane
+            self.target_lane = lane
+            self.lane_ticks = _LANE_CHANGE_TICKS
 
     def _collect_coins(self) -> None:
         coins = self.course.coins
@@ -290,44 +306,22 @@ class _Run:
             if coin.lane == self.lane and coin.airborne == (self.jump_ticks > 0):
                 self.coins += 1
 
-    def _resolve_row(self) -> None:
-        if self.next_row >= len(self.course.rows):
-            return
-        row = self.course.rows[self.next_row]
-
-        if not self.row_hit and self._is_hit_by(row):
-            self.row_hit = True
-            self.hits += 1
-            self.combo = 0
-            self.stumble_ticks = _STUMBLE_TICKS
-
-        if self.distance_mm <= row.distance_mm + _BLOCK_HALF_DEPTH_MM:
-            return
-
-        if not self.row_hit:
-            self.cleared += 1
-            self.combo += 1
-            self.best_combo = max(self.best_combo, self.combo)
-        self.row_hit = False
-        self.next_row += 1
-
-    def _is_hit_by(self, row: Row) -> bool:
+    def _is_hit_by(self, row: Row, start: int) -> bool:
+        """Looks at the whole way of this tick, not only at its end."""
         hazard = row.hazards[self.lane]
         half_depth = _BLOCK_HALF_DEPTH_MM if hazard is Hazard.BLOCK else _GATE_HALF_DEPTH_MM
-        if abs(self.distance_mm - row.distance_mm) > half_depth:
+        if self.distance_mm < row.distance_mm - half_depth or start >= row.distance_mm + half_depth:
             return False
+        airborne = self.jump_ticks > 0
         return (
             hazard is Hazard.BLOCK
-            or (hazard is Hazard.LOW and not self.jump_ticks)
-            or (hazard is Hazard.HIGH and not self.slide_ticks)
+            or (hazard is Hazard.LOW and not airborne)
+            or (hazard is Hazard.HIGH and (airborne or not self.ducking))
         )
 
     def _tick_timers(self) -> None:
-        was_acting = self.jump_ticks or self.slide_ticks
-        self.lane_ticks = max(0, self.lane_ticks - 1)
-        self.stumble_ticks = max(0, self.stumble_ticks - 1)
-        self.recovery_ticks = max(0, self.recovery_ticks - 1)
         self.jump_ticks = max(0, self.jump_ticks - 1)
-        self.slide_ticks = max(0, self.slide_ticks - 1)
-        if was_acting and not self.jump_ticks and not self.slide_ticks:
-            self.recovery_ticks = _RECOVERY_TICKS
+        self.lane_ticks = max(0, self.lane_ticks - 1)
+        if not self.lane_ticks and self.waiting_lane:
+            direction, self.waiting_lane = self.waiting_lane, 0
+            self._change_lane(direction)

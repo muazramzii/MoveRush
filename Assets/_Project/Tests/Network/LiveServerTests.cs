@@ -77,7 +77,7 @@ namespace MoveRush.Tests.Network
             await OpenRuns(outbox).FinishAsync(ticket, trace, played.Coins, default);
             Assert.That(outbox.Runs.Single().LastCode, Is.EqualTo("run_too_early"));
 
-            await Task.Delay(TimeSpan.FromSeconds(121));
+            await Task.Delay(TimeSpan.FromSeconds((played.Tick / (double)CoinSprintRules.TickRate) + 1));
             line.IsOpen = false;
             outbox.RetryNow();
             await outbox.SendDueAsync(default);
@@ -96,7 +96,7 @@ namespace MoveRush.Tests.Network
             RunVerdict verdict = verdicts.Single();
             Assert.That(verdict.Kind, Is.EqualTo(VerdictKind.Accepted));
             Assert.That(verdict.Coins, Is.EqualTo(played.Coins));
-            Assert.That(verdict.BestCombo, Is.EqualTo(played.BestCombo));
+            Assert.That(verdict.BestCombo, Is.EqualTo(played.Cleared));
             Assert.That(verdict.IsPersonalBest, Is.True);
             TestContext.Out.WriteLine($"{verdict.Coins} coins, combo {verdict.BestCombo}, rank {verdict.Rank}");
 
@@ -153,9 +153,12 @@ namespace MoveRush.Tests.Network
             var random = new Random((int)(seed & 0x7FFFFFFF));
             var trace = new RunTrace();
             trace.TryAdd(0, RunCommand.PaceStart);
-            for (int tick = 40; tick < CoinSprintRules.DurationTicks; tick += 45)
+            int crash = trace.Replay(new CoinSprintCourse(seed)).Tick;
+            for (int tick = 40; tick < crash; tick += 45)
             {
                 trace.TryAdd(tick, (RunCommand)random.Next((int)RunCommand.Left, (int)RunCommand.Slide + 1));
+                int next = trace.Replay(new CoinSprintCourse(seed)).Tick;
+                crash = next;
             }
 
             return trace;

@@ -6,8 +6,9 @@ from typing import Any
 import pytest
 from sqlalchemy import Engine, text
 
+from app.simulation.coin_sprint import RULESET_VERSION
 from tests.conftest import Account, FakeClock, together
-from tests.golden import GUIDED, RUNS
+from tests.golden import GUIDED, RUNS, StoredRun
 from tests.ranked import finish, play, start, submission, use_seed
 
 STORED = RUNS[12]
@@ -74,16 +75,38 @@ def test_a_finished_run_cannot_be_replaced(account: Account, ticket: dict[str, A
     assert code(better) == (409, "run_already_finished")
 
 
-def test_a_run_cannot_end_before_the_clock(
+@pytest.mark.parametrize("stored", [GUIDED[0], STORED], ids=["whole run", "early hit"])
+def test_a_run_cannot_be_over_before_it_was_played(
+    account: Account, engine: Engine, clock: FakeClock, stored: StoredRun
+) -> None:
+    use_seed(engine, account, stored.seed)
+    ticket = start(account)
+    clock.advance(seconds=stored.ticks / 50 - 0.1)
+    early = finish(account, ticket, submission(ticket, stored))
+    assert code(early) == (409, "run_too_early")
+    clock.advance(seconds=0.1)
+    result = finish(account, ticket, submission(ticket, stored)).json()
+    assert (result["status"], result["hits"]) == ("accepted", int(stored.crashed))
+
+
+def test_playing_on_after_the_hit_is_rejected(account: Account, ticket: dict[str, Any]) -> None:
+    late = {"seq": len(STORED.events) + 1, "tick": STORED.ticks, "kind": "pace_start"}
+    body = submission(ticket, STORED, events=[*STORED.events, late])
+    result = finish(account, ticket, body).json()
+    assert (result["status"], result["reason"]) == ("rejected", "invalid_trace")
+
+
+def test_runs_of_older_rules_keep_their_board(
     account: Account, engine: Engine, clock: FakeClock
 ) -> None:
-    use_seed(engine, account, STORED.seed)
-    ticket = start(account)
-    clock.advance(seconds=119)
-    early = finish(account, ticket, submission(ticket, STORED))
-    assert code(early) == (409, "run_too_early")
-    clock.advance(seconds=1)
-    assert finish(account, ticket, submission(ticket, STORED)).status_code == 200
+    old = play(engine, clock, account, STORED)
+    with engine.begin() as connection:
+        connection.execute(text("UPDATE challenges SET ruleset_version = 1"))
+    boards = account.client.get(
+        "/api/v1/leaderboards", params={"division": "keyboard", "scope": "all_time"}
+    ).json()
+    assert boards["items"] == []
+    assert account.get(f"/runs/{old['run_id']}").json()["coins"] == STORED.coins
 
 
 def test_an_expired_ticket_is_refused(
@@ -110,7 +133,7 @@ def test_a_ticket_belongs_to_one_player_and_one_run(
 @pytest.mark.parametrize(
     ("changes", "expected"),
     [
-        ({"ruleset_version": 2}, (409, "update_required")),
+        ({"ruleset_version": 1}, (409, "update_required")),
         ({"ruleset_version": "1"}, (422, "validation_error")),
         ({"coins": 500}, (422, "validation_error")),
         ({"client_coins": -1}, (422, "validation_error")),
@@ -160,7 +183,7 @@ def test_input_no_body_can_make_is_not_ranked_as_motion(
     clock.advance(seconds=121)
     events = [{"seq": 1, "tick": 0, "kind": "pace_start"}]
     events += [{"seq": n, "tick": n * 5, "kind": "jump"} for n in range(2, 12)]
-    body = {"ticket": ticket["ticket"], "ruleset_version": 1, "events": events}
+    body = {"ticket": ticket["ticket"], "ruleset_version": RULESET_VERSION, "events": events}
     result = finish(account, ticket, body).json()
     assert result["status"] == status
     assert (result["rank"] is None) == (status == "unranked")
@@ -211,5 +234,5 @@ def test_run_starts_are_limited(account: Account) -> None:
     app.state.settings.run_starts_per_minute = 2
     start(account)
     start(account)
-    body = {"division": "keyboard", "ruleset_version": 1, "client_build": "0.4.0"}
+    body = {"division": "keyboard", "ruleset_version": RULESET_VERSION, "client_build": "0.4.0"}
     assert code(account.post("/runs/start", body)) == (429, "rate_limited")
