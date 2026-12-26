@@ -12,6 +12,8 @@ The game runs in the browser. It has eight Malaysian worlds, three runners and o
 | --- | --- |
 | ![Choosing a runner, a skin tone and something for the head](Documentation/images/runners.jpg) | ![Choosing between the worlds](Documentation/images/worlds.jpg) |
 
+![All eight worlds during a run: rice fields, a village, a city at dusk, old shops by a river, a beach, a forest, painted streets and a river](Documentation/images/places.jpg)
+
 ## Play
 
 With [Node.js](https://nodejs.org) 22.12 or later:
