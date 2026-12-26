@@ -17,9 +17,10 @@ so nobody else may reuse them until then.
 | Track surface, sky, clouds, water | `web/src/view/worlds/track.ts`, `web/src/view/sky-dome.ts`, `web/src/view/worlds/sky.ts`, `web/src/view/worlds/water.ts` | Drawn by the program when a world opens |
 | Pictures of the worlds | `web/public/worlds/` | Photographed in the running game with `npm run pictures` |
 | Wordmark | `web/src/ui/home-screen.ts`, `web/src/ui/style.css` | Letters of Bricolage Grotesque, slanted |
+| "Jom Gerak!", all music, instruments, drums, places and effects | `web/src/sound/` | Composed for this game as data and played by formulas ([SOUND.md](../SOUND.md)) |
 | Pictures in the documents | `Documentation/images/` | Photographed in the running game |
 
-No model, texture, picture or layout was taken from another game, and none was downloaded.
+No model, texture, picture, layout, melody or recording was taken from another game, and none was downloaded.
 
 ## From others
 

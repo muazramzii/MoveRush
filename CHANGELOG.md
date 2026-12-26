@@ -35,6 +35,8 @@ Nothing has been released yet. Each entry links the pull request with the detail
   home screen ([#40](https://github.com/muazramzii/MoveRush/pull/40)).
 - Three runners, Ari, Nia and Rafi, with a choice of skin tone and headwear, and livelier movements
   ([#42](https://github.com/muazramzii/MoveRush/pull/42)).
+- Original music that grows with the run, a sound for every place and movement, four volumes and a key to turn it off
+  ([#44](https://github.com/muazramzii/MoveRush/pull/44)).
 
 ### Changed
 
