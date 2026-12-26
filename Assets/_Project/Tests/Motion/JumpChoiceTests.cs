@@ -40,6 +40,23 @@ namespace MoveRush.Tests.Motion
         }
 
         [Test]
+        public void ChoosingAfterThePracticeDoesNotStartItAgain()
+        {
+            var player = new SyntheticPlayer();
+            var session = new FlowSession(player);
+            session.Flow.SetCamera(CameraStatus.Working);
+            session.Until(MotionStage.Practice);
+            session.Flow.EndPractice();
+            session.UntilReady();
+            Assert.That(session.Flow.ChooseJump(JumpStyle.RaisedHands), Is.True);
+            Assert.That(session.Flow.StartRun(session.Now), Is.True);
+            session.Until(MotionStage.Running);
+            player.Arms = Raise(session.Now + 0.5);
+            session.Until(session.Now + 2);
+            Assert.That(session.Gestures, Is.EqualTo(new[] { MotionGesture.Jump }));
+        }
+
+        [Test]
         public void ChoiceIsFixedFromTheCountdownToTheEndOfTheRun()
         {
             var session = new FlowSession(new SyntheticPlayer());
