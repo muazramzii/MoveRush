@@ -48,14 +48,23 @@ export class Camera {
     return devices.filter(device => device.kind === 'videoinput');
   }
 
+  /** An attempt that was closed in the meantime ends quietly, whatever the browser says about it. */
   async open(deviceId = ''): Promise<void> {
     this.close();
     const attempt = this.attempt;
+    try {
+      await this.start(deviceId, attempt);
+    } catch (error) {
+      if (attempt !== this.attempt) return;
+      this.close();
+      throw error instanceof CameraError ? error : new CameraError((error instanceof Error && PROBLEMS[error.name]) || 'failed');
+    }
+  }
+
+  private async start(deviceId: string, attempt: number): Promise<void> {
     // Browsers leave this out on pages that are neither local nor encrypted.
     if (!('mediaDevices' in navigator)) throw new CameraError('insecure');
-    const stream = await ask(deviceId).catch((error: unknown) => {
-      throw new CameraError((error instanceof Error && PROBLEMS[error.name]) || 'failed');
-    });
+    const stream = await ask(deviceId);
     if (attempt !== this.attempt) {
       // Closed again while the browser was still asking.
       stream.getTracks().forEach(track => track.stop());
