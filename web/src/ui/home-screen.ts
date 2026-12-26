@@ -79,6 +79,7 @@ export function worldScreen(t: Strings, wishes: Wishes, chosen: WorldId, stamps:
     return { id, card };
   });
   let shown: WorldId | null = null;
+  const bringUp = (id: WorldId, behavior: ScrollBehavior) => cards.find(other => other.id === id)?.card.scrollIntoView({ inline: 'center', block: 'nearest', behavior });
   const select = (id: WorldId) => {
     if (id === shown) return;
     shown = id;
@@ -92,7 +93,7 @@ export function worldScreen(t: Strings, wishes: Wishes, chosen: WorldId, stamps:
     best.replaceChildren(stamp(id, hasStamp), el('p', {}, el('b', {}, hasStamp ? t.travel.stamp : t.travel.toEarn(STAMP_COINS)), words));
     for (const other of cards) other.card.setAttribute('aria-pressed', String(other.id === id));
     const calm = document.documentElement.classList.contains('calm');
-    cards.find(other => other.id === id)?.card.scrollIntoView({ inline: 'center', block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+    bringUp(id, calm ? 'auto' : 'smooth');
     choose(id);
   };
   const screen = el(
@@ -107,5 +108,7 @@ export function worldScreen(t: Strings, wishes: Wishes, chosen: WorldId, stamps:
     el('ol', { class: 'journey', attr: { 'aria-label': t.travel.choose } }, ...cards.map(({ card }) => el('li', {}, card)))
   );
   select(chosen);
+  // Only what is on the page can be scrolled to.
+  requestAnimationFrame(() => bringUp(chosen, 'auto'));
   return screen;
 }
