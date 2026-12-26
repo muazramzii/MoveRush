@@ -11,7 +11,8 @@ namespace MoveRush.Gameplay.Run
         int RunOrder { get; }
 
         /// <summary>Clears run state and rebuilds the starting situation.</summary>
-        void OnRunReset();
+        /// <param name="seed">Seed of the run. Whatever is laid out at random has to follow from it.</param>
+        void OnRunReset(uint seed);
 
         /// <summary>Stops run activity after a game over.</summary>
         void OnRunEnded();

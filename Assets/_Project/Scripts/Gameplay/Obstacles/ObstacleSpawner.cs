@@ -62,7 +62,7 @@ namespace MoveRush.Gameplay.Obstacles
         }
 
         /// <inheritdoc />
-        public void OnRunReset()
+        public void OnRunReset(uint seed)
         {
             if (runnerConfig != null)
             {

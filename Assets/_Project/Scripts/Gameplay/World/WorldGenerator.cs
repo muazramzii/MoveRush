@@ -75,7 +75,7 @@ namespace MoveRush.Gameplay.World
         }
 
         /// <inheritdoc />
-        public void OnRunReset()
+        public void OnRunReset(uint seed)
         {
             RecycleAll();
 

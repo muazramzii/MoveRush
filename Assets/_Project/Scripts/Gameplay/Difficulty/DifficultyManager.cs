@@ -86,7 +86,7 @@ namespace MoveRush.Gameplay.Difficulty
         }
 
         /// <inheritdoc />
-        public void OnRunReset()
+        public void OnRunReset(uint seed)
         {
             Distance = 0f;
             Tier = 0;

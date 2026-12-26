@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using MoveRush.Core;
 using MoveRush.Core.Events;
@@ -18,6 +19,12 @@ namespace MoveRush.Gameplay.Run
     {
         [Tooltip("Systems driven by the director. Left empty, every IRunSystem below this object is used.")]
         [SerializeField] private MonoBehaviour[] explicitSystems;
+
+        [Tooltip("Lay out every run from the seed below, to look at the same track again.")]
+        [SerializeField] private bool repeatTrack;
+
+        [Tooltip("Seed used while the track is repeated. The log names the seed of every run.")]
+        [SerializeField] private uint repeatedSeed = 1;
 
         [Tooltip("Seconds the result stays on screen before a control can restart the run.")]
         [SerializeField, Min(0f)] private float restartDelay = 0.6f;
@@ -122,9 +129,10 @@ namespace MoveRush.Gameplay.Run
         /// <summary>Resets every system and hands control back to the player.</summary>
         private void BeginRun()
         {
+            uint seed = repeatTrack ? repeatedSeed : (uint)Guid.NewGuid().GetHashCode();
             for (int i = 0; i < systems.Count; i++)
             {
-                systems[i].OnRunReset();
+                systems[i].OnRunReset(seed);
             }
 
             if (player == null)
@@ -135,7 +143,7 @@ namespace MoveRush.Gameplay.Run
             player?.PrepareForRun();
             input?.SetEnabled(true);
 
-            Log.Info("RunDirector: run started.", this);
+            Log.Info($"RunDirector: run started with seed {seed}.", this);
         }
 
         /// <summary>Stops run activity and suppresses input.</summary>

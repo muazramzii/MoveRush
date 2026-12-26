@@ -56,7 +56,7 @@ namespace MoveRush.Gameplay.Coins
         }
 
         /// <inheritdoc />
-        public void OnRunReset()
+        public void OnRunReset(uint seed)
         {
         }
 
