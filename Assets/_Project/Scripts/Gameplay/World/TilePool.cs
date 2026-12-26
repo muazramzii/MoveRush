@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using MoveRush.Core.Services;
 using MoveRush.Core.Utilities;
 using MoveRush.Gameplay.Pooling;
+using MoveRush.Simulation.Arcade;
 using UnityEngine;
 
 namespace MoveRush.Gameplay.World
@@ -35,7 +36,21 @@ namespace MoveRush.Gameplay.World
         [Tooltip("Tile variants. At least one entry is required.")]
         [SerializeField] private List<WeightedTile> variants = new List<WeightedTile>();
 
+        private readonly List<float> weights = new List<float>(4);
+        private LayoutRandom random = new LayoutRandom(0, LayoutRandom.Tiles);
         private IPoolService poolService;
+
+        private void Awake()
+        {
+            for (int i = 0; i < variants.Count; i++)
+            {
+                weights.Add(variants[i]?.Prefab != null ? variants[i].Weight : 0f);
+            }
+        }
+
+        /// <summary>Starts the order of the variants again. The same seed gives the same order.</summary>
+        /// <param name="seed">Seed of the run.</param>
+        public void Restart(uint seed) => random = new LayoutRandom(seed, LayoutRandom.Tiles);
 
         /// <summary>Creates instances of every variant up front.</summary>
         /// <param name="countPerVariant">Instances to create for each variant.</param>
@@ -85,40 +100,11 @@ namespace MoveRush.Gameplay.World
         }
 
         /// <summary>Picks a variant using the configured weights.</summary>
-        /// <returns>The chosen prefab, or null when the list is empty.</returns>
+        /// <returns>The chosen prefab, or null when none is configured.</returns>
         private RoadTile PickWeighted()
         {
-            float total = 0f;
-            for (int i = 0; i < variants.Count; i++)
-            {
-                if (variants[i]?.Prefab != null)
-                {
-                    total += Mathf.Max(0f, variants[i].Weight);
-                }
-            }
-
-            if (total <= 0f)
-            {
-                return variants.Count > 0 ? variants[0]?.Prefab : null;
-            }
-
-            float roll = UnityEngine.Random.value * total;
-
-            for (int i = 0; i < variants.Count; i++)
-            {
-                if (variants[i]?.Prefab == null)
-                {
-                    continue;
-                }
-
-                roll -= Mathf.Max(0f, variants[i].Weight);
-                if (roll <= 0f)
-                {
-                    return variants[i].Prefab;
-                }
-            }
-
-            return variants[variants.Count - 1]?.Prefab;
+            int pick = random.Pick(weights);
+            return pick >= 0 ? variants[pick]?.Prefab : null;
         }
 
         /// <summary>Resolves the pool service on first use.</summary>

@@ -11,9 +11,7 @@
 
 | Issue | Effect |
 | --- | --- |
-| Arcade spawner guarantees a free lane per row, but not a reachable one | A row can demand a move over two lanes. Coin Sprint does not have this problem |
-| Arcade obstacles are checked only when they are entered | Standing up inside an obstacle is not punished |
-| Arcade runs use Unity's random numbers | They cannot be repeated or ranked |
+| The arcade runner moves with the frame rate | The track of a seed can be repeated, a run on it cannot. Only Coin Sprint is ranked |
 | Thresholds for movements were tested with drawn poses and a drawn figure only | They will need tuning with people |
 | Drawn poses are recognised reliably up to 8% point error; at 12% every fifth calibration is refused, at 16% every second | A poor camera or bad light may not be playable |
 | Somebody very close to the camera, at least 2.5 times as large as the player in the picture, hides the feet before they are noticed | The game can report a jump ([guide](AI_MOTION_GUIDE.md#measured-with-the-real-networks)) |

@@ -28,7 +28,7 @@ flowchart BT
 | `Managers` | Boot order, scene loading, saving, audio and UI services |
 | `Gameplay` | Track, coins, obstacles, score, difficulty, pooling |
 | `Player` | Character movement, keyboard input, camera |
-| `Simulation` | Score formula, Coin Sprint course, rules, trace and real-time session |
+| `Simulation` | Score formula, obstacle track of the arcade mode, Coin Sprint course, rules, trace and real-time session |
 | `Motion` | Output of the pose model to poses, poses to gestures, calibration, the way from the camera to the run |
 | `Network` | Connection, sign-in, waiting list, leaderboards |
 

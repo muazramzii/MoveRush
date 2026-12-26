@@ -62,7 +62,7 @@ namespace MoveRush.Gameplay.Presentation
         }
 
         /// <inheritdoc />
-        public void OnRunReset()
+        public void OnRunReset(uint seed)
         {
         }
 

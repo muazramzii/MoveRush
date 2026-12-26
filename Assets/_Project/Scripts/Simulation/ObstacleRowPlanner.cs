@@ -9,7 +9,10 @@ namespace MoveRush.Simulation
     /// </summary>
     public sealed class ObstacleRowPlanner
     {
-        /// <summary>Clear road kept at both ends of a tile so a row never straddles a seam.</summary>
+        /// <summary>
+        /// Rows begin at least this far from both ends of a tile. A long obstacle may still reach
+        /// into the next tile.
+        /// </summary>
         public const float TileEdgeMargin = 2f;
 
         private float nextRowDistance;
@@ -63,7 +66,7 @@ namespace MoveRush.Simulation
 
         /// <summary>Moves past the row that was just placed.</summary>
         /// <param name="spacing">Clear road wanted before the next row.</param>
-        /// <param name="rowLength">Length of the longest obstacle in the row.</param>
+        /// <param name="rowLength">Length of the longest obstacle, from the place where the row begins.</param>
         public void Advance(float spacing, float rowLength)
         {
             nextRowDistance += Math.Max(1f, spacing) + Math.Max(0f, rowLength);

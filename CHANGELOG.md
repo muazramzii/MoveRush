@@ -38,6 +38,9 @@ opened in the Unity editor. Each entry links the pull request with the details.
 - The runner stopped for about half a second whenever the player jumped or crouched, a hop with uneven
   feet started it, and after a step away from the camera every second quick jump was lost
   ([#24](https://github.com/muazramzii/MoveRush/pull/24)).
+- Arcade rows could demand a move over two lanes, long obstacles took away time to react, and nobody was
+  hit inside an obstacle. Every arcade run has a seed now that brings its track back
+  ([#28](https://github.com/muazramzii/MoveRush/pull/28)).
 
 ### Security
 

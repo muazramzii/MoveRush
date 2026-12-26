@@ -103,7 +103,7 @@ namespace MoveRush.Gameplay.Score
         }
 
         /// <inheritdoc />
-        public void OnRunReset()
+        public void OnRunReset(uint seed)
         {
             Coins = 0;
             Combo = 0;

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using MoveRush.Core;
 using MoveRush.Core.Events;
@@ -19,6 +20,12 @@ namespace MoveRush.Gameplay.Run
         [Tooltip("Systems driven by the director. Left empty, every IRunSystem below this object is used.")]
         [SerializeField] private MonoBehaviour[] explicitSystems;
 
+        [Tooltip("Lay out every run from the seed below, to look at the same track again.")]
+        [SerializeField] private bool repeatTrack;
+
+        [Tooltip("Seed used while the track is repeated. The log names the seed of every run.")]
+        [SerializeField] private uint repeatedSeed = 1;
+
         [Tooltip("Seconds the result stays on screen before a control can restart the run.")]
         [SerializeField, Min(0f)] private float restartDelay = 0.6f;
 
@@ -27,6 +34,7 @@ namespace MoveRush.Gameplay.Run
         private IPlayerService player;
         private IInputProvider input;
         private float gameOverTime;
+        private bool isRunDue;
 
         /// <summary>Collects the run systems before the first state change can arrive.</summary>
         private void Awake()
@@ -34,7 +42,7 @@ namespace MoveRush.Gameplay.Run
             CollectSystems();
         }
 
-        /// <summary>Subscribes to the flow and starts the run if the state is already gameplay.</summary>
+        /// <summary>Subscribes to the flow and notes whether the state is already gameplay.</summary>
         private void Start()
         {
             ServiceLocator.TryGet(out gameState);
@@ -55,7 +63,13 @@ namespace MoveRush.Gameplay.Run
                 input.CommandIssued += OnCommandIssued;
             }
 
-            if (gameState.CurrentState == GameState.Gameplay)
+            isRunDue = gameState.CurrentState == GameState.Gameplay;
+        }
+
+        /// <summary>Begins a run that was due when the scene started, now that every system has started.</summary>
+        private void Update()
+        {
+            if (isRunDue)
             {
                 BeginRun();
             }
@@ -122,9 +136,11 @@ namespace MoveRush.Gameplay.Run
         /// <summary>Resets every system and hands control back to the player.</summary>
         private void BeginRun()
         {
+            isRunDue = false;
+            uint seed = repeatTrack ? repeatedSeed : (uint)Guid.NewGuid().GetHashCode();
             for (int i = 0; i < systems.Count; i++)
             {
-                systems[i].OnRunReset();
+                systems[i].OnRunReset(seed);
             }
 
             if (player == null)
@@ -135,7 +151,11 @@ namespace MoveRush.Gameplay.Run
             player?.PrepareForRun();
             input?.SetEnabled(true);
 
-            Log.Info("RunDirector: run started.", this);
+            Log.Info($"RunDirector: run started with seed {seed}.", this);
+            if (repeatTrack)
+            {
+                Log.Warning("RunDirector: every run has the same track. Switch off repeatTrack before a build.", this);
+            }
         }
 
         /// <summary>Stops run activity and suppresses input.</summary>

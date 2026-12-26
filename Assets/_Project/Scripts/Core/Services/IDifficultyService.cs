@@ -32,6 +32,16 @@ namespace MoveRush.Core.Services
         /// <returns>Target speed in meters per second.</returns>
         float GetPlannedSpeed(float distance);
 
+        /// <summary>Tier at a distance that has not been reached yet.</summary>
+        /// <param name="distance">Distance into the run in meters.</param>
+        /// <returns>Zero based index of the difficulty step.</returns>
+        int GetPlannedTier(float distance);
+
+        /// <summary><see cref="NormalizedIntensity"/> at a distance that has not been reached yet.</summary>
+        /// <param name="distance">Distance into the run in meters.</param>
+        /// <returns>Intensity from zero to one.</returns>
+        float GetPlannedIntensity(float distance);
+
         /// <summary>Raised when the speed changes, carrying the new speed.</summary>
         event Action<float> SpeedChanged;
     }

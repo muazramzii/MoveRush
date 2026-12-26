@@ -39,7 +39,7 @@ namespace MoveRush.Gameplay.World
         private IPlayerService player;
         private IGameStateService gameState;
         private IPoolService poolService;
-        private float nextTileStartZ;
+        private float nextTileDistance;
         private float runStartZ;
 
         /// <inheritdoc />
@@ -75,15 +75,16 @@ namespace MoveRush.Gameplay.World
         }
 
         /// <inheritdoc />
-        public void OnRunReset()
+        public void OnRunReset(uint seed)
         {
             RecycleAll();
+            tilePool.Restart(seed);
 
             // A retry continues from wherever the previous run ended, so the track is rebuilt
-            // around the character instead of at the world origin. Snapping to the tile grid keeps
-            // the seams aligned no matter where that is.
+            // around the character instead of at the world origin. Tiles always begin at the same
+            // distances into the run. Otherwise a seed would give another track on every retry.
             runStartZ = FocusZ;
-            nextTileStartZ = Mathf.Floor((runStartZ - TileLength * runnerConfig.TilesBehind) / TileLength) * TileLength;
+            nextTileDistance = -TileLength * runnerConfig.TilesBehind;
 
             int initialTiles = runnerConfig.TilesAhead + runnerConfig.TilesBehind;
             for (int i = 0; i < initialTiles; i++)
@@ -107,7 +108,7 @@ namespace MoveRush.Gameplay.World
         private void StreamTiles()
         {
             float spawnHorizon = FocusZ + TileLength * runnerConfig.TilesAhead;
-            while (nextTileStartZ < spawnHorizon)
+            while (runStartZ + nextTileDistance < spawnHorizon)
             {
                 if (!SpawnNextTile())
                 {
@@ -132,16 +133,15 @@ namespace MoveRush.Gameplay.World
                 return false;
             }
 
-            tile.Place(new Vector3(0f, GroundHeight, nextTileStartZ), TileLength);
+            tile.Place(new Vector3(0f, GroundHeight, runStartZ + nextTileDistance), TileLength);
             activeTiles.Enqueue(tile);
 
             // Content is placed against the distance into the run, not the world position, so the
             // safe opening stretch works identically on the first run and on every retry.
-            float tileRunDistance = nextTileStartZ - runStartZ;
-            obstacleSpawner?.Populate(tile, tileRunDistance);
-            coinManager?.Populate(tile, tileRunDistance);
+            obstacleSpawner?.Populate(tile, nextTileDistance);
+            coinManager?.Populate(tile, nextTileDistance);
 
-            nextTileStartZ += TileLength;
+            nextTileDistance += TileLength;
             return true;
         }
 

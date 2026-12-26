@@ -13,7 +13,7 @@ person. The runs: [rules-ci](https://github.com/muazramzii/MoveRush/actions/runs
 | The same, 2.5 to 3 times as large | 4 tries | **3 failed** ([known issue](KNOWN_ISSUES.md)) | By hand |
 | Network client | 107 | Passed | `rules-ci` |
 | Network client against the running server | 3 | Passed | `compose-smoke` |
-| Coin Sprint, score and game states | 95 | Passed | `rules-ci` |
+| Coin Sprint, arcade track, score and game states | 114 | Passed | `rules-ci` |
 | Server against PostgreSQL | 149 | Passed | `backend-ci` |
 | Docker stack: health, a ranked run, restart, backup, restore | Script | Passed | `compose-smoke` |
 | EditMode tests that need Unity | — | **Never run** | Editor |
@@ -45,6 +45,7 @@ new tests or to the removal of code that did nothing.
 | Raised hands instead of a jump | 37 |
 | Running on during a jump or a crouch | 20 |
 | Lanes by position | 32 |
+| Arcade track | 20 |
 
 ## What the numbers do not say
 

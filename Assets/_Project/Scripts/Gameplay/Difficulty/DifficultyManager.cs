@@ -74,7 +74,19 @@ namespace MoveRush.Gameplay.Difficulty
         }
 
         /// <inheritdoc />
-        public void OnRunReset()
+        public int GetPlannedTier(float distance)
+        {
+            return difficultyConfig != null ? difficultyConfig.GetTier(distance) : 0;
+        }
+
+        /// <inheritdoc />
+        public float GetPlannedIntensity(float distance)
+        {
+            return difficultyConfig != null ? difficultyConfig.GetNormalizedIntensity(GetPlannedSpeed(distance)) : 0f;
+        }
+
+        /// <inheritdoc />
+        public void OnRunReset(uint seed)
         {
             Distance = 0f;
             Tier = 0;
