@@ -11,6 +11,7 @@ namespace MoveRush.Motion.Detection
         private readonly MotionSettings settings;
         private bool isUp;
         private bool isChanging;
+        private double lastSeen = double.NegativeInfinity;
 
         /// <summary>Creates the detector.</summary>
         /// <param name="settings">Thresholds.</param>
@@ -27,7 +28,10 @@ namespace MoveRush.Motion.Detection
             isChanging = false;
         }
 
-        /// <summary>Evaluates one pose. Poses without visible hands change nothing.</summary>
+        /// <summary>
+        /// Evaluates one pose. Hands that cannot be seen change nothing for a moment. After that they
+        /// may have been up for long, so they have to be seen low again. A jump never comes late.
+        /// </summary>
         /// <param name="frame">Pose of the player.</param>
         /// <param name="torso">Length of the player's upper body, in picture heights.</param>
         /// <returns>True in the one pose that confirms raised hands.</returns>
@@ -38,6 +42,12 @@ namespace MoveRush.Motion.Detection
                 return false;
             }
 
+            if (frame.Time - lastSeen > settings.oldestPose)
+            {
+                Reset();
+            }
+
+            lastSeen = frame.Time;
             float lower = Math.Min(frame[BodyPoint.LeftWrist].Y, frame[BodyPoint.RightWrist].Y);
             float shoulders = (frame[BodyPoint.LeftShoulder].Y + frame[BodyPoint.RightShoulder].Y) / 2f;
             float height = (lower - shoulders) / torso;
