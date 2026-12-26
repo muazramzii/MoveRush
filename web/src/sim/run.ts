@@ -1,7 +1,14 @@
 import type { Coin, Course, Row } from './course';
-import { Command, Hazard, RULES, speedAt } from './rules';
+import { Command, Hazard, RULES } from './rules';
 
-/** One run on a course, tick by tick. The first hit ends it, and nothing changes after that. */
+/** An endless run becomes this slow while the camera cannot keep up. */
+const HELD_BACK = 105;
+/** Ticks for each step back to the full speed. Slowing down takes one tick for each. */
+const RECOVERY = 5;
+/** Ticks for which a runner in training is slow after a hit. */
+const TRIP_TICKS = 40;
+
+/** One run on a course, tick by tick. The first hit ends it, except in training, and nothing changes after that. */
 export class Run {
   tick = 0;
   mm = 0;
@@ -10,6 +17,10 @@ export class Run {
   targetLane: number = RULES.startLane;
   isMoving = false;
   isCrashed = false;
+  /** Whether the camera is too slow for the player to be read well. */
+  isHeldBack = false;
+  /** Rows that the runner of a training ran into. */
+  readonly missed = new Set<Row>();
   /** For drawing only. */
   readonly taken = new Set<Coin>();
 
@@ -19,8 +30,23 @@ export class Run {
   private waitingLane = 0;
   private jumpTicks = 0;
   private isDucking = false;
+  private tripTicks = 0;
+  private limit: number;
 
-  constructor(readonly course: Course) {}
+  constructor(readonly course: Course) {
+    this.limit = course.rules.speedAt(0);
+  }
+
+  /** Millimetres for each tick, without what a hit costs. */
+  get pace(): number {
+    const { rules } = this.course;
+    return rules.adapts ? this.limit : rules.speedAt(this.mm);
+  }
+
+  /** Millimetres that the next tick goes. */
+  get speed(): number {
+    return this.tripTicks > 0 ? Math.trunc(this.pace / 2) : this.pace;
+  }
 
   /** The lane that counts: the new one from the middle of a change. */
   get lane(): number {
@@ -48,7 +74,7 @@ export class Run {
   }
 
   get isFinished(): boolean {
-    return this.isCrashed || this.tick >= RULES.durationTicks;
+    return this.isCrashed || this.tick >= this.course.rules.ticks || this.mm >= this.course.endMm;
   }
 
   get score(): number {
@@ -92,6 +118,8 @@ export class Run {
     this.tick++;
     if (this.isMoving) this.move();
     if (this.isCrashed) return;
+    this.adapt();
+    this.tripTicks = Math.max(this.tripTicks - 1, 0);
     this.jumpTicks = Math.max(this.jumpTicks - 1, 0);
     this.laneTicks = Math.max(this.laneTicks - 1, 0);
     if (this.laneTicks === 0 && this.waitingLane !== 0) {
@@ -102,16 +130,31 @@ export class Run {
   }
 
   private move(): void {
-    const from = this.mm;
-    this.mm += speedAt(from);
-    const row = this.course.rows[this.cleared];
-    if (row && this.isHitBy(row, from)) {
-      // A hit comes first, so the tick that ends the run collects nothing.
-      this.isCrashed = true;
-      return;
+    const { course, mm: from } = this;
+    this.mm += this.speed;
+    course.extendFrom(this.mm);
+    const row = course.rows[this.cleared];
+    if (row && !this.missed.has(row) && this.isHitBy(row, from)) {
+      if (!course.rules.forgives) {
+        // A hit comes first, so the tick that ends the run collects nothing.
+        this.isCrashed = true;
+        return;
+      }
+      this.missed.add(row);
+      this.tripTicks = TRIP_TICKS;
+      course.repeat(row);
     }
     this.collect();
     if (row && this.mm > row.mm + RULES.blockHalfDepthMm) this.cleared++;
+  }
+
+  /** The speed follows the course in small steps, so that nobody feels a jolt. */
+  private adapt(): void {
+    const { rules } = this.course;
+    if (!rules.adapts) return;
+    const wanted = Math.min(rules.speedAt(this.mm), this.isHeldBack ? HELD_BACK : Infinity);
+    if (wanted < this.limit) this.limit--;
+    else if (wanted > this.limit && this.tick % RECOVERY === 0) this.limit++;
   }
 
   private changeLane(direction: number): void {

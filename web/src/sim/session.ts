@@ -1,4 +1,5 @@
 import { Course } from './course';
+import { RULE_SETS, type Mode } from './modes';
 import { Command, RULES } from './rules';
 import { Run } from './run';
 
@@ -24,16 +25,25 @@ export class Session {
   private pausedFor = 0;
   private isDucking = false;
 
-  constructor(seed: number) {
-    this.run = new Run(new Course(seed));
+  constructor(seed: number, mode: Mode = 'ranked') {
+    this.run = new Run(new Course(seed, RULE_SETS[mode]));
+  }
+
+  get mode(): Mode {
+    return this.run.course.rules.mode;
   }
 
   get trace(): Trace {
     return this.entries;
   }
 
+  get seconds(): number {
+    return this.run.tick * TICK;
+  }
+
+  /** Infinite for a run that ends in another way. */
   get secondsLeft(): number {
-    return (RULES.durationTicks - this.run.tick) * TICK;
+    return (this.run.course.rules.ticks - this.run.tick) * TICK;
   }
 
   /** How much of the next tick is over, for smooth drawing between two ticks. */
@@ -85,7 +95,7 @@ export class Session {
   }
 }
 
-/** Plays a trace again from the first tick, as the server does. */
+/** Plays the trace of a ranked run again from the first tick, as the server does. */
 export function replay(seed: number, trace: Trace): Run {
   const run = new Run(new Course(seed));
   let next = 0;
