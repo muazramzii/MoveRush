@@ -48,7 +48,7 @@ their value. 429 and 503 carry `Retry-After`. Signed-in calls share 120 requests
 ```json
 {
   "ticket": "...",
-  "ruleset_version": 1,
+  "ruleset_version": 2,
   "client_coins": 214,
   "events": [
     {"seq": 1, "tick": 4, "kind": "pace_start"},
@@ -57,24 +57,27 @@ their value. 429 and 503 carry `Retry-After`. Signed-in calls share 120 requests
 }
 ```
 
-`kind` is `lane_left`, `lane_right`, `jump`, `slide`, `pace_start` or `pace_stop`. Limits: 2,000
+`kind` is `lane_left`, `lane_right`, `jump`, `slide`, `slide_end`, `pace_start` or `pace_stop`. Limits: 2,000
 events, four per tick, ticks 0 to 5,999, 256 KiB per request.
 
 The server replays the events and counts the coins. `client_coins` is optional and only used to
 notice when the two implementations disagree.
 
+The first hit ends a run ([rules](COIN_SPRINT_RULES.md)), so a run can be sent as soon as it is over. `hits`
+is 0 or 1. `best_combo` equals `cleared`; the two differ only in results of ruleset 1.
+
 | Outcome | Meaning |
 | --- | --- |
 | `accepted` | Ranked and rewarded |
 | `unranked` | More body movements per second than a person can make; not ranked, no accusation |
-| `rejected` | The events contradict each other, for example time running backwards |
+| `rejected` | The events contradict each other, for example time running backwards or a movement after the hit that ended the run |
 
 | Error | Meaning |
 | --- | --- |
-| 409 `run_too_early` | The 120 seconds are not over; send it again later |
+| 409 `run_too_early` | The run would have lasted longer than the time since its start; send it again later |
 | 409 `run_already_finished` | A different result exists for this run |
 | 409 `update_required` | The game version uses another ruleset |
-| 410 `run_expired` | The ticket is older than 30 minutes |
+| 410 `run_expired` | The ticket is older than 30 minutes, or the rules have changed since |
 
 Sending the same run again returns the stored result, so retries after a lost connection are safe.
 

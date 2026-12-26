@@ -7,14 +7,14 @@ person. The runs: [rules-ci](https://github.com/muazramzii/MoveRush/actions/runs
 
 | Suite | Tests | Result | Runs in |
 | --- | --- | --- | --- |
-| Motion | 501 | Passed | `rules-ci` |
+| Motion | 507 | Passed | `rules-ci` |
 | Real pose networks with a drawn figure ([PoseCheck](../tools/PoseCheck/README.md)) | 25 scenarios | Passed | By hand |
 | The same with a second figure in front, 0.6 to 2.4 times as large as the player | 42 tries | Passed | By hand |
 | The same, 2.5 to 3 times as large | 4 tries | **3 failed** ([known issue](KNOWN_ISSUES.md)) | By hand |
 | Network client | 107 | Passed | `rules-ci` |
 | Network client against the running server | 3 | Passed | `compose-smoke` |
 | Coin Sprint, arcade track, score and game states | 114 | Passed | `rules-ci` |
-| Server against PostgreSQL | 149 | Passed | `backend-ci` |
+| Server against PostgreSQL | 153 | Passed | `backend-ci` |
 | Docker stack: health, a ranked run, restart, backup, restore | Script | Passed | `compose-smoke` |
 | EditMode tests that need Unity | — | **Never run** | Editor |
 | PlayMode, Windows build | — | **Do not exist** | Editor |

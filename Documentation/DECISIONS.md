@@ -28,7 +28,7 @@ Floating point and engine random numbers can differ between runtimes, and a one-
 changes the coins. The ruleset therefore counts in ticks and millimetres and uses SplitMix64 with a
 separate stream per row. Details are in [COIN_SPRINT_RULES.md](COIN_SPRINT_RULES.md).
 
-## D6 — A hit in Coin Sprint costs time, not the run
+## D6 — A hit in Coin Sprint costs time, not the run (replaced by D17)
 
 Ending a ranked run on the first hit would turn the board into a survival contest and punish one
 camera misread with the whole attempt. A fixed stumble keeps the 120 seconds comparable.
@@ -126,8 +126,8 @@ jumping.
 ## D16 — The floor decides, and the runner is asked again
 
 For lanes by position the plan leaves open what happens when the runner cannot follow. In Coin Sprint a
-runner who stumbles ignores commands for 0.8 seconds. One request per border would leave the runner in
-the wrong lane until the next step, and the player could not tell why. So the interpreter compares the
+runner ignores commands during a pause, and only one lane change can wait. One request per border would
+leave the runner in the wrong lane until the next step, and the player could not tell why. So the interpreter compares the
 lane of the player with the lane of the runner and asks until they agree. That needs the game to report
 the real lane.
 
@@ -136,3 +136,18 @@ long time wants to be there, and lanes that moved would be a floor that slips aw
 
 Results count on the same board as leaning. Both ways send the same commands to the same rules, and
 nobody has measured a difference yet. If people do, this has to change.
+
+## D17 — The first hit ends a run, and ducking lasts as long as the player ducks
+
+The owner played with a camera and saw a hit that did not end the run as a fault. A stumble of 0.8 seconds
+is easy to miss on the screen. The owner decided for the first hit, in ranked runs too. The worry behind D6
+stays: one misread movement now costs the attempt. So the recognition has to earn it. In the tests a
+drawn body plays whole courses, and one gesture that is missed, late or invented fails them.
+
+A slide of fixed length punished people who stayed down longer. The runner now ducks from `slide` to
+`slide_end`, and keeps running meanwhile. Someone who squats through a whole run gains nothing by it, because
+low gates have to be jumped.
+
+A second lane change waits for the first instead of being lost, because nobody can press a body twice.
+
+Runs may now be very short. The daily limit on rewards therefore counts coins, not runs.

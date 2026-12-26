@@ -29,6 +29,12 @@ opened in the Unity editor. Each entry links the pull request with the details.
 - A local test page to play Coin Sprint with a webcam or the keyboard, on the game's own rules and
   recognition ([#30](https://github.com/muazramzii/MoveRush/pull/30)).
 
+### Changed
+
+- Coin Sprint has new rules, ruleset 2: the first hit ends the run, and the runner ducks for as long as the
+  player does. Results of ruleset 1 keep their own boards
+  ([#32](https://github.com/muazramzii/MoveRush/pull/32)).
+
 ### Fixed
 
 - Resuming a paused run reset it, the combo bonus never reached the score, and obstacle density never
