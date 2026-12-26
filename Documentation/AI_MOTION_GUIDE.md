@@ -45,7 +45,7 @@ which part of the picture, so a slow network can work in the background.
 1. The **detector** looks at the whole picture. `PersonFinder` takes the largest sure person, because
    the player stands closest.
 2. The **landmark network** looks at the area around the player and returns 39 points. `PoseReader` takes
-   the shoulders, hips, knees and ankles. Two further points say where to look in the next picture.
+   the shoulders, hips, knees, ankles and wrists. Two further points say where to look in the next picture.
 3. From then on both networks run for every picture. The detector looks beside the player, left and
    right in turn, for people who are about to walk in front.
 
@@ -92,6 +92,7 @@ distance in centimetres is estimated.
 | --- | --- | --- |
 | Lane | Shoulders 0.35 torso lengths to a side, by leaning or stepping | Holding it, returning, swaying |
 | Jump | Hips and both feet rising in two poses in a row | Marching, standing up, one wrong pose, slow rise |
+| Jump, if chosen | Both wrists 0.2 above the shoulders in two poses in a row | One hand, swinging arms, holding the hands up, a hop |
 | Crouch | Hips and shoulders 0.35 lower for 0.1 s | Bowing, bending before a jump, landing |
 | Pace | Legs taking turns | Leaning, shaking one leg, bouncing, more than 330 steps a minute |
 
@@ -100,11 +101,26 @@ distance in centimetres is estimated.
   to 0.12, which happens at point errors above 2.4%. Small steps are then lost.
 - Pace starts with the first step at 40% and reaches 100% at 150 steps a minute. More brings nothing.
 - The middle follows slow drift, but only while the player stands upright in the middle.
-- Without visible legs only lanes and nothing risky is reported.
+- Without visible legs only lanes and raised hands are reported.
 - After half a second without a body everything stops. Control returns when the player stands upright
   and still for 0.4 seconds, up to 0.6 torso lengths beside the old spot, which becomes the middle.
 
 `MotionSettings` holds every threshold. `Gentle` needs 20% less movement and `Firm` 25% more.
+
+### Jumping without leaving the floor
+
+Some obstacles can only be jumped. For players who cannot jump, or do not want to, `JumpStyle.RaisedHands`
+replaces the hop with raising both hands to the head. It works while marching.
+
+- `MotionFlow.ChooseJump` changes it, for example from a button in practice. The player is not measured
+  again, but practice asks for the new way.
+- During a run the choice is fixed. The result belongs on the board for assisted play, `motion_assisted`.
+  Whoever connects the online client has to choose the division from `MotionFlow.Jump`.
+- Only the chosen way counts. Throwing up the arms while hopping is one jump.
+- The hands have to be seen below the shoulders before they count, also at the start of a run.
+
+Raised hands were preferred to a raised knee after a measurement ([D15](DECISIONS.md)). They need both
+arms. Whoever can raise only one still needs the keyboard.
 
 ## From the camera to the run
 
@@ -137,12 +153,15 @@ distance in centimetres is estimated.
 Median time from the start of the drawn movement to the report, 40 runs each. This leaves out the camera,
 the pose model and the display, which will add to it.
 
-| Camera rate | Lean | Jump, after the feet leave | Crouch | First pace |
-| --- | --- | --- | --- | --- |
-| 15 | 152 ms | 152 ms | 285 ms | 74 ms |
-| 24 | 142 ms | 118 ms | 268 ms | 68 ms |
-| 30 | 137 ms | 104 ms | 267 ms | 70 ms |
-| 60 | 128 ms | 80 ms | 243 ms | 56 ms |
+| Camera rate | Lean | Jump, after the feet leave | Raised hands | Crouch | First pace |
+| --- | --- | --- | --- | --- | --- |
+| 15 | 152 ms | 156 ms | 326 ms | 285 ms | 78 ms |
+| 24 | 142 ms | 117 ms | 285 ms | 269 ms | 72 ms |
+| 30 | 137 ms | 108 ms | 271 ms | 267 ms | 67 ms |
+| 60 | 126 ms | 80 ms | 248 ms | 244 ms | 56 ms |
+
+The hands took 0.35 seconds from hanging down to well above the head. The time for a jump does not
+include bending the knees before it, another 0.35 seconds here.
 
 With point errors up to 8% of the torso length (standard deviation), 180 of 180 gestures were
 recognised while marching, with no extra one, and 60 minutes of marching gave no false gesture. At 12%
@@ -168,6 +187,13 @@ result with the drawn joints. At 30 pictures a second:
   network 12 ms (median). Every picture needs both. Unity uses another runtime, so its time still has to
   be measured.
 
+**Raised hands.** Two scenarios and ten further tries with two raises each were all recognised: near and
+far, sideways and in front of the body, slow and quick, with a mirrored camera, a camera on its side and
+a noisy picture. Swinging arms, hands at the chin and one raised hand gave nothing in three tries. One
+thing goes wrong: a player who stands so close that they fill almost the whole height of the picture and
+keeps the hands up for a second seems to stop marching, and the runner pauses for about half a second. A
+short raise from the same place changed nothing.
+
 **Somebody in front of the player.** Without `PlayerGuard` the points jumped to a second figure in every
 try, and the game reported movements that nobody made. With it, 42 further tries gave no false gesture.
 The run waited and went on after a countdown. Somebody small, up to 0.8 times the player's size, mostly
@@ -191,8 +217,7 @@ were found, but left and right legs were swapped compared with the picture's own
 3. Connection to `IInputProvider`, and screens for the stages.
 4. At least 20 repetitions of each gesture by several consenting people, with misses and false
    triggers counted, and the thresholds adjusted to the result.
-5. A low-impact alternative to jumping.
-6. Choosing the lane by position instead of by lean.
+5. Choosing the lane by position instead of by lean.
 
 ## Privacy
 

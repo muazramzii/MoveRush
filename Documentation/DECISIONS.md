@@ -103,3 +103,22 @@ after the model ran inside Unity on the reference computer with a measured delay
 [models](https://huggingface.co/unity/inference-engine-blaze-pose),
 [package](https://docs.unity3d.com/Packages/com.unity.ai.inference@latest),
 [plugin](https://github.com/homuler/MediaPipeUnityPlugin).
+
+## D15 — Raised hands replace the jump, not a raised knee
+
+The plan suggests a raised knee or another accessible movement. Both were shown to the real networks as
+a drawn figure, near and far. All numbers are in torso lengths.
+
+| Movement | Drawn | Seen by the networks |
+| --- | --- | --- |
+| Lively marching step | leg 0.50 higher | 0.21 to 0.29 |
+| Knee raised to the hips | 0.84 | 0.62 to 0.66 |
+| Hands hanging | 1.08 below the shoulders | 0.91 to 0.97 below |
+| Hands beside the head | 0.37 above the shoulders | 0.24 to 0.31 above |
+
+A raised knee differs from marching only by its height, so the limit would depend on how somebody marches.
+It also needs balance on one leg. Both hands up is far from every other movement in the game. One hand
+does not count, because people touch their face.
+
+Results go to the board for assisted play, because nobody has measured yet whether this is easier than
+jumping.
