@@ -43,6 +43,16 @@ the track is deep. After a new or changed world take its picture for the card wi
 `npm run preview -- --port 4173` and `npm run pictures`. What was made and by whom stands in the
 [asset register](../Documentation/assets/ASSET_REGISTER.md).
 
+## A runner
+
+`characters/cast.ts` describes who can run: clothes, hair, what is on the back, height. `body.ts` and `head.ts` turn a
+description into shapes, and `runner.ts` moves every one of them with the same joints. The poses are in `poses.ts`.
+
+- Everybody has the same speed and the same hitbox. `tests/runner.test.ts` checks for every runner and every headwear
+  that the figure fits below a gate, clears a hurdle and keeps the feet on the ground.
+- A new runner needs an entry in `CAST`, a name in `ui/runner-strings.ts` and colours that differ from the others when
+  seen from behind.
+
 ## A release
 
 1. Set the version in `package.json` with `npm version --no-git-tag-version 1.2.3`, and turn "Unreleased" in

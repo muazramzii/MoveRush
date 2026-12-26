@@ -10,7 +10,7 @@ The game runs in the browser. It is under construction: two of eight Malaysian w
 
 | | |
 | --- | --- |
-| ![Home screen with the runner in front of golden fields](Documentation/images/home.jpg) | ![Choosing between the worlds](Documentation/images/worlds.jpg) |
+| ![Choosing a runner, a skin tone and something for the head](Documentation/images/runners.jpg) | ![Choosing between the worlds](Documentation/images/worlds.jpg) |
 
 ## Play
 
