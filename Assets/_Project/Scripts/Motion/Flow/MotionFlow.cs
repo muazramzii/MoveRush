@@ -10,11 +10,11 @@ namespace MoveRush.Motion.Flow
     {
         private readonly MotionSettings settings;
         private readonly PracticeLog practice = new PracticeLog();
+        private readonly StartTimer timer = new StartTimer();
 
         private MotionInterpreter interpreter;
         private string device;
         private bool paused;
-        private double countdownEnds;
 
         /// <summary>Starts without a camera.</summary>
         /// <param name="settings">Thresholds and times.</param>
@@ -40,7 +40,7 @@ namespace MoveRush.Motion.Flow
         public PracticeMoves Practised => practice.Moves;
 
         /// <summary>Seconds until the run goes on. It only means something during the countdown.</summary>
-        public float Countdown { get; private set; }
+        public float Countdown => timer.Left;
 
         /// <summary>True from the first countdown to the end of the run, also while it is interrupted.</summary>
         public bool IsInRun { get; private set; }
@@ -254,9 +254,9 @@ namespace MoveRush.Motion.Flow
             {
                 Return(now);
             }
-            else if (Stage == MotionStage.Countdown)
+            else if (Stage == MotionStage.Countdown && timer.IsOver(now))
             {
-                CountDown(now);
+                Enter(interpreter.IsReady ? MotionStage.Running : MotionStage.Returning);
             }
         }
 
@@ -276,18 +276,8 @@ namespace MoveRush.Motion.Flow
         private void BeginCountdown(double now)
         {
             interpreter.Rearm();
-            countdownEnds = now + settings.countdown;
-            Countdown = settings.countdown;
+            timer.Start(now, settings.countdown);
             Enter(MotionStage.Countdown);
-        }
-
-        private void CountDown(double now)
-        {
-            Countdown = (float)Math.Max(countdownEnds - now, 0);
-            if (Countdown <= 0f)
-            {
-                Enter(interpreter.IsReady ? MotionStage.Running : MotionStage.Returning);
-            }
         }
 
         private void Enter(MotionStage stage)
