@@ -15,6 +15,9 @@ RUN npm run build
 FROM ${NODE} AS runtime
 LABEL org.opencontainers.image.source="https://github.com/muazramzii/MoveRush"
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=8080
+# The server is one file without packages. What it does not need cannot be attacked.
+RUN apk upgrade --no-cache \
+    && rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /opt/yarn-* /usr/local/bin/yarn /usr/local/bin/yarnpkg
 WORKDIR /srv
 COPY --link --from=build /web/dist ./dist
 COPY --link server.mjs headers.mjs package.json ./
