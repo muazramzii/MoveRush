@@ -85,7 +85,9 @@ export class Presenter {
   }
 
   settings(cameras: readonly { id: string; name: string }[], change: (part: Partial<Choices>) => void, close: () => void): void {
-    this.show('settings', settingsScreen(this.t, this.choices, cameras, change, close));
+    // Somebody in a pause would lose the run with it.
+    const test = this.game.phase === 'idle' ? this.wishes.testMoves : null;
+    this.show('settings', settingsScreen(this.t, this.choices, cameras, change, close, test));
   }
 
   /** Where to stand and how to move, before the browser asks for the camera. */
