@@ -15,7 +15,8 @@ import { Preview } from './preview';
 import { homeScreen, worldScreen } from './home-screen';
 import { runnerScreen } from './runner-screen';
 import { resultScreen, titleOf } from './result-screen';
-import { lostScreen, moveName, pauseScreen, SetupScreen, type Wishes } from './screens';
+import { lostScreen, moveName, pauseScreen, type Wishes } from './screens';
+import { SetupScreen } from './setup-screen';
 import { settingsScreen } from './settings-screen';
 import { LANGUAGES, type Strings } from './strings';
 
@@ -40,6 +41,8 @@ export class Presenter {
   private shown = '';
   /** Whether the last run was the best one so far. */
   hasRecord = false;
+  /** What the runner beside the panel shows. */
+  demo: PracticeMove | 'hands' | null = null;
   private slowSince = 0;
 
   constructor(
@@ -65,7 +68,7 @@ export class Presenter {
     this.t = LANGUAGES[this.choices.language];
     document.documentElement.lang = this.choices.language;
     this.hud = new Hud(this.t, this.wishes.pause);
-    this.setup = new SetupScreen(this.t, this.wishes);
+    this.setup = new SetupScreen(this.t, this.wishes, this.choices, this.preview.canvas);
     this.shown = '';
   }
 
@@ -83,6 +86,12 @@ export class Presenter {
 
   settings(cameras: readonly { id: string; name: string }[], change: (part: Partial<Choices>) => void, close: () => void): void {
     this.show('settings', settingsScreen(this.t, this.choices, cameras, change, close));
+  }
+
+  /** Where to stand and how to move, before the browser asks for the camera. */
+  prepare(): void {
+    this.showSetup();
+    this.setup.prepare();
   }
 
   waitForCamera(): void {
@@ -147,6 +156,7 @@ export class Presenter {
     const { session, phase, flow } = game;
     if (session) this.hud.update(session, tracking);
     if (session?.mode === 'training') this.guide(session.run);
+    this.demo = null;
     if (phase === 'setup' || phase === 'lost') this.followPlayer();
     const now = performance.now() / 1000;
     if (phase !== 'setup' || tracking !== 'slow') this.slowSince = now;
@@ -177,7 +187,6 @@ export class Presenter {
 
   private showSetup(): void {
     if (this.shown === 'setup') return;
-    this.setup.view.replaceChildren(this.preview.canvas);
     this.show('setup', this.setup.root);
   }
 
@@ -201,7 +210,7 @@ export class Presenter {
 
   /** Before a run, and whenever the player has to be found again. */
   private followPlayer(): void {
-    const { game, setup, choices, t } = this;
+    const { game, setup, t } = this;
     const { flow } = game;
     switch (flow.stage) {
       case 'searching':
@@ -212,11 +221,12 @@ export class Presenter {
         break;
       case 'practice':
         this.showSetup();
-        setup.practise(flow.practised, choices.jump, choices.lanes);
+        this.demo = setup.practise(flow);
         break;
       case 'ready':
         this.showSetup();
         setup.ready(game.isWaitingForPlayer ? game.confirm.progress : 1);
+        this.demo = 'hands';
         break;
       default: {
         const reason = flow.stage === 'no-camera' ? t.cameraGone : flow.isCovered ? t.coveredHint : flow.stage === 'returning' ? t.stand : t.lostHint;

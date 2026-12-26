@@ -4,6 +4,7 @@ import type { Session } from '../sim/session';
 import { CameraWork, type View } from './camera-work';
 import { isSame, type Look } from './characters/cast';
 import { CourseView } from './course-view';
+import { demonstrate, type Demo, type Shown } from './demo';
 import { Effects } from './effects';
 import { Hitboxes } from './hitboxes';
 import { air } from './material';
@@ -22,6 +23,8 @@ export interface Scene {
   readonly crashedFor: number | null;
   readonly isRunning: boolean;
   readonly hasWon: boolean;
+  /** What the runner shows to the player while there is no run. */
+  readonly demo: Demo | null;
 }
 
 const PIXELS: Record<Quality, number> = { low: 0.75, medium: 1.25, high: 2 };
@@ -58,6 +61,8 @@ export class Stage {
   private wasAirborne = false;
   private lastStep = 0;
   private isPhotographed = false;
+  private lesson: Demo['move'] | null = null;
+  private lessonStart = 0;
   /** When to prepare what only appears in a run. Infinity while everything is ready. */
   private rehearsal = Infinity;
 
@@ -185,8 +190,9 @@ export class Stage {
     const moves = run?.isMoving && scene.isRunning && !run.isFinished;
     const mm = run ? run.mm + (moves ? run.speed * session.tickProgress : 0) : 0;
     const metres = run ? mm * METRES : ((this.isPhotographed ? this.world?.portrait : this.world?.vista) ?? 0);
-    const x = run ? laneX(run.lanePlace) : 0;
-    this.follow(scene, metres, x, seconds, now);
+    const shown = this.teach(scene, now);
+    const x = run ? laneX(run.lanePlace) : (shown?.x ?? 0);
+    this.follow(scene, shown, metres, x, seconds, now);
     air.bend.value.set(this.isCalm ? 0 : Math.sin(metres * BEND.often) * BEND.side, BEND.down);
     this.world?.update(metres, now);
     if (run) this.course?.update(run, mm, now);
@@ -203,14 +209,15 @@ export class Stage {
     this.renderer.render(this.scene, this.camera);
   }
 
-  private follow(scene: Scene, metres: number, x: number, seconds: number, now: number): void {
+  private follow(scene: Scene, shown: Shown | null, metres: number, x: number, seconds: number, now: number): void {
     const run = scene.session?.run;
     const drift = seconds > 0 ? (x - this.lastX) / seconds : 0;
     this.lastX = x;
-    this.tilt += (Math.max(-1, Math.min(1, drift / 11)) - this.tilt) * (1 - Math.exp(-14 * seconds));
+    const tilt = shown?.tilt ?? Math.max(-1, Math.min(1, drift / 11));
+    this.tilt += (tilt - this.tilt) * (1 - Math.exp(-14 * seconds));
     this.runner.root.position.x = x;
     this.runner.facing = this.work.facing;
-    this.runner.show(this.actionOf(scene, metres, now), this.tilt, seconds);
+    this.runner.show(shown?.action ?? this.actionOf(scene, metres, now), this.tilt, seconds);
     this.blob.position.set(x, 0.02, 0);
     this.blob.scale.setScalar(Math.max(0.45, 1 - this.runner.height * 0.4));
     const dust = this.world?.dust ?? '#ffffff';
@@ -219,6 +226,15 @@ export class Stage {
     const step = Math.floor(Runner.cycleOf(metres) * 2);
     if (step !== this.lastStep && run?.isMoving && !run.isAirborne && scene.isRunning) this.effects.dust(x, dust);
     this.lastStep = step;
+  }
+
+  /** Every movement is shown from its beginning. */
+  private teach({ demo }: Scene, now: number): Shown | null {
+    if (this.lesson !== (demo?.move ?? null)) {
+      this.lesson = demo?.move ?? null;
+      this.lessonStart = now;
+    }
+    return demo && demonstrate(demo, now - this.lessonStart);
   }
 
   private actionOf({ session, crashedFor, isRunning, hasWon }: Scene, metres: number, now: number): Action {

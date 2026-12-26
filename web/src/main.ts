@@ -2,6 +2,7 @@ import '@fontsource-variable/bricolage-grotesque/wght.css';
 import '@fontsource-variable/inter/wght.css';
 import './ui/style.css';
 import './ui/runners.css';
+import './ui/setup.css';
 import './ui/sound.css';
 import { App } from './app';
 
