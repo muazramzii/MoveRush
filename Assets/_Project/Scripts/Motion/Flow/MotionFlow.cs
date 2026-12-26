@@ -36,6 +36,9 @@ namespace MoveRush.Motion.Flow
         /// <summary>The calibration, with its progress and with what the player has to change.</summary>
         public PlayerSearch Search { get; }
 
+        /// <summary>How the player asks for a jump.</summary>
+        public JumpStyle Jump { get; private set; }
+
         /// <summary>Movements shown in practice so far.</summary>
         public PracticeMoves Practised => practice.Moves;
 
@@ -93,6 +96,20 @@ namespace MoveRush.Motion.Flow
                 interpreter = null;
                 Enter(MotionStage.Searching);
             }
+        }
+
+        /// <summary>Changes how the player asks for a jump. The new way has to be practised.</summary>
+        /// <param name="style">Way that counts from now on.</param>
+        /// <returns>False during a run, because its result belongs on one board.</returns>
+        public bool ChooseJump(JumpStyle style)
+        {
+            if (!IsInRun && style != Jump)
+            {
+                Jump = style;
+                practice.Forget(PracticeMoves.Jump);
+            }
+
+            return style == Jump;
         }
 
         /// <summary>Leaves the practice at any time.</summary>
@@ -181,11 +198,11 @@ namespace MoveRush.Motion.Flow
                 return MotionGesture.None;
             }
 
+            interpreter.Jump = Jump;
             MotionGesture gesture = interpreter.Process(frame, now);
             if (Stage == MotionStage.Practice)
             {
-                practice.Add(gesture, interpreter.IsMarching);
-                if (practice.IsOver)
+                if (practice.Add(gesture, interpreter.IsMarching))
                 {
                     EndPractice();
                 }

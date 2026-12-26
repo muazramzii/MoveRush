@@ -15,7 +15,8 @@ namespace MoveRush.Motion.Flow
         /// <summary>Adds what the latest pose showed.</summary>
         /// <param name="gesture">Recognised gesture, or none.</param>
         /// <param name="marching">True while the legs move.</param>
-        public void Add(MotionGesture gesture, bool marching)
+        /// <returns>True when the practice is over.</returns>
+        public bool Add(MotionGesture gesture, bool marching)
         {
             Moves |= marching ? PracticeMoves.March : PracticeMoves.None;
             Moves |= gesture switch
@@ -27,6 +28,11 @@ namespace MoveRush.Motion.Flow
                 _ => PracticeMoves.None
             };
             IsOver |= Moves == PracticeMoves.All;
+            return IsOver;
         }
+
+        /// <summary>Asks for a movement again.</summary>
+        /// <param name="move">Movement that is done in another way now.</param>
+        public void Forget(PracticeMoves move) => Moves &= ~move;
     }
 }
