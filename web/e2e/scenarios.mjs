@@ -185,6 +185,8 @@ const steer = (page, rows) =>
 const note = (page, text) => page.locator('.notice', { hasText: text }).waitFor({ timeout: 15000 });
 
 const PASSWORD = 'kuda-betul-bateri';
+/** The course changes every week, so any run may turn out to be the best one. */
+const COUNTED = /Diterima|Larian terbaik anda/;
 
 async function openRegister(page) {
   const name = `Ujian ${Math.floor(Math.random() * 1e9)}`;
@@ -222,7 +224,7 @@ export async function rankedCamera({ open }) {
   await phase(page, 'playing');
   await move(page, 'right');
   await phase(page, 'result', 60000);
-  await note(page, 'Diterima');
+  await note(page, COUNTED);
   const [[start, wish], [finish, run], ...more] = sent;
   assert.deepEqual([start, wish.division, more], ['/api/v1/runs/start', 'motion', []]);
   assert.match(finish, /^\/api\/v1\/runs\/[\w-]+\/finish$/);
@@ -249,20 +251,20 @@ export async function rankedRuns({ open, out }) {
   await phase(page, 'result', 60000);
   await note(page, 'Larian terbaik anda minggu ini');
   await page.screenshot({ path: `${out}ranked.png` });
-  const { coins, seed } = await page.evaluate(() => {
-    const { run } = window.moverush.game.session;
-    return { coins: run.coins, seed: window.moverush.challenge.ticket.seed };
-  });
+  const coins = () => page.evaluate(() => window.moverush.game.session.run.coins);
+  const seed = () => page.evaluate(() => window.moverush.challenge.ticket.seed);
+  const [firstCoins, firstSeed] = [await coins(), await seed()];
 
   await steer(page, 3);
   await press(page, 'Main lagi');
   await phase(page, 'playing');
-  assert.equal(await page.evaluate(() => window.moverush.challenge.ticket.seed), seed, 'the same course for every attempt');
+  assert.equal(await seed(), firstSeed, 'the same course for every attempt');
   await page.context().setOffline(true);
   await phase(page, 'result', 60000);
   await note(page, 'Tiada sambungan');
   await page.context().setOffline(false);
-  await note(page, 'Diterima');
+  await note(page, COUNTED);
+  const best = Math.max(firstCoins, await coins());
 
   await page.reload();
   await press(page, 'Cabaran minggu ini');
@@ -270,7 +272,7 @@ export async function rankedRuns({ open, out }) {
   await page.getByRole('button', { name: 'Papan kekunci', exact: true }).click();
   const row = page.getByRole('row', { name });
   await row.waitFor();
-  assert.match(await row.innerText(), new RegExp(`${coins}$`));
+  assert.match(await row.innerText(), new RegExp(`\\D${best}$`));
   await page.screenshot({ path: `${out}board.png` });
 
   await press(page, 'Padam akaun');
