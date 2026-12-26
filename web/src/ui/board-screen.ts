@@ -1,6 +1,7 @@
 import type { Board, Entry, Scope } from '../online/boards';
 import type { Division } from '../online/ranked';
 import { button, el } from './dom';
+import { podium, STEPS } from './podium';
 import type { Strings } from './strings';
 
 /** What a player can ask for on the page of the weekly challenge. */
@@ -86,13 +87,19 @@ export class BoardScreen {
       this.table.replaceChildren(el('p', {}, online.emptyBoard));
       return;
     }
+    const others = board.entries.slice(STEPS);
+    if (others.length === 0 && !board.me) {
+      this.table.replaceChildren(podium(this.t, board.entries));
+      return;
+    }
     const cell = (name: string, kind: string) => el('th', { class: kind, attr: { scope: 'col' } }, name);
     this.table.replaceChildren(
+      podium(this.t, board.entries),
       el(
         'table',
         {},
         el('thead', {}, el('tr', {}, cell(online.rank, 'place'), cell(online.player, ''), cell(coins, 'number'))),
-        el('tbody', {}, ...board.entries.map(entry => this.row(entry)), board.me && this.row(board.me, 'below'))
+        el('tbody', {}, ...others.map(entry => this.row(entry)), board.me && this.row(board.me, 'below'))
       )
     );
   }
