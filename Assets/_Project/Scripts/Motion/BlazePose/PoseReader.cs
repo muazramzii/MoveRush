@@ -29,6 +29,7 @@ namespace MoveRush.Motion.BlazePose
         public static void Read(
             float[] points, in PictureArea area, in CameraView view, PoseFrame frame)
         {
+            frame.HalfWidth = view.HalfWidth;
             for (int i = 0; i < PoseFrame.PointCount; i++)
             {
                 // The network tells left from right by the look of a person. In a mirrored picture

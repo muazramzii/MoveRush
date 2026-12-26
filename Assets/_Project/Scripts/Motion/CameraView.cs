@@ -53,6 +53,9 @@ namespace MoveRush.Motion
         /// <summary>True when the picture data itself is already mirrored.</summary>
         public bool Mirrored { get; }
 
+        /// <summary>From the middle of the upright picture to its side, in picture heights.</summary>
+        public float HalfWidth => aspect / 2f;
+
         /// <summary>Converts one point.</summary>
         /// <param name="u">Position from the left edge of the delivered picture, 0 to 1.</param>
         /// <param name="v">Position from its top edge, 0 to 1.</param>

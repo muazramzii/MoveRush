@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using MoveRush.Motion.Detection;
 
 namespace MoveRush.Motion
 {
@@ -24,6 +25,7 @@ namespace MoveRush.Motion
         private readonly List<BodyPosture> samples = new List<BodyPosture>(256);
         private readonly List<float> scratch = new List<float>(256);
         private double startedAt;
+        private float halfWidth;
         private double lastAt = double.NegativeInfinity;
 
         /// <summary>Creates a calibration.</summary>
@@ -44,6 +46,9 @@ namespace MoveRush.Motion
 
         /// <summary>The result.</summary>
         public BodyBaseline Baseline { get; private set; }
+
+        /// <summary>How the player will ask for a lane. Lanes on the floor need more room.</summary>
+        public LaneStyle Lanes { get; set; }
 
         /// <summary>Starts from the beginning.</summary>
         public void Restart()
@@ -89,6 +94,7 @@ namespace MoveRush.Motion
             }
 
             lastAt = frame.Time;
+            halfWidth = frame.HalfWidth;
             samples.Add(posture);
             if (HasMoved())
             {
@@ -145,6 +151,13 @@ namespace MoveRush.Motion
                 return CalibrationIssue.OffCentre;
             }
 
+            if (Lanes == LaneStyle.Position && !ZoneDetector.Fits(RoomBeside(posture, frame.HalfWidth), settings))
+            {
+                return ZoneDetector.Fits(frame.HalfWidth / posture.Torso, settings)
+                    ? CalibrationIssue.OffCentre
+                    : CalibrationIssue.TooClose;
+            }
+
             float width = frame[BodyPoint.RightShoulder].X - frame[BodyPoint.LeftShoulder].X;
             if (width < -NarrowestShoulders * posture.Torso)
             {
@@ -155,6 +168,9 @@ namespace MoveRush.Motion
                 ? CalibrationIssue.TurnedAway
                 : CalibrationIssue.None;
         }
+
+        private static float RoomBeside(in BodyPosture posture, float halfWidth) =>
+            (halfWidth - Math.Abs(posture.HipX)) / posture.Torso;
 
         // Compares the first few poses with the latest few. Single poses differ by the errors of the
         // model, and those would look like movement when the player is far away.
@@ -204,7 +220,8 @@ namespace MoveRush.Motion
                 posture,
                 Median(sample => Math.Abs(sample.ShoulderX - shoulderX)) * scale,
                 Median(sample => Math.Abs(sample.HipY - hipY)) * scale,
-                Median(sample => Math.Abs(sample.LeftLeg - sample.RightLeg - legLead)) * scale);
+                Median(sample => Math.Abs(sample.LeftLeg - sample.RightLeg - legLead)) * scale,
+                Median(sample => RoomBeside(sample, halfWidth)));
             IsComplete = true;
             // The single measurements are not needed any more and are not kept.
             samples.Clear();

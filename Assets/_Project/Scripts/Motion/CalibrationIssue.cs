@@ -12,7 +12,10 @@ namespace MoveRush.Motion
         /// <summary>Knees or feet are not visible.</summary>
         LegsNotVisible = 2,
 
-        /// <summary>The body fills the picture and a jump would leave it.</summary>
+        /// <summary>
+        /// The body fills the picture. A jump would leave it, or a step into the lane at the side when
+        /// the position decides about the lane.
+        /// </summary>
         TooClose = 3,
 
         /// <summary>The body is too small for a reliable pose.</summary>

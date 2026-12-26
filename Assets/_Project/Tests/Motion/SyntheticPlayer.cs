@@ -159,6 +159,7 @@ namespace MoveRush.Tests.Motion
         public void Pose(double time, PoseFrame frame)
         {
             frame.Time = time;
+            frame.HalfWidth = View.HalfWidth;
             (float hopHips, float hopFeet) = Hop(time);
             (float leftLeg, float rightLeg) = Legs(time);
             float bounce = Bounce(time);
