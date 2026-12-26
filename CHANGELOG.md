@@ -29,6 +29,8 @@ Nothing has been released yet. Each entry links the pull request with the detail
   recognition ([#30](https://github.com/muazramzii/MoveRush/pull/30)).
 - The game in the browser, with a camera, a 3D picture, guided practice, crash and result screens and settings.
   It replaces the test page of #30 ([#34](https://github.com/muazramzii/MoveRush/pull/34)).
+- The challenge of the week in the browser game: accounts, ranked runs that wait for a lost connection, and
+  leaderboards ([#36](https://github.com/muazramzii/MoveRush/pull/36)).
 
 ### Changed
 

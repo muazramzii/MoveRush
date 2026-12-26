@@ -21,6 +21,7 @@ flowchart LR
 | `src/pose` | Camera, worker with the model, measurements |
 | `src/motion` | Calibration, movements, somebody in front of the player, the way from the camera to the run |
 | `src/sim` | Course, rules, trace of commands. The same as `Simulation` in C# and `simulation` on the server |
+| `src/online` | Account, ranked runs and leaderboards |
 | `src/game` | Phases of a game, settings in the browser |
 | `src/view` | Character, track, obstacles, effects, picture quality |
 | `src/ui` | Screens, texts in Malay and English |

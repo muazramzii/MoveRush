@@ -37,6 +37,9 @@ their value. 429 and 503 carry `Retry-After`. Signed-in calls share 120 requests
 - The refresh token lasts 30 days and works once. Each refresh returns a new pair. Using an old one
   again ends the session, because a copy must exist.
 - The client must run one refresh at a time and must not store tokens in PlayerPrefs or logs.
+- A browser sends `X-Token-Store: cookie` with every call under `/auth`. The refresh token then travels in the
+  cookie `moverush_session`, which scripts cannot read, and `refresh_token` in the answer is `null`. Without
+  the header the cookie is ignored.
 
 ## A ranked run
 
@@ -91,6 +94,22 @@ previous board can still change for up to 30 minutes. Old boards stay available 
 
 Pass `next_cursor` back as `cursor`. Board pages are cut by rank, so an entry can appear twice or be
 missed if ranks change between two requests.
+
+## Browser client
+
+`web/src/online` is the client of the [browser game](../web/README.md).
+
+| Part | Does |
+| --- | --- |
+| `Api` | One request with a timeout. Only an answer in the shape above is a decision |
+| `Account` | Signs in and out, takes up the last session, one token renewal for all callers and all tabs |
+| `RankedRuns` | Ticket, then a waiting list in the browser that survives closing the page |
+| `Boards` | The first ten places, and the player's own |
+| `Challenge` | Connects them with the screens |
+
+The camera plays in the division `motion`, with raised hands instead of jumps in `motion_assisted`, and the
+keyboard in `keyboard`. A run that was paused for more than a minute, or steered with keys in front of the camera,
+is not handed in, and the result says why.
 
 ## Game client
 

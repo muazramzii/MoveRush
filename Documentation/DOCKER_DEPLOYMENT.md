@@ -13,6 +13,8 @@ docker run --rm -p 127.0.0.1:5180:8080 moverush-web
 Then open <http://localhost:5180>. The camera belongs to the browser, not to the container: the container only
 hands out files, and no picture reaches it. Browsers give a camera to `localhost` and to HTTPS addresses only.
 
+Without the server the weekly challenge says that the leaderboard cannot be reached. Everything else works.
+
 ## Everything
 
 Windows:
@@ -27,6 +29,8 @@ Linux and macOS use `sh scripts/server.sh` with the same commands.
 
 `init` writes `.env` with random secrets and never overwrites an existing one. The API listens on
 <http://127.0.0.1:8420> and the game on <http://localhost:5180>. The database has no port on the host.
+The game's container passes on `/api/v1/` to the API, so the page needs only its own address. `API_URL` sets the
+way.
 
 | Command | Effect |
 | --- | --- |
