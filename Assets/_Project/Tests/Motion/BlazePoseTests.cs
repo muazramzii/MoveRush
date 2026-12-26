@@ -113,6 +113,8 @@ namespace MoveRush.Tests.Motion
             Expect(frame, BodyPoint.RightKnee, 0.2f, -0.84f);
             Expect(frame, BodyPoint.LeftAnkle, -0.2f, -1.68f);
             Expect(frame, BodyPoint.RightAnkle, 0.2f, -1.68f);
+            Expect(frame, BodyPoint.LeftWrist, -0.5f, -0.08f);
+            Expect(frame, BodyPoint.RightWrist, 0.5f, -0.08f);
         }
 
         [Test]
@@ -127,6 +129,7 @@ namespace MoveRush.Tests.Motion
             Assert.That(mirrored[BodyPoint.RightShoulder].X, Is.EqualTo(-plain[BodyPoint.LeftShoulder].X));
             Assert.That(mirrored[BodyPoint.RightShoulder].X, Is.GreaterThan(mirrored[BodyPoint.LeftShoulder].X));
             Assert.That(mirrored[BodyPoint.LeftAnkle].Y, Is.EqualTo(plain[BodyPoint.RightAnkle].Y));
+            Assert.That(mirrored[BodyPoint.LeftWrist].Y, Is.EqualTo(plain[BodyPoint.RightWrist].Y));
         }
 
         [TestCase(3)]

@@ -29,6 +29,9 @@ The ranked mode. Everyone runs the same course for 120 seconds; the coins collec
 3. Earlier accepted result.
 4. Player identifier.
 
+Jumping, raising the hands instead ([guide](AI_MOTION_GUIDE.md#jumping-without-leaving-the-floor)) and the
+keyboard have separate boards.
+
 The arcade score (`coins x 10 + whole metres x 2 + best combo x 50`) is shown but never ranks.
 
 ## Pauses

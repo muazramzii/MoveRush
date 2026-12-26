@@ -18,6 +18,7 @@ namespace MoveRush.Motion
         private readonly NeutralStance neutral;
         private readonly LaneDetector lanes;
         private readonly JumpDetector jumps;
+        private readonly HandsDetector hands;
         private readonly CrouchDetector crouches;
         private readonly MarchDetector march;
         private readonly OneEuroFilter side;
@@ -44,6 +45,7 @@ namespace MoveRush.Motion
             neutral = new NeutralStance(settings);
             lanes = new LaneDetector(settings, baseline.SideSway);
             jumps = new JumpDetector(settings, baseline.HeightSway);
+            hands = new HandsDetector(settings);
             crouches = new CrouchDetector(settings, baseline.HeightSway);
             march = new MarchDetector(settings, baseline.LegSway);
             side = NewFilter();
@@ -53,6 +55,9 @@ namespace MoveRush.Motion
             feetRise = NewFilter();
             legLead = NewFilter();
         }
+
+        /// <summary>How the player asks for a jump.</summary>
+        public JumpStyle Jump { get; set; }
 
         /// <summary>How far the camera can be trusted.</summary>
         public TrackingState Tracking => tracking.State;
@@ -85,6 +90,7 @@ namespace MoveRush.Motion
             neutral.Reset();
             lanes.Reset();
             jumps.Reset();
+            hands.Reset();
             crouches.Reset();
             march.Reset();
             ResetFilters();
@@ -160,15 +166,16 @@ namespace MoveRush.Motion
             if (legs)
             {
                 march.Update(body.LegLead, body.Lean, frame.Time, seconds);
-                if (!crouches.IsHeld && jumps.Update(body, rise.Speed, frame.Time))
-                {
-                    crouches.Interrupt();
-                    return MotionGesture.Jump;
-                }
             }
             else
             {
                 march.Advance(frame.Time, seconds);
+            }
+
+            if (HasJumped(frame, body, legs))
+            {
+                crouches.Interrupt();
+                return MotionGesture.Jump;
             }
 
             if (!jumps.IsGrounded || !legs)
@@ -183,6 +190,15 @@ namespace MoveRush.Motion
             MotionGesture lane = lanes.Update(body.Side, frame.Time);
             FollowDrift(body, bodySeconds);
             return lane;
+        }
+
+        // Both ways are always followed: a hop that does not count still ends with a landing, and
+        // hands that are already up when their turn comes have to go down first.
+        private bool HasJumped(PoseFrame frame, in BodySignals body, bool legs)
+        {
+            bool raised = hands.Update(frame, baseline.Posture.Torso);
+            bool hopped = legs && !crouches.IsHeld && jumps.Update(body, rise.Speed, frame.Time);
+            return Jump == JumpStyle.Hop ? hopped : raised && !crouches.IsHeld;
         }
 
         // Nobody finds the exact spot of the calibration again. The place where the player stands

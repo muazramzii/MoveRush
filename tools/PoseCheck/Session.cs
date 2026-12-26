@@ -30,7 +30,8 @@ namespace MoveRush.Tools.PoseCheck
         private readonly int height;
         private int index;
 
-        public Session(NetworkProcess networks, SyntheticPlayer player, float noise)
+        public Session(
+            NetworkProcess networks, SyntheticPlayer player, float noise, JumpStyle jump = JumpStyle.Hop)
         {
             this.networks = networks;
             this.player = player;
@@ -42,6 +43,8 @@ namespace MoveRush.Tools.PoseCheck
             networks.Tell("camera", width, height, player.CameraOnItsSide ? 1 : 0, view.Mirrored ? 1 : 0, noise);
             Seen = new Track(new MotionFlow(new MotionSettings()));
             Drawn = new Track(new MotionFlow(new MotionSettings()));
+            Seen.Flow.ChooseJump(jump);
+            Drawn.Flow.ChooseJump(jump);
         }
 
         /// <summary>Somebody else in the room.</summary>

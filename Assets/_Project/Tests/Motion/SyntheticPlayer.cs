@@ -18,6 +18,9 @@ namespace MoveRush.Tests.Motion
         private const float KneeHeight = -0.19f;
         private const float FootHeight = -0.4f;
 
+        // From the shoulder to the wrist, in torso lengths.
+        private const float Arm = 1.08f;
+
         private readonly Random random;
 
         public SyntheticPlayer(int seed = 1234)
@@ -37,6 +40,12 @@ namespace MoveRush.Tests.Motion
 
         public Func<double, (float Left, float Right)> Legs { get; set; } = _ => (0f, 0f);
 
+        /// <summary>How far each arm is raised: 0 hangs down, 0.5 is level, 1 points straight up.</summary>
+        public Func<double, (float Left, float Right)> Arms { get; set; } = _ => (0f, 0f);
+
+        /// <summary>1 raises the arms sideways, 0 in front of the body.</summary>
+        public float ArmsAside { get; set; } = 1f;
+
         public Func<double, float> Bounce { get; set; } = _ => 0f;
 
         /// <summary>Share of the bounce that lifts both feet. Zero is marching, not jogging.</summary>
@@ -45,6 +54,8 @@ namespace MoveRush.Tests.Motion
         public Func<double, bool> Hidden { get; set; } = _ => false;
 
         public Func<double, bool> LegsHidden { get; set; } = _ => false;
+
+        public Func<double, bool> HandsHidden { get; set; } = _ => false;
 
         /// <summary>How sure the pose model is about knees and ankles.</summary>
         public float LegConfidence { get; set; } = 0.9f;
@@ -137,6 +148,20 @@ namespace MoveRush.Tests.Motion
             Put(frame, BodyPoint.RightKnee, 0.05f, KneeHeight, walk, knees + rightLeg, legs);
             Put(frame, BodyPoint.LeftAnkle, -0.05f, FootHeight, walk, feet + leftLeg, legs);
             Put(frame, BodyPoint.RightAnkle, 0.05f, FootHeight, walk, feet + rightLeg, legs);
+
+            (float leftArm, float rightArm) = Arms(time);
+            float hands = HandsHidden(time) ? 0.1f : upper;
+            (float leftOut, float leftUp) = Reach(leftArm);
+            (float rightOut, float rightUp) = Reach(rightArm);
+            float shoulders = hips - Bow(time);
+            Put(frame, BodyPoint.LeftWrist, -0.09f, HipHeight + Torso, walk + lean - leftOut, shoulders + leftUp, hands);
+            Put(frame, BodyPoint.RightWrist, 0.09f, HipHeight + Torso, walk + lean + rightOut, shoulders + rightUp, hands);
+        }
+
+        private (float Out, float Up) Reach(float raised)
+        {
+            double angle = Math.PI * raised;
+            return (0.14f + (ArmsAside * 1.05f * (float)Math.Sin(angle)), -Arm * (float)Math.Cos(angle));
         }
 
         private static double Smooth(double x)

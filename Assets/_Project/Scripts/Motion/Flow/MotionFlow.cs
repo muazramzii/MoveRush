@@ -10,11 +10,11 @@ namespace MoveRush.Motion.Flow
     {
         private readonly MotionSettings settings;
         private readonly PracticeLog practice = new PracticeLog();
+        private readonly StartTimer timer = new StartTimer();
 
         private MotionInterpreter interpreter;
         private string device;
         private bool paused;
-        private double countdownEnds;
 
         /// <summary>Starts without a camera.</summary>
         /// <param name="settings">Thresholds and times.</param>
@@ -36,11 +36,14 @@ namespace MoveRush.Motion.Flow
         /// <summary>The calibration, with its progress and with what the player has to change.</summary>
         public PlayerSearch Search { get; }
 
+        /// <summary>How the player asks for a jump.</summary>
+        public JumpStyle Jump { get; private set; }
+
         /// <summary>Movements shown in practice so far.</summary>
         public PracticeMoves Practised => practice.Moves;
 
         /// <summary>Seconds until the run goes on. It only means something during the countdown.</summary>
-        public float Countdown { get; private set; }
+        public float Countdown => timer.Left;
 
         /// <summary>True from the first countdown to the end of the run, also while it is interrupted.</summary>
         public bool IsInRun { get; private set; }
@@ -93,6 +96,20 @@ namespace MoveRush.Motion.Flow
                 interpreter = null;
                 Enter(MotionStage.Searching);
             }
+        }
+
+        /// <summary>Changes how to ask for a jump. Only a practice in progress asks for the new way.</summary>
+        /// <param name="style">Way that counts from now on.</param>
+        /// <returns>False during a run, because its result belongs on one board.</returns>
+        public bool ChooseJump(JumpStyle style)
+        {
+            if (!IsInRun && style != Jump)
+            {
+                Jump = style;
+                practice.Forget(PracticeMoves.Jump);
+            }
+
+            return style == Jump;
         }
 
         /// <summary>Leaves the practice at any time.</summary>
@@ -181,11 +198,11 @@ namespace MoveRush.Motion.Flow
                 return MotionGesture.None;
             }
 
+            interpreter.Jump = Jump;
             MotionGesture gesture = interpreter.Process(frame, now);
             if (Stage == MotionStage.Practice)
             {
-                practice.Add(gesture, interpreter.IsMarching);
-                if (practice.IsOver)
+                if (practice.Add(gesture, interpreter.IsMarching))
                 {
                     EndPractice();
                 }
@@ -254,9 +271,9 @@ namespace MoveRush.Motion.Flow
             {
                 Return(now);
             }
-            else if (Stage == MotionStage.Countdown)
+            else if (Stage == MotionStage.Countdown && timer.IsOver(now))
             {
-                CountDown(now);
+                Enter(interpreter.IsReady ? MotionStage.Running : MotionStage.Returning);
             }
         }
 
@@ -276,18 +293,8 @@ namespace MoveRush.Motion.Flow
         private void BeginCountdown(double now)
         {
             interpreter.Rearm();
-            countdownEnds = now + settings.countdown;
-            Countdown = settings.countdown;
+            timer.Start(now, settings.countdown);
             Enter(MotionStage.Countdown);
-        }
-
-        private void CountDown(double now)
-        {
-            Countdown = (float)Math.Max(countdownEnds - now, 0);
-            if (Countdown <= 0f)
-            {
-                Enter(interpreter.IsReady ? MotionStage.Running : MotionStage.Returning);
-            }
         }
 
         private void Enter(MotionStage stage)

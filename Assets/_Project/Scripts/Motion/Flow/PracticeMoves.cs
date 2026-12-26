@@ -15,7 +15,7 @@ namespace MoveRush.Motion.Flow
         /// <summary>One lane to the right.</summary>
         Right = 2,
 
-        /// <summary>A jump.</summary>
+        /// <summary>A jump, in the way that the player chose.</summary>
         Jump = 4,
 
         /// <summary>A crouch.</summary>

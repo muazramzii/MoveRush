@@ -26,7 +26,7 @@ spot, lean to change lanes, jump, crouch, and collect more coins than everyone e
 | --- | --- | --- |
 | Run | Automatic | March on the spot |
 | Change lane | `A` / `D` or arrow keys | Lean or step to the side |
-| Jump | `Space`, `W` or up | Small jump |
+| Jump | `Space`, `W` or up | Small jump, or raise both hands to the head |
 | Slide | `S` or down | Partial crouch |
 
 Camera pictures and poses stay on the computer. They are not stored and not sent.

@@ -22,6 +22,8 @@ opened in the Unity editor. Each entry links the pull request with the details.
   that records its trace ([#14](https://github.com/muazramzii/MoveRush/pull/14)).
 - Reading the output of the BlazePose networks, and a tool that checks it with a drawn figure
   ([#18](https://github.com/muazramzii/MoveRush/pull/18)).
+- Raising both hands instead of jumping, chosen by the player before a run
+  ([#23](https://github.com/muazramzii/MoveRush/pull/23)).
 
 ### Fixed
 

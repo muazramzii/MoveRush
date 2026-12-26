@@ -78,6 +78,14 @@ namespace MoveRush.Tools.PoseCheck
                     return InFront(networks, 0.7f, time => (time - 10) * 1.5, stops: false);
                 case "in-the-way":
                     return InFront(networks, 1.2f, time => Math.Min((time - 9) * 2.5, Math.Max(0, (time - 14) * 2.5)));
+                case "raised-hands":
+                    return RaisedHands(networks, new SyntheticPlayer(), 1f, 0.5);
+                case "raised-hands-far":
+                    return RaisedHands(networks, new SyntheticPlayer { Scale = 0.6f, ArmsAside = 0f }, 0.65f, 0.05);
+                case "raised-hands-close":
+                    return RaisedHands(networks, new SyntheticPlayer { Scale = 1.15f }, 1f, 0.3);
+                case "waving":
+                    return EachGesture(networks, new SyntheticPlayer { Arms = Raise(1f, 0.3, 8, 10, 14, 15.5) }, NormalNoise);
                 case "normal":
                     return EachGesture(networks, new SyntheticPlayer(), NormalNoise);
                 case "mirrored":
@@ -117,6 +125,22 @@ namespace MoveRush.Tools.PoseCheck
                 && Reported(session, EachOnce.Append(MotionGesture.Left))
                 && session.Seen.Stages.Contains(MotionStage.Lost)
                 && session.Seen.Flow.Stage == MotionStage.Running);
+        }
+
+        // The hands replace the jump. One hop in between may not count.
+        private static (Session, bool) RaisedHands(
+            NetworkProcess networks, SyntheticPlayer player, float reach, double hold)
+        {
+            player.March(3, 100, 120, 0.35f, 0.04f);
+            player.Lean = Sum(SyntheticPlayer.Pulse(9, 0.3, 0.6f), SyntheticPlayer.Pulse(10.5, 0.3, -0.6f));
+            player.Arms = Raise(reach, hold, 12.5, 14.5);
+            player.Squat = SyntheticPlayer.Pulse(16.5, 0.4, 0.6f);
+            player.Hop = Jumps(18.5);
+            var session = new Session(networks, player, NormalNoise, JumpStyle.RaisedHands);
+            return (session, StartWithoutPractice(session, 20) && Reported(session, new[]
+            {
+                MotionGesture.Right, MotionGesture.Left, MotionGesture.Jump, MotionGesture.Jump, MotionGesture.Crouch
+            }));
         }
 
         private static (Session, bool) EachGesture(NetworkProcess networks, SyntheticPlayer player, float noise, bool marches = true)
@@ -209,6 +233,13 @@ namespace MoveRush.Tools.PoseCheck
 
         private static Func<double, float> Sum(params Func<double, float>[] parts) =>
             time => parts.Sum(part => part(time));
+
+        private static Func<double, (float, float)> Raise(float reach, double hold, params double[] times)
+        {
+            Func<double, float> raise = Sum(
+                times.Select(time => SyntheticPlayer.Pulse(time, hold, reach, 0.35)).ToArray());
+            return time => (raise(time), raise(time));
+        }
 
         private static Func<double, (float, float)> Jumps(params double[] times)
         {

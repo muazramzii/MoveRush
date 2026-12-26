@@ -12,7 +12,7 @@ namespace MoveRush.Motion
         /// <summary>A lean or step to the player's right.</summary>
         Right = 2,
 
-        /// <summary>Both feet left the floor.</summary>
+        /// <summary>A jump, or the movement that the player chose instead of it.</summary>
         Jump = 3,
 
         /// <summary>The body was lowered and stayed low.</summary>

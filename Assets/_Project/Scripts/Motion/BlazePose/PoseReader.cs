@@ -19,7 +19,7 @@ namespace MoveRush.Motion.BlazePose
         private const int TopPoint = 34;
 
         // Points of the network in the order of BodyPoint: left and right take turns.
-        private static readonly int[] BodyPoints = { 11, 12, 23, 24, 25, 26, 27, 28 };
+        private static readonly int[] BodyPoints = { 11, 12, 23, 24, 25, 26, 27, 28, 15, 16 };
 
         /// <summary>Converts the points that the game needs.</summary>
         /// <param name="points">Output of the network.</param>

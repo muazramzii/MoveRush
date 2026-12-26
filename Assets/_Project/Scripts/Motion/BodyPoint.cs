@@ -28,6 +28,12 @@ namespace MoveRush.Motion
         LeftAnkle = 6,
 
         /// <summary>The player's right ankle.</summary>
-        RightAnkle = 7
+        RightAnkle = 7,
+
+        /// <summary>The player's left wrist.</summary>
+        LeftWrist = 8,
+
+        /// <summary>The player's right wrist.</summary>
+        RightWrist = 9
     }
 }

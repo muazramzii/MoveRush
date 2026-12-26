@@ -1,3 +1,4 @@
+using System;
 using MoveRush.Motion;
 using MoveRush.Motion.Flow;
 using MoveRush.Simulation.CoinSprint;
@@ -14,16 +15,27 @@ namespace MoveRush.Tests.Motion
         private const uint Seed = 20270104;
 
         [Test]
-        public void MarchingThroughACourseGivesTheCoinsThatAReplayCounts()
+        public void MarchingThroughACourseGivesTheCoinsThatAReplayCounts([Values] JumpStyle style)
         {
             var player = new SyntheticPlayer();
-            FlowSession camera = new FlowSession(player).Start();
+            var camera = new FlowSession(player);
+            camera.Flow.ChooseJump(style);
+            camera.Start();
             var game = new CoinSprintSession(Seed);
             double start = camera.Now;
             player.March(start, start + 200, 130, 0.3f, 0.05f);
             player.Lean = time => SyntheticPlayer.Pulse(start + 12, 0.3, 0.6f)(time)
                 + SyntheticPlayer.Pulse(start + 30, 0.3, -0.6f)(time);
-            player.Hop = SyntheticPlayer.Jump(start + 20, 0.4f);
+            if (style == JumpStyle.Hop)
+            {
+                player.Hop = SyntheticPlayer.Jump(start + 20, 0.4f);
+            }
+            else
+            {
+                Func<double, float> raise = SyntheticPlayer.Pulse(start + 20, 0.2, 0.7f, 0.35);
+                player.Arms = time => (raise(time), raise(time));
+            }
+
             player.Squat = SyntheticPlayer.Pulse(start + 25, 0.4, 0.6f);
             player.Hidden = time => time > start + 40 && time < start + 43;
             Connect(camera, game);
