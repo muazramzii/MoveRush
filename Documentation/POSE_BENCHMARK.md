@@ -61,9 +61,22 @@ camera, 32 leans, jumps and squats in mixed order through the real model.
 | --- | --- |
 | 25 to 30 poses a second | 30 |
 | 60 pictures a second | 16.6 ms p50, 18.3 ms p99 |
-| Below 100 ms from input to screen, p95 | 35 ms from the camera picture to the drawn answer. **The camera itself and the display are not in it.** They usually add several pictures and could not be measured here |
+| Below 100 ms from input to screen, p95 | 38 ms from the camera picture to the drawn answer. **The camera itself and the display are not in it.** They usually add several pictures and could not be measured here |
 | At least 95% of the movements | 32 of 32, none added |
 
-From the start of a movement to its recognition 271 ms pass (p50). Most of it is the body: a lean needs time to become
+From the start of a movement to its recognition 294 ms pass (p50). Most of it is the body: a lean needs time to become
 a lean.
 
+### A quarter of an hour
+
+`node e2e/run.mjs longSession` played 84 runs in 15 minutes and looked at the numbers ten times.
+
+| | First look | Last look | Worst |
+| --- | --- | --- | --- |
+| Poses a second | 30 | 29.5 | 29.5 |
+| Camera picture to drawn answer, p95 | 38 ms | 53 ms | 53 ms |
+| Pictures, p99 | 17.9 ms | 17.9 ms | 18.5 ms |
+| Memory of the page | 13 MB | 24 MB | 24 MB, between 13 and 24 all the time |
+| Shapes and textures on the graphics card | 25 and 4 | 25 and 4 | 25 and 4 |
+
+Unit tests and other work ran on the same computer meanwhile.
