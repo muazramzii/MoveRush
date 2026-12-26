@@ -34,6 +34,7 @@ namespace MoveRush.Gameplay.Run
         private IPlayerService player;
         private IInputProvider input;
         private float gameOverTime;
+        private bool isRunDue;
 
         /// <summary>Collects the run systems before the first state change can arrive.</summary>
         private void Awake()
@@ -41,7 +42,7 @@ namespace MoveRush.Gameplay.Run
             CollectSystems();
         }
 
-        /// <summary>Subscribes to the flow and starts the run if the state is already gameplay.</summary>
+        /// <summary>Subscribes to the flow and notes whether the state is already gameplay.</summary>
         private void Start()
         {
             ServiceLocator.TryGet(out gameState);
@@ -62,7 +63,13 @@ namespace MoveRush.Gameplay.Run
                 input.CommandIssued += OnCommandIssued;
             }
 
-            if (gameState.CurrentState == GameState.Gameplay)
+            isRunDue = gameState.CurrentState == GameState.Gameplay;
+        }
+
+        /// <summary>Begins a run that was due when the scene started, now that every system has started.</summary>
+        private void Update()
+        {
+            if (isRunDue)
             {
                 BeginRun();
             }
@@ -129,6 +136,7 @@ namespace MoveRush.Gameplay.Run
         /// <summary>Resets every system and hands control back to the player.</summary>
         private void BeginRun()
         {
+            isRunDue = false;
             uint seed = repeatTrack ? repeatedSeed : (uint)Guid.NewGuid().GetHashCode();
             for (int i = 0; i < systems.Count; i++)
             {
