@@ -24,13 +24,16 @@ namespace MoveRush.Motion.Detection
             Reset();
         }
 
+        /// <summary>Side of the latest request until the body is back: minus one is left, one right.</summary>
+        public int Side { get; private set; }
+
         /// <summary>True while the body is in the middle and ready for the next request.</summary>
-        public bool IsNeutral { get; private set; }
+        public bool IsNeutral => Side == 0;
 
         /// <summary>Starts again in the middle.</summary>
         public void Reset()
         {
-            IsNeutral = true;
+            Side = 0;
             lastRequest = double.NegativeInfinity;
         }
 
@@ -41,7 +44,7 @@ namespace MoveRush.Motion.Detection
         {
             if (!IsNeutral)
             {
-                IsNeutral = Math.Abs(side) <= exit;
+                Side = Math.Abs(side) <= exit ? 0 : Side;
                 return MotionGesture.None;
             }
 
@@ -50,9 +53,9 @@ namespace MoveRush.Motion.Detection
                 return MotionGesture.None;
             }
 
-            IsNeutral = false;
+            Side = Math.Sign(side);
             lastRequest = time;
-            return side > 0f ? MotionGesture.Right : MotionGesture.Left;
+            return Side > 0 ? MotionGesture.Right : MotionGesture.Left;
         }
     }
 }
