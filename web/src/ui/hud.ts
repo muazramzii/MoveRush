@@ -3,7 +3,7 @@ import type { Game } from '../game/game';
 import type { PoseTracker } from '../pose/tracker';
 import { Command } from '../sim/rules';
 import type { Session } from '../sim/session';
-import { button, el } from './dom';
+import { button, el, replay } from './dom';
 import { clock } from './result-screen';
 import type { Strings } from './strings';
 
@@ -115,11 +115,4 @@ export class Hud {
     cue.hidden = false;
     replay(cue, 'fresh');
   }
-}
-
-/** Starts a short animation again from the beginning. */
-function replay(element: HTMLElement, name: string): void {
-  element.classList.remove(name);
-  element.getBoundingClientRect();
-  element.classList.add(name);
 }
