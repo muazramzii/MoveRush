@@ -9,8 +9,10 @@ const video = $('video');
 // Pairs of joints of the pose: shoulders, hips, knees, ankles, wrists, left before right.
 const BONES = [[0, 1], [2, 3], [0, 2], [1, 3], [2, 4], [4, 6], [3, 5], [5, 7], [0, 8], [1, 9]];
 
-let socket, state = {}, before = {}, sent = 0, isPlaying = false, asked = false, rate = { time: 0, poses: 0, value: 0 };
+let socket, state = {}, before = {}, isPlaying = false, asked = false, rate = { time: 0, poses: 0, value: 0 };
 let sound = null, isLoud = true, slow = 0;
+// True from "play again" until the game stops reporting the finished run.
+let isOver = false;
 // With fewer than 15 poses a second, quick movements are easily missed.
 const SLOW = 65;
 
@@ -59,7 +61,6 @@ async function startCamera() {
   document.querySelector('.picture').style.aspectRatio = `${picture.width} / ${picture.height}`;
   const isMirrored = $('mirrored').checked;
   video.classList.toggle('flipped', !isMirrored);
-  sent = 0;
   choose();
   tell(`camera ${picture.width} ${picture.height} ${isMirrored ? 'mirrored' : 'plain'}`);
   play();
@@ -69,11 +70,10 @@ async function startCamera() {
 function look() {
   if (!video.srcObject) return;
   video.requestVideoFrameCallback(look);
-  // One picture is with the networks and one waits. More would only be older.
-  if (sent - (state.body?.seen ?? 0) >= 2 || !state.body) return;
+  // Pictures that wait here would only be older.
+  if (socket.bufferedAmount > 0) return;
   lens.drawImage(video, 0, 0, picture.width, picture.height);
   socket.send(lens.getImageData(0, 0, picture.width, picture.height).data);
-  sent++;
 }
 
 function stopCamera() {
@@ -239,6 +239,7 @@ function pause() {
 }
 
 function follow(message) {
+  if (isOver && message.run?.done) message.run = null; else isOver = false;
   before = state;
   state = message;
   if (!isPlaying && !asked && !message.camera) {
@@ -271,7 +272,7 @@ document.addEventListener('visibilitychange', () => {
 
 $('camera').onclick = startCamera;
 $('keyboard').onclick = () => { tell('keyboard'); play(); };
-$('again').onclick = () => { tell(state.body ? 'again' : 'keyboard'); state = { ...state, run: null }; play(); };
+$('again').onclick = () => { tell(state.body ? 'again' : 'keyboard'); isOver = true; state = { ...state, run: null }; play(); };
 $('back').onclick = $('leave').onclick = leave;
 $('skip').onclick = event => { tell('skip'); event.currentTarget.blur(); };
 $('measure').onclick = event => { tell('measure'); event.currentTarget.blur(); };
