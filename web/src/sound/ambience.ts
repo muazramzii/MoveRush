@@ -34,10 +34,13 @@ const SECONDS = 24;
 const SEAM = 2;
 const PEAK = 0.5;
 
+/** Every name gives other birds. */
+const seedOf = (name: string) => Array.from(name).reduce((sum, letter) => Math.imul(sum, 31) + letter.charCodeAt(0), 7);
+
 /** The sound of a place. It can be repeated without anybody hearing where it begins. */
 export function ambienceOf(world: WorldId): Channels {
   const place = PLACES[world];
-  const next = randomFrom(world.length * 7919);
+  const next = randomFrom(seedOf(world));
   const channels = [0, 1].map(side => bed(place, side)) as Channels;
   for (const { calls, pitch, syllables } of place.birds) {
     const count = Math.round((calls * SECONDS) / 60);
