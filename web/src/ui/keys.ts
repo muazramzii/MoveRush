@@ -17,6 +17,7 @@ const KEYS: Partial<Record<string, Command>> = {
 /** Steers the runner during a run and moves between the buttons at any other time. */
 export function listenToKeys(game: Game, screen: HTMLElement, toggleHitboxes: () => void): void {
   window.addEventListener('keydown', event => {
+    if (event.ctrlKey || event.altKey || event.metaKey) return;
     const { code } = event;
     if (code === 'KeyH') toggleHitboxes();
     if (code === 'Escape' || code === 'KeyP') {
