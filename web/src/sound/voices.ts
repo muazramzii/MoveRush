@@ -3,12 +3,35 @@ import type { Bus, Mixer } from './mixer';
 import type { Studio } from './studio';
 
 interface Manner {
+  /** Share of the usual loudness of the sound. */
   readonly gain?: number;
   /** Speed of the sound. Twice as fast is an octave higher. */
   readonly rate?: number;
   /** From -1 on the left to 1 on the right. */
   readonly side?: number;
 }
+
+/** How loud each sound is next to the others. What happens often is softer than what happens once. */
+const BALANCE: Readonly<Record<CueName, number>> = {
+  focus: 0.5,
+  confirm: 1,
+  cancel: 1,
+  ready: 0.6,
+  gesture: 0.6,
+  count: 0.8,
+  go: 1,
+  lost: 0.7,
+  found: 0.6,
+  coin: 0.42,
+  swish: 0.5,
+  duck: 0.5,
+  jump: 0.45,
+  land: 0.5,
+  hit: 1,
+  over: 0.7,
+  finish: 0.7,
+  record: 0.7
+};
 
 /** As many short sounds may be heard at once on a bus. */
 const MOST = 8;
@@ -44,7 +67,7 @@ export class Voices {
     const voice = this.voices[this.next]!;
     this.next = (this.next + 1) % MOST;
     voice.source?.stop();
-    voice.gain.gain.value = gain;
+    voice.gain.gain.value = gain * BALANCE[name];
     voice.pan.pan.value = side;
     const source = new AudioBufferSourceNode(this.mixer.context, { buffer, playbackRate: rate });
     source.connect(voice.gain);

@@ -31,7 +31,7 @@ sacred music or recording was used, and the melodies were composed from scratch.
 | Run, from 300 m | Everything | |
 | Pause, or the camera has lost the player | None. The run goes on later with the bar that would have come next | Place |
 | Crash | Fades within a tenth of a second | The hit, everything else makes room |
-| Result | After the closing notes the home song, softly | A longer ending for a new record |
+| Result | After the closing notes the home song, softly | One ending after a hit, another at the finish, and a longer one for a new record |
 
 The music gets fuller where the runner gets faster. It says nothing about the player's own pace or body. New parts only
 begin with a new bar.
