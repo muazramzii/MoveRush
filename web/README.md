@@ -46,6 +46,19 @@ the track is deep. After a new or changed world take its picture for the card wi
 `npm run preview -- --port 4173` and `npm run pictures`. What was made and by whom stands in the
 [asset register](../Documentation/assets/ASSET_REGISTER.md).
 
+## A way to play
+
+`sim/modes.ts` describes each way to play with a set of rules: how long it lasts, how fast the runner is, how crowded
+the course is, and which rows come first. `Course` and `Run` are the same for all of them.
+
+- `ranked` has the numbers of [COIN_SPRINT_RULES.md](../Documentation/COIN_SPRINT_RULES.md). C# and the server count
+  with them too, so a change there needs a new ruleset version. 40 stored runs hold them in place.
+- `quick` is endless. The course grows ahead of the runner. Every kind of obstacle is first seen beside the route, then
+  on it with a way around. While the camera reads too slowly, the runner slows down.
+- `training` brings a movement that went wrong back once at the end. `game/cue.ts` decides when to say what.
+
+`tests/modes.test.ts` runs through dozens of courses of every kind without a hit, and checks the time between two rows.
+
 ## A runner
 
 `characters/cast.ts` describes who can run: clothes, hair, what is on the back, height. `body.ts` and `head.ts` turn a

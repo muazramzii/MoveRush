@@ -37,7 +37,14 @@ or sent.**
 | Duck | Squat for as long as the gate lasts | Hold down or `S` |
 | Pause | Leave the picture | `Esc` or `P` |
 
-The first hit ends the run. Settings has the sensitivity, a switch for mirrored cameras, and less movement on the
+| Way to play | Ends with |
+| --- | --- |
+| Endless | The first hit. It begins gently, one movement at a time, and gets faster little by little |
+| 60 or 120 seconds | The first hit or the time |
+| Training | Twelve obstacles, with words that say what to do. A hit does not end it and nothing is counted |
+| Challenge of the week | The first hit or two minutes. Everybody has the same course, and the server counts again |
+
+Settings has the sensitivity, a switch for mirrored cameras, and less movement on the
 screen.
 
 ## What exists
@@ -55,7 +62,7 @@ screen.
 | Keyboard runner in Unity ([details](PHASE2.md)) | Written, never run | Type check only |
 | Eight Malaysian worlds, from rice fields to a river in Sarawak ([how they are made](web/README.md#a-world)) | Played, measured at 60 pictures a second in 1080p | CI for layout and course, by hand for looks and speed |
 | Original music and sounds in the browser ([how they are made](Documentation/SOUND.md)) | Measured, not judged by ear | CI |
-| More ways to play: endless run, timed runs, training | Not started | — |
+| Endless, timed and training runs ([rules](web/README.md#a-way-to-play)) | Every course tested to be passable, training played by a drawn figure that follows the words | CI |
 
 ## Open it in Unity
 
