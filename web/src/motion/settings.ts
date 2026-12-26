@@ -1,0 +1,64 @@
+export type Sensitivity = 'gentle' | 'normal' | 'firm';
+export type JumpStyle = 'hop' | 'hands';
+export type LaneStyle = 'lean' | 'position';
+
+/**
+ * Every threshold of the recognition. Lengths are shares of the player's upper body, times are seconds.
+ * The numbers were measured in AI_MOTION_GUIDE.md, first in C#.
+ */
+export function motionSettings(sensitivity: Sensitivity = 'normal') {
+  const scale = sensitivity === 'gentle' ? 0.8 : sensitivity === 'firm' ? 1.25 : 1;
+  return {
+    calibrationTime: 1.5,
+    calibrationPoses: 20,
+    countdown: 3,
+    torsoConfidence: 0.5,
+    legConfidence: 0.4,
+    handConfidence: 0.5,
+    /** Feet below the picture are guessed with up to 0.77, visible ones have 0.87 and more. */
+    calibrationFeet: 0.8,
+    lostAfter: 0.5,
+    foundAfter: 0.3,
+    /** Whatever is older than this is not played any more. */
+    oldestPose: 0.25,
+    neutralHold: 0.4,
+    neutralAverage: 1,
+    neutralPatience: 5,
+    laneEnter: 0.35 * scale,
+    laneExit: 0.18 * scale,
+    laneRest: 0.15,
+    zoneWidth: scale,
+    zoneEnter: 0.6 * scale,
+    zoneExit: 0.4 * scale,
+    zoneRest: 0.2,
+    jumpRise: 0.16 * scale,
+    jumpFeet: 0.08 * scale,
+    jumpSpeed: 1.4,
+    handsUp: 0.2 * scale,
+    handsDown: -0.1,
+    landing: 0.35,
+    crouchEnter: 0.35 * scale,
+    crouchExit: 0.18 * scale,
+    crouchHold: 0.07,
+    stepLead: 0.06 * scale,
+    leanLead: 0.15,
+    shortestStep: 0.18,
+    longestStep: 1.1,
+    longestPause: 1.5,
+    standingStill: 1,
+    firstStepPace: 0.4,
+    easyCadence: 80,
+    fullCadence: 150,
+    paceGain: 3,
+    paceLoss: 2,
+    driftTime: 4,
+    driftLimit: 0.6,
+    restCutoff: 4,
+    speedCutoff: 4
+  };
+}
+export type MotionSettings = ReturnType<typeof motionSettings>;
+
+/** Raises a threshold for a restless picture, but never so far that the movement becomes hard. */
+export const aboveSway = (threshold: number, sway: number, most = 1.4) =>
+  Math.min(Math.max(threshold, sway * 5), threshold * most);
