@@ -67,6 +67,9 @@ namespace MoveRush.Motion.Flow
         /// <summary>True while the player marches in practice or in a run.</summary>
         public bool IsMarching => IsControlling && interpreter.IsMarching;
 
+        /// <summary>True from the moment the player ducks until they stand again.</summary>
+        public bool IsCrouching => IsControlling && interpreter.IsCrouching;
+
         /// <summary>True when <see cref="StartRun"/> will be accepted.</summary>
         public bool CanStart => Stage == MotionStage.Ready && interpreter.IsReady;
 

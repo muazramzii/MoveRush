@@ -101,6 +101,19 @@ namespace MoveRush.Motion.Detection
             }
         }
 
+        /// <summary>
+        /// Keeps a runner going who was bridged into a crouch. Stopping under a gate because the
+        /// player stays low would punish exactly what the gate asks for.
+        /// </summary>
+        /// <param name="time">Time of the pose in seconds.</param>
+        public void Hold(double time)
+        {
+            if (isBridged && IsActive)
+            {
+                lastStep = time;
+            }
+        }
+
         /// <summary>Lets the pace run out while the legs cannot be seen.</summary>
         /// <param name="time">Current time.</param>
         /// <param name="seconds">Time since the previous call.</param>

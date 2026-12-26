@@ -51,7 +51,7 @@ namespace MoveRush.Tests.Motion
             player.Stand(5, 100);
             MotionSession session = Play(player, move).Until(12);
             Assert.That(session.Seen.Count, Is.EqualTo(1));
-            Assert.That(session.Paces.Where(item => item.Time > 7.5).Max(item => item.Pace), Is.Zero);
+            Assert.That(session.Paces.Where(item => item.Time > end + 2.1).Max(item => item.Pace), Is.Zero);
             Assert.That(session.Paces.Last(item => item.Pace > 0f).Time, Is.GreaterThan(end - 0.5));
         }
 
