@@ -89,6 +89,14 @@ namespace MoveRush.Tools.PoseCheck
                     return Interrupted(networks, JumpStyle.Hop);
                 case "interrupted-hands":
                     return Interrupted(networks, JumpStyle.RaisedHands);
+                case "by-position":
+                    return ByPosition(networks, new SyntheticPlayer());
+                case "by-position-mirrored":
+                    return ByPosition(networks, new SyntheticPlayer { PictureMirrored = true });
+                case "by-position-far":
+                    return ByPosition(networks, new SyntheticPlayer { Scale = 0.6f });
+                case "by-position-on-its-side":
+                    return ByPosition(networks, new SyntheticPlayer { CameraOnItsSide = true, Scale = 0.6f });
                 case "waving":
                     return EachGesture(networks, new SyntheticPlayer { Arms = Raise(1f, 0.3, 8, 10, 14, 15.5) }, NormalNoise);
                 case "normal":
@@ -178,6 +186,26 @@ namespace MoveRush.Tools.PoseCheck
                     MotionGesture.Jump, MotionGesture.Crouch, MotionGesture.Jump, MotionGesture.Crouch
                 })
                 && session.Seen.Paces.Skip(FirstSecond).Min() > 0f);
+        }
+
+        // The place decides about the lane. The player jumps on the right, crouches on the left, and goes
+        // from there straight to the other side. Leaning in the middle may not count.
+        private static (Session, bool) ByPosition(NetworkProcess networks, SyntheticPlayer player)
+        {
+            player.March(3, 100, 120, 0.35f, 0.04f);
+            player.Walk = Sum(
+                SyntheticPlayer.Pulse(9, 2.6, 1f, 0.4),
+                SyntheticPlayer.Pulse(15, 2.6, -1f, 0.4),
+                SyntheticPlayer.Pulse(18, 20, 1f, 0.4));
+            player.Hop = SyntheticPlayer.Jumps(0.5f, 10.7);
+            player.Lean = SyntheticPlayer.Pulse(13.2, 0.4, 0.6f);
+            player.Squat = SyntheticPlayer.Pulse(16.4, 0.4, 0.6f);
+            var session = new Session(networks, player, NormalNoise, lanes: LaneStyle.Position);
+            return (session, StartWithoutPractice(session, 20.5) && Reported(session, new[]
+            {
+                MotionGesture.Right, MotionGesture.Jump, MotionGesture.Left, MotionGesture.Left,
+                MotionGesture.Crouch, MotionGesture.Right, MotionGesture.Right
+            }));
         }
 
         private static (Session, bool) EachGesture(NetworkProcess networks, SyntheticPlayer player, float noise, bool marches = true)
