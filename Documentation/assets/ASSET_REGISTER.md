@@ -11,8 +11,9 @@ so nobody else may reuse them until then.
 | What | Path | How it was made |
 | --- | --- | --- |
 | Ari, Nia and Rafi, their clothes and movements | `web/src/view/characters/`, `web/src/view/runner.ts`, `web/src/view/poses.ts` | Shapes and movements written in code |
-| Obstacles and coins | `web/src/view/obstacles.ts`, `web/src/view/course-view.ts`, `web/src/view/shapes.ts` | Shapes written in code |
-| Plants, houses, railway and village things | `web/src/view/worlds/kit/` | Shapes written in code |
+| Obstacles and coins | `web/src/view/obstacles.ts`, `web/src/view/obstacle-blocks.ts`, `web/src/view/obstacle-parts.ts`, `web/src/view/course-view.ts`, `web/src/view/shapes.ts` | Shapes written in code |
+| Plants, houses, streets, boats, trains and towers | `web/src/view/worlds/kit/` | Shapes written in code. No building, bridge, mountain or vehicle copies a real one |
+| Shop signs, painted walls, kites and patterns | `web/src/view/worlds/kit/letters.ts`, `town.ts`, `coast.ts`, `forest.ts` | Drawn in code for this game: plain words, waves, leaves, diamonds. No brand, existing mural or pattern of a community |
 | Worlds, their colours and layouts | `web/src/view/worlds/` | Written for this game. The places are invented and only inspired by the states they name |
 | Track surface, sky, clouds, water | `web/src/view/worlds/track.ts`, `web/src/view/sky-dome.ts`, `web/src/view/worlds/sky.ts`, `web/src/view/worlds/water.ts` | Drawn by the program when a world opens |
 | Pictures of the worlds | `web/public/worlds/` | Photographed in the running game with `npm run pictures` |
