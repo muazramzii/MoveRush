@@ -387,7 +387,6 @@ export async function training({ open, out, isWithoutCard }) {
   await press(page, 'Latihan');
   await stage(page, 'practice');
   assert.equal(await place(), 'kampung');
-  await press(page, 'Kalibrasi semula');
   await page.evaluate(() => window.moverush.goHome());
   assert.equal(await place(), 'metro', 'the menu shows the chosen world again');
   await press(page, 'Latihan');
