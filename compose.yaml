@@ -56,6 +56,8 @@ services:
     restart: unless-stopped
     read_only: true
     cap_drop: [ALL]
+    environment:
+      API_URL: http://api:8000
     ports:
       - "127.0.0.1:${MOVERUSH_WEB_PORT:-5180}:8080"
     mem_limit: 256m

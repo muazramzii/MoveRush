@@ -96,6 +96,43 @@ def test_refresh_rotates_and_reuse_ends_the_session(account: Account) -> None:
     assert account.client.get("/api/v1/me", headers=headers).status_code == 401
 
 
+@pytest.fixture
+def browser(client: TestClient) -> TestClient:
+    """The page of the game: cookies over a safe connection, and the header of its own requests."""
+    client.base_url = client.base_url.copy_with(scheme="https")
+    client.headers["X-Token-Store"] = "cookie"
+    return client
+
+
+def test_a_browser_gets_the_long_lived_token_only_as_a_cookie(browser: TestClient) -> None:
+    response = register(browser)
+    assert response.json()["refresh_token"] is None
+    cookie = response.headers["set-cookie"].lower()
+    for part in ("httponly", "secure", "samesite=strict", "path=/api/v1/auth;"):
+        assert part in cookie
+    first = browser.cookies["moverush_session"]
+    assert first not in response.text
+
+    renewed = browser.post("/api/v1/auth/refresh", json={})
+    assert renewed.status_code == 200
+    assert renewed.json()["refresh_token"] is None
+    assert browser.cookies["moverush_session"] != first
+
+    headers = {"Authorization": f"Bearer {renewed.json()['access_token']}"}
+    assert browser.post("/api/v1/auth/logout", headers=headers).status_code == 204
+    assert "moverush_session" not in browser.cookies
+
+
+def test_a_cookie_alone_does_not_renew_a_session(browser: TestClient) -> None:
+    register(browser)
+    del browser.headers["X-Token-Store"]
+    # This is what another site could make the browser send.
+    response = browser.post("/api/v1/auth/refresh", json={})
+    assert (response.status_code, code(response)) == (401, "invalid_refresh_token")
+    browser.headers["X-Token-Store"] = "cookie"
+    assert browser.post("/api/v1/auth/refresh", json={}).status_code == 200
+
+
 def test_sign_out_revokes_both_tokens(account: Account) -> None:
     assert account.post("/auth/logout").status_code == 204
     assert account.get("/me").status_code == 401

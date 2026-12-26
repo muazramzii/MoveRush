@@ -12,6 +12,7 @@ export interface Wishes {
   readonly start: () => void;
   readonly keyboard: () => void;
   readonly settings: () => void;
+  readonly challenge: () => void;
   readonly home: () => void;
   readonly go: () => void;
   readonly skipPractice: () => void;
@@ -31,6 +32,8 @@ export interface Result {
   readonly obstacle: Hazard;
   readonly isRecord: boolean;
   readonly hasCamera: boolean;
+  /** What became of the run on the server, for a run of the challenge. */
+  readonly note: HTMLElement | null;
 }
 
 const HITS: Partial<Record<Hazard, 'hitBlock' | 'hitLow' | 'hitHigh'>> = {
@@ -62,6 +65,7 @@ export function homeScreen(t: Strings, wishes: Wishes, best: Best | null): HTMLE
       { class: 'invite' },
       best ? el('p', { class: 'record' }, el('b', {}, String(best.coins)), ` ${t.coins}`) : null,
       button(t.start, wishes.start, 'main'),
+      button(t.online.challenge, wishes.challenge),
       button(t.keyboard, wishes.keyboard),
       el('p', { class: 'small' }, t.privacy)
     )
@@ -204,6 +208,7 @@ export function resultScreen(t: Strings, wishes: Wishes, result: Result): HTMLEl
     el('p', { class: 'total' }, el('b', {}, String(result.coins)), el('span', {}, t.coins)),
     result.isRecord ? el('p', { class: 'badge' }, t.best) : null,
     hint ? el('p', { class: 'advice' }, t[hint]) : null,
+    result.note,
     el(
       'dl',
       {},
@@ -212,6 +217,7 @@ export function resultScreen(t: Strings, wishes: Wishes, result: Result): HTMLEl
       fact(t.time, clock(result.seconds))
     ),
     button(t.again, wishes.again, 'main'),
+    result.note ? button(t.online.challenge, wishes.challenge) : null,
     result.hasCamera ? el('p', { class: 'small hands' }, el('i', { class: 'hold' }), t.handsAgain) : null,
     button(t.home, wishes.home, 'plain')
   );

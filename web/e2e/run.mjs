@@ -1,4 +1,5 @@
 // Browser tests in the installed Chrome. Usage: node e2e/run.mjs [name ...] [--cpu]
+// The tests of ranked runs need a game server: its address in API_URL, or in PAGE_URL that of a page that has one.
 import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
@@ -11,9 +12,9 @@ const isWithoutCard = process.argv.includes('--cpu');
 const out = here('./out/');
 mkdirSync(out, { recursive: true });
 
-const server = await preview({ root: here('..'), logLevel: 'error', preview: { port: 0, strictPort: false, host: '127.0.0.1' } });
-const { port } = server.httpServer.address();
-const address = `http://127.0.0.1:${port}/`;
+const hasServer = Boolean(process.env.API_URL ?? process.env.PAGE_URL);
+const server = process.env.PAGE_URL ? null : await preview({ root: here('..'), logLevel: 'error', preview: { port: 0, strictPort: false, host: '127.0.0.1' } });
+const address = process.env.PAGE_URL ?? `http://127.0.0.1:${server.httpServer.address().port}/`;
 
 const browser = await chromium.launch({
   channel: process.env.CHROME_CHANNEL ?? 'chrome',
@@ -42,9 +43,17 @@ const stateOf = page =>
     .evaluate(() => {
       const { game, diagnostics } = window.moverush;
       const { stage, issue, progress } = game.flow;
-      return JSON.stringify({ phase: game.phase, stage, issue, progress, ...diagnostics.numbers(performance.now() / 1000) });
+      const text = document.getElementById('screen').innerText.replaceAll('\n', ' | ');
+      return JSON.stringify({ text, phase: game.phase, stage, issue, progress, ...diagnostics.numbers(performance.now() / 1000) });
     })
     .catch(() => 'the page is gone');
+
+/** A test that hangs would say nothing at all. The long session has its own end. */
+const LONGEST = 240_000;
+const tooLate = name =>
+  new Promise((_, reject) => {
+    if (name !== 'longSession') setTimeout(() => reject(new Error(`no end after ${LONGEST / 1000} s`)), LONGEST).unref();
+  });
 
 async function run(name) {
   const started = Date.now();
@@ -55,7 +64,7 @@ async function run(name) {
     return page;
   };
   try {
-    const note = await scenarios[name]({ open: openHere, out, address, isWithoutCard });
+    const note = await Promise.race([scenarios[name]({ open: openHere, out, address, isWithoutCard }), tooLate(name)]);
     console.log(`passed  ${name} (${((Date.now() - started) / 1000).toFixed(1)} s)${note ? `\n${note}` : ''}`);
     return true;
   } catch (error) {
@@ -65,7 +74,7 @@ async function run(name) {
   }
 }
 
-const chosen = names.length > 0 ? names : Object.keys(scenarios).filter(name => name !== 'longSession');
+const chosen = names.length > 0 ? names : Object.keys(scenarios).filter(name => name !== 'longSession' && (hasServer || !name.startsWith('ranked')));
 // Whatever measures time has the computer for itself, and without a graphics card everything does.
 const isAlone = name => isWithoutCard || name.startsWith('measure');
 // More pages at once would starve each other of the graphics card, and then the game rightly calls the computer slow.
@@ -79,6 +88,6 @@ await Promise.all(
 );
 for (const name of chosen.filter(isAlone)) results.push(await run(name));
 await browser.close();
-await server.close();
+await server?.close();
 console.log(`${results.filter(Boolean).length} of ${results.length} passed`);
 process.exit(results.every(Boolean) ? 0 : 1);

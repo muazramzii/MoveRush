@@ -16,7 +16,7 @@ const SLOW_SECONDS = 3;
 export class Presenter {
   private hud!: Hud;
   private setup!: SetupScreen;
-  private t!: Strings;
+  t!: Strings;
   private readonly preview: Preview;
   private shown = '';
   private slowSince = 0;
@@ -75,7 +75,8 @@ export class Presenter {
     this.hud.showCount(String(left));
   }
 
-  changePhase(phase: Game['phase'], before: Game['phase'], store: Store): void {
+  /** The note tells what became of a run of the challenge. */
+  changePhase(phase: Game['phase'], before: Game['phase'], store: Store, note: HTMLElement | null): void {
     document.body.dataset.phase = phase;
     if (phase === 'playing') {
       this.showRun();
@@ -83,7 +84,7 @@ export class Presenter {
     } else if (phase === 'paused') {
       this.show('paused', this.hud.root, pauseScreen(this.t, this.wishes, this.game.input === 'camera'));
     } else if (phase === 'result') {
-      this.showResult(store);
+      this.showResult(store, note);
     }
   }
 
@@ -100,11 +101,11 @@ export class Presenter {
     if (phase === 'result') this.root.querySelector<HTMLElement>('.hold')?.style.setProperty('--held', game.confirm.progress.toFixed(2));
   }
 
-  private show(name: string, ...content: HTMLElement[]): void {
+  show(name: string, ...content: HTMLElement[]): void {
     this.shown = name;
     document.body.dataset.screen = name.split(' ')[0];
     this.root.replaceChildren(...content, this.diagnostics);
-    if (name !== 'run') content.at(-1)?.querySelector<HTMLElement>('.main')?.focus();
+    if (name !== 'run') content.at(-1)?.querySelector<HTMLElement>('input, .main')?.focus();
   }
 
   private showSetup(): void {
@@ -119,11 +120,11 @@ export class Presenter {
     this.show('run', this.hud.root);
   }
 
-  private showResult(store: Store): void {
+  private showResult(store: Store, note: HTMLElement | null): void {
     const { t, game } = this;
     const { run, secondsLeft } = game.session!;
     const { coins, score, obstacle } = run;
-    const result = { coins, score, obstacle, metres: run.mm / 1000, seconds: RUN_SECONDS - secondsLeft, isRecord: store.finish(coins, score), hasCamera: game.input === 'camera' };
+    const result = { coins, score, obstacle, metres: run.mm / 1000, seconds: RUN_SECONDS - secondsLeft, isRecord: store.finish(coins, score), hasCamera: game.input === 'camera', note };
     this.show('result', resultScreen(t, this.wishes, result));
     this.spoken.textContent = `${run.isCrashed ? t.overTitle : t.doneTitle} ${coins} ${t.coins}`;
   }

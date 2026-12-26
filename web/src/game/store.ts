@@ -97,3 +97,12 @@ export class Store {
     }
   }
 }
+
+/** Reading the storage itself fails when the player has blocked it. */
+export function safeStorage(): Storage | null {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}

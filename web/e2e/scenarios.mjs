@@ -162,6 +162,151 @@ export async function privacy({ open, address }) {
   assert.equal(await page.evaluate(() => document.getElementById('camera').srcObject), null, 'the camera is switched off');
 }
 
+/** Steers through the first rows as a player would, then lets go. */
+const steer = (page, rows) =>
+  page.evaluate(most => {
+    const { game } = window.moverush;
+    const key = (code, type = 'keydown') => window.dispatchEvent(new KeyboardEvent(type, { code }));
+    let isDown = false;
+    window.clearInterval(window.pilot);
+    window.pilot = window.setInterval(() => {
+      const run = game.session?.run;
+      const row = run?.course.rows[run.cleared];
+      if (!row || game.phase !== 'playing' || run.cleared >= most) return;
+      const metres = (row.mm - run.mm) / 1000;
+      if (metres < 5.2 && run.targetLane !== row.guide) key(row.guide < run.targetLane ? 'ArrowLeft' : 'ArrowRight');
+      if (row.hazards[row.guide] === 2 && metres < 1.4 && metres > 0.4 && !run.isAirborne) key('ArrowUp');
+      const wantsDown = row.hazards[row.guide] === 3 && metres < 2.2;
+      if (wantsDown !== isDown) key('ArrowDown', wantsDown ? 'keydown' : 'keyup');
+      isDown = wantsDown;
+    }, 16);
+  }, rows);
+
+const note = (page, text) => page.locator('.notice', { hasText: text }).waitFor({ timeout: 15000 });
+
+const PASSWORD = 'kuda-betul-bateri';
+/** The course changes every week, so any run may turn out to be the best one. */
+const COUNTED = /Diterima|Larian terbaik anda/;
+
+async function openRegister(page) {
+  const name = `Ujian ${Math.floor(Math.random() * 1e9)}`;
+  await press(page, 'Cabaran minggu ini');
+  await press(page, 'Log masuk untuk berlari');
+  await press(page, 'Daftar akaun');
+  await page.getByLabel('Nama pengguna').fill(name.toLowerCase().replace(' ', '_'));
+  await page.getByLabel('Nama di papan markah').fill(name);
+  return name;
+}
+
+async function sendForm(page, password) {
+  await page.getByLabel('Kata laluan').fill(password);
+  await page.locator('form button').click();
+}
+
+async function removeAccount(page) {
+  await press(page, 'Padam akaun');
+  await sendForm(page, PASSWORD);
+  await page.getByRole('button', { name: 'Log masuk untuk berlari' }).waitFor();
+}
+
+/** A ranked run in front of the camera hands in the commands of the run and nothing about the body. */
+export async function rankedCamera({ open }) {
+  const page = await open({ hasCamera: true });
+  const name = await openRegister(page);
+  await sendForm(page, PASSWORD);
+  await page.getByText(`Bermain sebagai ${name}`).waitFor();
+  const sent = [];
+  page.on('request', request => request.method() !== 'GET' && sent.push([new URL(request.url()).pathname, request.postDataJSON()]));
+  await press(page, 'Lari dengan kamera');
+  await stage(page, 'practice');
+  await press(page, 'Langkau latihan');
+  await press(page, 'Mula');
+  await phase(page, 'playing');
+  await move(page, 'right');
+  await phase(page, 'result', 60000);
+  await note(page, COUNTED);
+  const [[start, wish], [finish, run], ...more] = sent;
+  assert.deepEqual([start, wish.division, more], ['/api/v1/runs/start', 'motion', []]);
+  assert.match(finish, /^\/api\/v1\/runs\/[\w-]+\/finish$/);
+  assert.deepEqual(Object.keys(run).sort(), ['client_coins', 'events', 'ruleset_version', 'ticket']);
+  for (const event of run.events) assert.deepEqual(Object.keys(event).sort(), ['kind', 'seq', 'tick']);
+  await press(page, 'Cabaran minggu ini');
+  await removeAccount(page);
+  assert.deepEqual(page.problems, []);
+}
+
+/** An account, runs with and without a connection, the board, and the end of the account. */
+export async function rankedRuns({ open, out }) {
+  const page = await open();
+  const name = await openRegister(page);
+  await page.screenshot({ path: `${out}register.png` });
+  await sendForm(page, 'pendek');
+  await note(page, 'Semak kata laluan');
+  await sendForm(page, PASSWORD);
+  await page.getByText(`Bermain sebagai ${name}`).waitFor();
+  assert.ok(!(await page.evaluate(() => JSON.stringify(localStorage) + document.cookie)).includes('ey'), 'no token for scripts');
+
+  await steer(page, 5);
+  await press(page, 'Lari dengan papan kekunci');
+  await phase(page, 'result', 60000);
+  await note(page, 'Larian terbaik anda minggu ini');
+  await page.screenshot({ path: `${out}ranked.png` });
+  const coins = () => page.evaluate(() => window.moverush.game.session.run.coins);
+  const seed = () => page.evaluate(() => window.moverush.challenge.ticket.seed);
+  const [firstCoins, firstSeed] = [await coins(), await seed()];
+
+  await steer(page, 3);
+  await press(page, 'Main lagi');
+  await phase(page, 'playing');
+  assert.equal(await seed(), firstSeed, 'the same course for every attempt');
+  await page.context().setOffline(true);
+  await phase(page, 'result', 60000);
+  await note(page, 'Tiada sambungan');
+  await page.context().setOffline(false);
+  await note(page, COUNTED);
+  const best = Math.max(firstCoins, await coins());
+
+  await page.reload();
+  await press(page, 'Cabaran minggu ini');
+  await page.getByText(`Bermain sebagai ${name}`).waitFor();
+  await page.getByRole('button', { name: 'Papan kekunci', exact: true }).click();
+  const row = page.getByRole('row', { name });
+  await row.waitFor();
+  assert.match(await row.innerText(), new RegExp(`\\D${best}$`));
+  await page.screenshot({ path: `${out}board.png` });
+
+  await press(page, 'Padam akaun');
+  await sendForm(page, 'salah-sama-sekali');
+  await note(page, 'salah');
+  await sendForm(page, PASSWORD);
+  await page.getByRole('button', { name: 'Log masuk untuk berlari' }).waitFor();
+  await page.getByRole('button', { name: 'Papan kekunci', exact: true }).click();
+  await page.waitForTimeout(500);
+  assert.equal(await row.count(), 0, 'nothing is left on the board');
+}
+
+/** Without a server the challenge says so, and a normal run still works. */
+export async function noServer({ open }) {
+  const page = await open();
+  await page.route('**/api/v1/**', route => route.fulfill({ status: 502, contentType: 'text/plain', body: 'The game server does not answer' }));
+  await press(page, 'Cabaran minggu ini');
+  await page.getByText('Papan markah tidak dapat dicapai').waitFor();
+  await press(page, 'Menu utama');
+  await press(page, 'Main dengan papan kekunci');
+  await phase(page, 'playing');
+}
+
+/** A full board, with the longest names and the own place below it. */
+async function pretendServer(page) {
+  const entry = rank => ({ rank, display_name: 'Pelari Paling Pantas'.slice(0, 21 - rank) + 'W'.repeat(rank - 1), coins: 1234 - rank * 17 });
+  const answers = {
+    '/auth/login': { access_token: 'x', refresh_token: null, expires_in: 900, player_id: 'p', display_name: 'Pelari Paling Pantas' },
+    '/leaderboards': { items: Array.from({ length: 10 }, (_, index) => entry(index + 1)) },
+    '/leaderboards/me': { me: { rank: 1384, display_name: 'Pelari Paling Pantas', coins: 7 } }
+  };
+  await page.route('**/api/v1/**', route => route.fulfill({ json: answers[new URL(route.request().url()).pathname.replace('/api/v1', '')] }));
+}
+
 /** Every button can be reached on a phone, a laptop and a television. */
 async function sizes({ open, out }, ...all) {
   for (const [width, height] of all) {
@@ -173,7 +318,7 @@ async function sizes({ open, out }, ...all) {
         [...document.querySelectorAll('button')]
           .filter(item => {
             const box = item.getBoundingClientRect();
-            const scrolls = item.closest('.choices, .panel, .setup');
+            const scrolls = item.closest('.choices, .panel, .setup, .challenge');
             return box.left < 0 || box.right > innerWidth + 1 || (!scrolls && (box.top < 0 || box.bottom > innerHeight + 1));
           })
           .map(item => item.textContent)
@@ -181,6 +326,18 @@ async function sizes({ open, out }, ...all) {
       assert.deepEqual(outside, [], `${name} at ${width}x${height}`);
     };
     await check('home');
+    await pretendServer(page);
+    await press(page, 'Cabaran minggu ini');
+    await press(page, 'Log masuk untuk berlari');
+    await press(page, 'Daftar akaun');
+    await check('register');
+    await page.locator('.other button').click();
+    await page.getByLabel('Nama pengguna').fill('pelari');
+    await page.getByLabel('Kata laluan').fill('rahsia');
+    await page.keyboard.press('Enter');
+    await page.getByRole('row', { name: '1384' }).waitFor();
+    await check('challenge');
+    await press(page, 'Menu utama');
     await press(page, 'Tetapan');
     await page.getByRole('heading', { name: 'Tetapan' }).waitFor();
     await check('settings');

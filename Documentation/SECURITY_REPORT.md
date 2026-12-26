@@ -32,17 +32,29 @@ be treated as friendly competition, not as proof.
 `security` in CI scans the full history for secrets, the locked packages for known vulnerabilities
 and the image for serious findings that have a fix.
 
+## Accounts in the browser game
+
+| Promise | How it is kept | Checked by |
+| --- | --- | --- |
+| A script in the page cannot read the long-lived token | The refresh token is only in an `HttpOnly`, `Secure`, `SameSite=Strict` cookie for `/api/v1/auth`. The access token is only in memory | Server tests, and a browser test that looks for tokens in the storage |
+| Another site cannot use the cookie | `SameSite=Strict`, and the server only looks at it when the game sends the header `X-Token-Store` | Server test |
+| The way to the server reaches nothing else | The page's server passes on `/api/v1/` to one fixed address, four methods and a short list of headers | Unit tests with a pretended server |
+| A ranked run sends no pose | It hands in its ticket, the commands with their ticks and the counted coins | Browser test on the content |
+| A guest is not known to the server | Without a sign-in only the public board is asked for, and only on its page | Browser test |
+
 ## Camera in the browser game
 
 | Promise | How it is kept | Checked by |
 | --- | --- | --- |
 | The camera starts only after a click and the browser's own question | The game asks nowhere else | Browser test with a refused, missing and busy camera |
 | Pictures and poses stay in the page | The page has no code that sends them, and its content policy blocks every other server | Browser test: no request at all during a run |
-| Nothing is recorded | Each picture is closed once the model has read it. The browser keeps the settings and the own record, nothing else | Browser test on the stored names |
+| Nothing is recorded | Each picture is closed once the model has read it. The browser keeps the settings, the own record, whether somebody was signed in, and ranked runs that still wait for the server | Browser test on the stored names |
 | The camera is off outside a game | The main menu ends the stream | Browser test |
 
 ## Known limits
 
+- Behind the page's server all players share one address and so one limit for sign-ins. That suits a
+  household. A public server needs the reverse proxy below.
 - Rate limits are per process and per address. They slow abuse down; they do not stop a botnet.
 - Accounts have no recovery path.
 - Display names are checked for characters and reserved words, not for insults. There is no report

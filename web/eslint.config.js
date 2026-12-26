@@ -25,7 +25,7 @@ export default ts.config(
     files: ['e2e/scenarios.mjs', 'e2e/run.mjs', 'e2e/drawn-camera.js'],
     languageOptions: {
       globals: Object.fromEntries(
-        ['window', 'document', 'localStorage', 'performance', 'navigator', 'innerWidth', 'innerHeight', 'Event', 'DOMException'].map(name => [name, 'readonly'])
+        ['window', 'document', 'localStorage', 'performance', 'navigator', 'innerWidth', 'innerHeight', 'Event', 'KeyboardEvent', 'DOMException'].map(name => [name, 'readonly'])
       )
     }
   }
