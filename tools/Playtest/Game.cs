@@ -2,6 +2,7 @@ using System;
 using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
+using System.Threading.Tasks;
 using MoveRush.Motion;
 using MoveRush.Motion.Flow;
 using MoveRush.Simulation.CoinSprint;
@@ -101,10 +102,11 @@ namespace MoveRush.Tools.Playtest
                 }
             }
 
-            // Not inside the lock, because the networks may just be waiting for it with a pose.
-            if (before != eyes)
+            // Not inside the lock, because the networks may just be waiting for it with a pose. Ending
+            // them takes seconds, and the next command should not wait for that.
+            if (before != null && before != eyes)
             {
-                before?.Dispose();
+                Task.Run(before.Dispose);
             }
         }
 
@@ -132,7 +134,7 @@ namespace MoveRush.Tools.Playtest
                     flow.EndRun();
                 }
 
-                return new { body = eyes == null ? null : Body(now), run = Run(now), camera = networks.Length == 3 };
+                return new { now, body = eyes == null ? null : Body(now), run = Run(now), camera = networks.Length == 3 };
             }
         }
 
@@ -261,7 +263,6 @@ namespace MoveRush.Tools.Playtest
             points = now - lastPose < 0.3 ? points.ToArray() : null,
             gestures = gestures.ToArray(),
             poses,
-            seen = eyes.Seen,
             milliseconds = Math.Round(eyes.Milliseconds, 1),
             problem = eyes.Problem
         };
