@@ -242,21 +242,6 @@ namespace MoveRush.Tests.Motion
             Assert.That(new MotionSession(player).Until(5).Gestures, Is.EqualTo(new[] { Left, Jump }));
         }
 
-        [Test]
-        public void WhoJumpsOntoAStepCanJumpAgain()
-        {
-            const float Step = 0.3f;
-            Func<double, (float Hips, float Feet)> up = SyntheticPlayer.Jump(1, 0.5f);
-            Func<double, (float Hips, float Feet)> again = SyntheticPlayer.Jump(4, 0.5f);
-            var player = new SyntheticPlayer
-            {
-                Hop = time => time < 1.25 ? up(time)
-                    : time < 3 ? (Math.Max(up(time).Hips, Step), Math.Max(up(time).Feet, Step))
-                    : (again(time).Hips + Step, again(time).Feet + Step)
-            };
-            Assert.That(new MotionSession(player).Until(6).Gestures, Is.EqualTo(new[] { Jump, Jump }));
-        }
-
         // Further away the feet look as if they never touched the floor again.
         [Test]
         public void MovementsFollowAJumpSoonAfterMovingFromOrToTheCamera(

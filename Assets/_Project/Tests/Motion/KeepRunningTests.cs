@@ -112,6 +112,21 @@ namespace MoveRush.Tests.Motion
             Assert.That(session.Paces.Max(item => item.Pace), Is.Zero);
         }
 
+        [Test]
+        public void WhoJumpsOntoAStepCanRunThere()
+        {
+            const float Step = 0.3f;
+            Func<double, (float Hips, float Feet)> up = SyntheticPlayer.Jump(1, 0.5f);
+            var player = new SyntheticPlayer();
+            player.Hop = time => time < 1.25
+                ? up(time)
+                : (Math.Max(up(time).Hips, Step), Math.Max(up(time).Feet, Step));
+            player.March(3, 100, 130, 0.3f, 0.04f);
+            MotionSession session = Play(player, Move.Hop).Until(8);
+            Assert.That(session.Seen.Count, Is.EqualTo(1));
+            Assert.That(session.Paces.Where(item => item.Time > 4).Min(item => item.Pace), Is.GreaterThan(0.35f));
+        }
+
         // Further away the feet look as if they were off the floor all the time.
         [Test]
         public void WhoMovesFromOrToTheCameraKeepsRunning([Values(0.9f, 0.95f, 1.05f, 1.1f)] float size)
