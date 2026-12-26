@@ -52,14 +52,16 @@
 
 /* A loudspeaker, with a line through it while the sound is off */
 
-.mute {
+.mute,
+.full {
   display: inline-flex;
   gap: 0.5em;
   align-items: center;
   justify-content: center;
 }
 
-.mute::before {
+.mute::before,
+.full::before {
   --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M3 9.5h4L12 5v14l-5-4.5H3z' fill='%23000' stroke-linejoin='round'/%3E%3Cpath d='M16 9a4.2 4.2 0 0 1 0 6M18.8 6.2a8.2 8.2 0 0 1 0 11.6'/%3E%3C/svg%3E");
   flex: none;
   width: 1.25em;
@@ -69,18 +71,44 @@
   content: '';
 }
 
+.full::before {
+  --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5'/%3E%3C/svg%3E");
+}
+
+:fullscreen .full::before {
+  --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5'/%3E%3C/svg%3E");
+}
+
+:root:not(:fullscreen) .full .leave,
+:fullscreen .full .enter {
+  display: none;
+}
+
 .mute[data-muted='true']::before {
   --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M3 9.5h4L12 5v14l-5-4.5H3z' fill='%23000' stroke-linejoin='round'/%3E%3Cpath d='M16 9.5l5 5M21 9.5l-5 5'/%3E%3C/svg%3E");
 }
 
 /* In the corner there is only room for the picture. The words stay for those who hear the page. */
 
-.corner .mute span {
+.corner .mute span,
+.corner .full span {
   position: absolute;
   width: 1px;
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
+}
+
+/* Among the settings it stands alone and has to look like a button. */
+.group .button.full {
+  background: var(--forest);
+}
+
+/* A phone held upright has no room for it there. The settings have the button too. */
+@media (max-width: 480px) {
+  .corner .full {
+    display: none;
+  }
 }
 
 /* Told for a moment, for example when a key has turned the sound off */

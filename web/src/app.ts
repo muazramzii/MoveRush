@@ -10,6 +10,7 @@ import { PoseTracker } from './pose/tracker';
 import { Soundscape } from './sound/soundscape';
 import { Awake } from './ui/awake';
 import { Diagnostics } from './ui/diagnostics';
+import { toggleFullScreen } from './ui/full-screen';
 import { trackingOf } from './ui/hud';
 import { listenToKeys } from './ui/keys';
 import { Presenter } from './ui/presenter';
@@ -102,6 +103,7 @@ export class App {
     this.connect();
     listenToKeys(game, screen, {
       KeyH: () => this.stage.hitboxes.toggle(this.choices.hasDiagnostics),
+      KeyF: () => toggleFullScreen(),
       KeyM: () => this.mute(),
       KeyP: () => this.rest(),
       Escape: () => this.rest()
@@ -130,6 +132,10 @@ export class App {
     game.onEvent = event => this.hear(event);
     window.addEventListener('resize', () => this.stage.resize());
     document.addEventListener('visibilitychange', () => {
+    // Whoever leaves the full screen with Esc wants a break. The browser keeps that key for itself.
+    document.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement) game.pause();
+    });
       if (document.hidden) game.pause();
       else void this.awake.hold();
     });

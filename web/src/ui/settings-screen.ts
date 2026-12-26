@@ -1,6 +1,7 @@
 import type { Choices } from '../game/store';
 import { LOUDEST } from '../sound/mixer';
 import { button, el, optionRow } from './dom';
+import { fullScreenButton } from './full-screen';
 import type { Strings } from './strings';
 
 /** All choices on one page. Each takes effect at once or with the next run, and is kept in the browser. */
@@ -75,6 +76,7 @@ export function settingsScreen(
       ),
       group(
         t.picture,
+        fullScreenButton(t),
         pick(t.quality, 'quality', [
           ['auto', t.auto],
           ['low', t.low],

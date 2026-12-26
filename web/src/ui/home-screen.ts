@@ -3,6 +3,7 @@ import type { Best, Choices } from '../game/store';
 import { OPEN_MODES, type OpenMode } from '../sim/modes';
 import { WORLD_IDS, type WorldId } from '../view/worlds/plan';
 import { button, el, muteButton, optionRow } from './dom';
+import { fullScreenButton } from './full-screen';
 import type { Wishes } from './screens';
 import { stamp } from './stamp';
 import type { Strings } from './strings';
@@ -51,6 +52,7 @@ export function homeScreen(t: Strings, wishes: Wishes, { world, mode, isMuted }:
     el(
       'nav',
       { class: 'corner' },
+      fullScreenButton(t),
       muteButton(isMuted, t.sound, wishes.mute),
       button(t.cast.choose, wishes.runners, 'plain'),
       button(t.settings, wishes.settings, 'plain')
