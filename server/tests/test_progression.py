@@ -6,6 +6,7 @@ import pytest
 from sqlalchemy import Engine, inspect, text
 
 from app.services.progression import level_for
+from app.simulation.coin_sprint import RULESET_VERSION
 from tests.conftest import PASSWORD, Account, FakeClock, together
 from tests.golden import GUIDED, RUNS
 from tests.ranked import finish, play, start, submission, use_seed
@@ -39,15 +40,20 @@ def test_a_run_pays_once(account: Account, engine: Engine, clock: FakeClock) -> 
     assert state["version"] == 1
 
 
-def test_payouts_stop_after_a_few_runs_a_day(
+def test_payouts_stop_at_the_daily_limit(
     account: Account, engine: Engine, clock: FakeClock
 ) -> None:
-    for _ in range(6):
+    earned = STORED.coins // 10
+    assert 4 * earned < 150 < 6 * earned
+    for _ in range(4):
         play(engine, clock, account, STORED)
-    assert progress(account)["wallet_coins"] == 5 * (STORED.coins // 10)
+    assert progress(account)["wallet_coins"] == 4 * earned
+    for _ in range(2):
+        play(engine, clock, account, STORED)
+    assert progress(account)["wallet_coins"] == 150
     clock.advance(days=1)
     play(engine, clock, account, STORED)
-    assert progress(account)["wallet_coins"] == 6 * (STORED.coins // 10)
+    assert progress(account)["wallet_coins"] == 150 + earned
 
 
 def test_unranked_runs_pay_nothing(account: Account, clock: FakeClock) -> None:
@@ -55,7 +61,7 @@ def test_unranked_runs_pay_nothing(account: Account, clock: FakeClock) -> None:
     clock.advance(seconds=121)
     events: list[dict[str, Any]] = [{"seq": 1, "tick": 0, "kind": "pace_start"}]
     events += [{"seq": n, "tick": n * 5, "kind": "jump"} for n in range(2, 12)]
-    body = {"ticket": ticket["ticket"], "ruleset_version": 1, "events": events}
+    body = {"ticket": ticket["ticket"], "ruleset_version": RULESET_VERSION, "events": events}
     assert finish(account, ticket, body).json()["status"] == "unranked"
     assert progress(account)["wallet_coins"] == 0
     assert missions(account)["first_run"]["progress"] == 0

@@ -66,17 +66,17 @@ def reward_run(db: Session, settings: Settings, now: datetime, result: RunResult
     today = day_start(now)
 
     paid_today = db.scalar(
-        select(func.count())
-        .select_from(WalletEntry)
-        .where(
+        select(func.coalesce(func.sum(WalletEntry.delta), 0)).where(
             WalletEntry.player_id == result.player_id,
             WalletEntry.reason == "run",
             WalletEntry.created_at >= today,
         )
     )
-    # Playing on after that is fine and still ranks. It just stops paying, so nobody has to grind.
-    if (paid_today or 0) < settings.rewarded_runs_per_day:
-        earned = result.coins // RUN_COINS_PER_WALLET_COIN
+    # Counted in coins and not in runs, because a run may be over after one obstacle. Playing on
+    # after that is fine and still ranks. It just stops paying, so nobody has to grind.
+    left = settings.rewarded_coins_per_day - int(paid_today or 0)
+    if left > 0:
+        earned = min(result.coins // RUN_COINS_PER_WALLET_COIN, left)
         if earned > 0:
             _pay(db, now, result.player_id, "run", str(result.run_id), earned)
         progress.xp += result.score // SCORE_PER_XP
