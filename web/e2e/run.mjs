@@ -33,7 +33,12 @@ async function open({ hasCamera = false, viewport = isWithoutCard ? { width: 640
   if (hasCamera) await page.addInitScript({ path: here('./drawn-camera.js') });
   await page.goto(address + query);
   // Without a graphics card the picture would take all the time that the game needs.
-  if (!isDrawn) await page.evaluate(() => (window.moverush.stage.draw = () => undefined));
+  if (!isDrawn) {
+    const rest = () => page.evaluate(() => (window.moverush.stage.draw = () => undefined));
+    const reload = page.reload.bind(page);
+    page.reload = async () => (await reload(), rest());
+    await rest();
+  }
   return page;
 }
 

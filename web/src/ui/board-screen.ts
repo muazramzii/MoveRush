@@ -57,7 +57,7 @@ export class BoardScreen {
               button(online.deleteAccount, wishes.deleteAccount, 'plain')
             )
           ]),
-      button(t.home, wishes.home, 'plain')
+      button(t.home, wishes.home, 'plain back')
     );
   }
 

@@ -1,0 +1,101 @@
+/* What is set on a line instead of chosen from a list */
+
+.slide {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 2.4em;
+  gap: 0 max(calc(var(--u) * 20), 12px);
+  align-items: center;
+}
+
+.slide > label {
+  grid-column: 1 / -1;
+  margin-bottom: 0.4em;
+  color: var(--slate);
+  font-size: max(calc(var(--u) * 24), 14px);
+}
+
+.slide > output {
+  font: 600 max(calc(var(--u) * 28), 16px) / 1 var(--text);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.slide > input {
+  --set: 50%;
+  width: 100%;
+  height: max(calc(var(--u) * 64), 44px);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: max(calc(var(--u) * 12), 8px);
+  background: linear-gradient(to right, var(--lime) var(--set), var(--forest) var(--set)) center / 100% max(calc(var(--u) * 12), 8px) no-repeat;
+  appearance: none;
+  cursor: pointer;
+}
+
+.slide > input::-webkit-slider-thumb {
+  width: max(calc(var(--u) * 36), 24px);
+  height: max(calc(var(--u) * 36), 24px);
+  border: 0;
+  border-radius: 50%;
+  background: var(--ivory);
+  appearance: none;
+}
+
+.slide > input::-moz-range-thumb {
+  width: max(calc(var(--u) * 36), 24px);
+  height: max(calc(var(--u) * 36), 24px);
+  border: 0;
+  border-radius: 50%;
+  background: var(--ivory);
+}
+
+/* A loudspeaker, with a line through it while the sound is off */
+
+.mute {
+  display: inline-flex;
+  gap: 0.5em;
+  align-items: center;
+  justify-content: center;
+}
+
+.mute::before {
+  --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M3 9.5h4L12 5v14l-5-4.5H3z' fill='%23000' stroke-linejoin='round'/%3E%3Cpath d='M16 9a4.2 4.2 0 0 1 0 6M18.8 6.2a8.2 8.2 0 0 1 0 11.6'/%3E%3C/svg%3E");
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+  background: currentcolor;
+  mask: var(--shape) center / contain no-repeat;
+  content: '';
+}
+
+.mute[data-muted='true']::before {
+  --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M3 9.5h4L12 5v14l-5-4.5H3z' fill='%23000' stroke-linejoin='round'/%3E%3Cpath d='M16 9.5l5 5M21 9.5l-5 5'/%3E%3C/svg%3E");
+}
+
+/* In the corner there is only room for the picture. The words stay for those who hear the page. */
+
+.corner .mute span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Told for a moment, for example when a key has turned the sound off */
+
+.notice {
+  position: absolute;
+  bottom: var(--safe-y);
+  left: 50%;
+  margin: 0;
+  padding: 0.5em 1em;
+  border-radius: max(calc(var(--u) * 12), 8px);
+  background: var(--ink);
+  color: var(--ivory);
+  font: 600 max(calc(var(--u) * 28), 16px) / 1.2 var(--text);
+  opacity: 0;
+  transform: translateX(-50%);
+  pointer-events: none;
+}

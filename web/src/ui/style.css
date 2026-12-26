@@ -852,13 +852,31 @@ input {
   background: var(--sea);
 }
 
+.settings > header {
+  display: flex;
+  gap: 1em;
+  align-items: center;
+  justify-content: space-between;
+}
+
 .choices {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(calc(var(--u) * 760), 300px)), 1fr));
-  gap: max(calc(var(--u) * 26), 14px) max(calc(var(--u) * 72), 24px);
+  gap: max(calc(var(--u) * 52), 28px);
   align-content: start;
   padding: 6px;
   overflow-y: auto;
+}
+
+.group {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(calc(var(--u) * 760), 300px)), 1fr));
+  gap: max(calc(var(--u) * 26), 14px) max(calc(var(--u) * 72), 24px);
+}
+
+.group > h2 {
+  grid-column: 1 / -1;
+  margin: 0;
+  font: 750 max(calc(var(--u) * 38), 20px) / 1.1 var(--display);
 }
 
 fieldset {

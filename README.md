@@ -5,7 +5,7 @@ spot, lean to change lanes, jump, crouch, and collect more coins than everyone e
 
 ![The runner between two obstacles](Documentation/images/run.jpg)
 
-The game runs in the browser. It is under construction: two of eight Malaysian worlds, three runners, no music yet.
+The game runs in the browser. It is under construction: two of eight Malaysian worlds, three runners, and original music.
 [STATUS.md](Documentation/STATUS.md) says what is proven and what is not.
 
 | | |
@@ -52,7 +52,8 @@ screen.
 | Server with weekly challenge and leaderboards ([Docker](Documentation/DOCKER_DEPLOYMENT.md)) | Tested, runs locally, not public | CI |
 | Keyboard runner in Unity ([details](PHASE2.md)) | Written, never run | Type check only |
 | Two Malaysian worlds, Sawah Sprint and Kampung Express ([how they are made](web/README.md#a-world)) | Played, measured at 60 pictures a second in 1080p | CI for layout and course, by hand for looks and speed |
-| Six more worlds, more characters, music | Not started | — |
+| Original music and sounds in the browser ([how they are made](Documentation/SOUND.md)) | Measured, not judged by ear | CI |
+| Six more worlds | Not started | — |
 
 ## Open it in Unity
 

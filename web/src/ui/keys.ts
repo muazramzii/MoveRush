@@ -14,14 +14,15 @@ const KEYS: Partial<Record<string, Command>> = {
   KeyS: Command.Duck
 };
 
-/** Steers the runner during a run and moves between the buttons at any other time. */
-export function listenToKeys(game: Game, screen: HTMLElement, toggleHitboxes: () => void): void {
+/** Steers the runner during a run and moves between the buttons at any other time. Some keys work everywhere. */
+export function listenToKeys(game: Game, screen: HTMLElement, everywhere: Partial<Record<string, () => void>>): void {
   window.addEventListener('keydown', event => {
     if (event.ctrlKey || event.altKey || event.metaKey) return;
     const { code } = event;
-    // Letters and the arrows to the side belong to somebody who types.
-    if (event.target instanceof HTMLInputElement && code !== 'ArrowUp' && code !== 'ArrowDown') return;
-    if (code === 'KeyH') toggleHitboxes();
+    const field = event.target instanceof HTMLInputElement ? event.target.type : null;
+    // Letters belong to somebody who types, and the arrows to the side to every field.
+    if (field && code !== 'ArrowUp' && code !== 'ArrowDown' && (field !== 'range' || code.startsWith('Arrow'))) return;
+    if (!event.repeat) everywhere[code]?.();
     if (code === 'Escape' || code === 'KeyP') {
       if (game.phase === 'paused') game.resume(performance.now() / 1000);
       else game.pause();

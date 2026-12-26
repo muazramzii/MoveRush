@@ -29,11 +29,14 @@ export class AdaptiveQuality {
   private before = Infinity;
   private isSettled = false;
   private isFixed = false;
+  private chosen: Quality | 'auto' | null = null;
 
   constructor(private readonly apply: (level: Level) => void) {}
 
-  /** Follows the computer, or keeps what the player chose. */
+  /** Follows the computer, or keeps what the player chose. The same choice again changes nothing. */
   choose(quality: Quality | 'auto'): void {
+    if (quality === this.chosen) return;
+    this.chosen = quality;
     if (quality === 'auto') {
       this.restart();
       return;

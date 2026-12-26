@@ -49,7 +49,10 @@ export class Camera {
     return devices.filter(({ kind, label }) => kind === 'videoinput' && label).map(({ deviceId, label }) => ({ id: deviceId, name: label }));
   }
 
-  /** An attempt that was closed in the meantime ends quietly, whatever the browser says about it. */
+  /**
+   * Opens a camera, or any other one when that camera is gone.
+   * An attempt that was closed in the meantime ends quietly, whatever the browser says about it.
+   */
   async open(deviceId = ''): Promise<void> {
     this.close();
     const attempt = this.attempt;
@@ -58,7 +61,9 @@ export class Camera {
     } catch (error) {
       if (attempt !== this.attempt) return;
       this.close();
-      throw error instanceof CameraError ? error : new CameraError((error instanceof Error && PROBLEMS[error.name]) || 'failed');
+      const problem = error instanceof CameraError ? error.problem : ((error instanceof Error && PROBLEMS[error.name]) || 'failed');
+      if (problem !== 'missing' || !deviceId) throw new CameraError(problem);
+      await this.open();
     }
   }
 

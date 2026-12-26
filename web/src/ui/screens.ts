@@ -3,7 +3,7 @@ import { PRACTICE_MOVES, type PracticeMove } from '../motion/flow';
 import type { JumpStyle, LaneStyle } from '../motion/settings';
 import type { CameraProblem } from '../pose/camera';
 import { Hazard } from '../sim/rules';
-import { button, el } from './dom';
+import { button, el, muteButton } from './dom';
 import type { Strings } from './strings';
 
 /** What a player can ask for on the screens. */
@@ -23,6 +23,7 @@ export interface Wishes {
   readonly resume: () => void;
   readonly again: () => void;
   readonly retryCamera: () => void;
+  readonly mute: () => void;
 }
 
 export interface Result {
@@ -87,7 +88,7 @@ export class SetupScreen {
   }
 
   waitFor(text: string): void {
-    this.show('wait', this.t.setupTitle, text, 0, () => [button(this.t.cancel, this.wishes.home, 'plain')]);
+    this.show('wait', this.t.setupTitle, text, 0, () => [button(this.t.cancel, this.wishes.home, 'plain back')]);
   }
 
   problem(problem: CameraProblem | 'model'): void {
@@ -95,14 +96,14 @@ export class SetupScreen {
     this.show(`problem-${problem}`, this.t.camera, text, 0, () => [
       problem === 'model' ? null : button(this.t.retry, this.wishes.retryCamera, 'main'),
       button(this.t.keyboard, this.wishes.keyboard),
-      button(this.t.home, this.wishes.home, 'plain')
+      button(this.t.home, this.wishes.home, 'plain back')
     ]);
   }
 
   place(issue: PlaceIssue | null, progress: number): void {
     const text = issue ? this.t.issues[issue] : this.t.measuring;
     this.show('place', this.t.setupTitle, issue === 'no-body' ? `${this.t.setupHint} ${text}` : text, progress, () => [
-      button(this.t.cancel, this.wishes.home, 'plain')
+      button(this.t.cancel, this.wishes.home, 'plain back')
     ]);
   }
 
@@ -151,7 +152,7 @@ export class SetupScreen {
   }
 }
 
-export function pauseScreen(t: Strings, wishes: Wishes, hasCamera: boolean): HTMLElement {
+export function pauseScreen(t: Strings, wishes: Wishes, hasCamera: boolean, isMuted: boolean): HTMLElement {
   return el(
     'section',
     { class: 'panel', attr: { role: 'dialog', 'aria-label': t.pausedTitle } },
@@ -159,7 +160,8 @@ export function pauseScreen(t: Strings, wishes: Wishes, hasCamera: boolean): HTM
     button(t.resume, wishes.resume, 'main'),
     button(t.restart, wishes.again),
     hasCamera ? button(t.recalibrate, wishes.recalibrate) : null,
-    button(t.home, wishes.home, 'plain')
+    muteButton(isMuted, t.sound, wishes.mute),
+    button(t.home, wishes.home, 'plain back')
   );
 }
 
@@ -170,7 +172,7 @@ export function lostScreen(t: Strings, wishes: Wishes, reason: string): HTMLElem
     el('h1', {}, t.lostTitle),
     el('p', { class: 'advice' }, reason),
     button(t.recalibrate, wishes.recalibrate),
-    button(t.home, wishes.home, 'plain')
+    button(t.home, wishes.home, 'plain back')
   );
 }
 
@@ -195,6 +197,6 @@ export function resultScreen(t: Strings, wishes: Wishes, result: Result): HTMLEl
     button(t.again, wishes.again, 'main'),
     result.note ? button(t.online.challenge, wishes.challenge) : button(t.travel.choose, wishes.worlds),
     result.hasCamera ? el('p', { class: 'small hands' }, el('i', { class: 'hold' }), t.handsAgain) : null,
-    button(t.home, wishes.home, 'plain')
+    button(t.home, wishes.home, 'plain back')
   );
 }

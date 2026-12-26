@@ -50,4 +50,17 @@ describe('picture quality that follows the computer', () => {
     let i = 0;
     expect(watch(() => (++i % 3 ? 900 : 16.7))).toEqual(['medium 1']);
   });
+
+  test('ignores the same choice, so that another setting never disturbs the picture', () => {
+    const seen: Level[] = [];
+    const quality = new AdaptiveQuality(level => seen.push(level));
+    quality.choose('auto');
+    for (let i = 0; i < 300; i++) quality.add(seen.at(-1)!.quality === 'medium' ? 40 : 16.7);
+    const settled = seen.length;
+    quality.choose('auto');
+    expect(seen.length).toBe(settled);
+    quality.choose('high');
+    quality.choose('auto');
+    expect(seen.slice(settled).map(level => level.quality)).toEqual(['high', 'medium']);
+  });
 });

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { speedAt } from '../sim/rules';
 import type { Session } from '../sim/session';
 import { CameraWork, type View } from './camera-work';
-import type { Look } from './characters/cast';
+import { isSame, type Look } from './characters/cast';
 import { CourseView } from './course-view';
 import { Effects } from './effects';
 import { Hitboxes } from './hitboxes';
@@ -104,6 +104,7 @@ export class Stage {
   /** Another runner, or other clothes. Nothing else changes. */
   dress(look: Look): void {
     const before = this.runner;
+    if (isSame(look, before.look)) return;
     this.runner = new Runner(look);
     this.runner.root.visible = before.root.visible;
     this.scene.remove(before.root);

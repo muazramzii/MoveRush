@@ -1,0 +1,84 @@
+import type { WorldId } from '../view/worlds/plan';
+import { randomFrom } from '../view/random';
+import type { Channels } from './mixdown';
+import { Filter, level, noise, RATE, TURN } from './synth';
+
+/** What can be heard in a place while nobody plays music. Each number is a loudness from 0 to 1. */
+interface Place {
+  readonly wind: number;
+  readonly insects: number;
+  /** Calls in a minute, and how high they are in hertz. */
+  readonly birds: readonly { readonly calls: number; readonly pitch: number; readonly syllables: number }[];
+}
+
+const PLACES: Readonly<Record<WorldId, Place>> = {
+  sawah: { wind: 0.5, insects: 0.5, birds: [{ calls: 12, pitch: 3100, syllables: 3 }] },
+  kampung: { wind: 0.3, insects: 0.28, birds: [{ calls: 10, pitch: 2300, syllables: 2 }, { calls: 14, pitch: 3700, syllables: 5 }] }
+};
+
+/** Length of the loop. */
+const SECONDS = 24;
+/** The end runs into the beginning over this time. */
+const SEAM = 2;
+const PEAK = 0.5;
+
+/** The sound of a place. It can be repeated without anybody hearing where it begins. */
+export function ambienceOf(world: WorldId): Channels {
+  const place = PLACES[world];
+  const next = randomFrom(world.length * 7919);
+  const channels = [0, 1].map(side => bed(place, side)) as Channels;
+  for (const { calls, pitch, syllables } of place.birds) {
+    const count = Math.round((calls * SECONDS) / 60);
+    for (let i = 0; i < count; i++) sing(channels, ((i + next() * 0.8) / count) * SECONDS, pitch * (0.92 + next() * 0.16), syllables, next);
+  }
+  return channels.map(channel => level(channel, PEAK)) as Channels;
+}
+
+function bed({ wind, insects }: Place, side: number): Float32Array<ArrayBuffer> {
+  const [air, low, leaves] = [noise(40 + side), new Filter(), new Filter()];
+  const long = new Float32Array((SECONDS + SEAM) * RATE);
+  for (let i = 0; i < long.length; i++) {
+    const time = i / RATE;
+    const hiss = air();
+    // Gusts whose lengths fit into the loop, so that it closes.
+    const gust = 0.6 + 0.25 * Math.sin((time * TURN * 2) / SECONDS + side) + 0.15 * Math.sin((time * TURN * 5) / SECONDS + side * 2);
+    const breeze = low.run(hiss, 260 + 240 * gust).low * 0.9 + leaves.run(hiss, 3400, 0.8).band * 0.07 * gust;
+    long[i] = wind * breeze * gust + insects * chirp(time + side * 0.31, side) * 0.05;
+  }
+  const loop = long.slice(0, SECONDS * RATE);
+  const seam = SEAM * RATE;
+  for (let i = 0; i < seam; i++) {
+    const share = i / seam;
+    loop[i] = long[i]! * Math.sqrt(share) + long[loop.length + i]! * Math.sqrt(1 - share);
+  }
+  return loop;
+}
+
+/** Three quick pulses, then a rest, as crickets do it. */
+function chirp(time: number, side: number): number {
+  const beat = (time * 1.5) % 1;
+  const pulse = (beat * 9) % 1;
+  if (beat > 1 / 3) return 0;
+  return Math.sin(time * TURN * (4350 + side * 260)) * Math.sin(Math.PI * pulse) ** 2;
+}
+
+/** A short call that wraps round the end of the loop. */
+function sing(channels: Channels, start: number, pitch: number, syllables: number, next: () => number): void {
+  const right = 0.2 + next() * 0.6;
+  const loudness = 0.05 + next() * 0.07;
+  let from = start;
+  for (let k = 0; k < syllables; k++) {
+    const seconds = 0.07 + next() * 0.09;
+    const bend = (next() - 0.35) * 0.45;
+    let phase = 0;
+    for (let i = 0; i < seconds * RATE; i++) {
+      const share = i / (seconds * RATE);
+      phase += (pitch * (1 + bend * Math.sin(Math.PI * share))) / RATE;
+      const value = Math.sin(phase * TURN) * Math.sin(Math.PI * share) ** 2 * loudness;
+      const at = (Math.round(from * RATE) + i) % (SECONDS * RATE);
+      channels[0][at]! += value * (1 - right);
+      channels[1][at]! += value * right;
+    }
+    from += seconds + 0.04 + next() * 0.05;
+  }
+}

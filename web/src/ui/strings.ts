@@ -1,4 +1,5 @@
 import { runnerStrings } from './runner-strings';
+import { soundStrings } from './sound-strings';
 import { onlineStrings } from './online-strings';
 import { worldStrings } from './world-strings';
 import type { PlaceIssue } from '../motion/calibrator';
@@ -9,6 +10,7 @@ const ms = {
   online: onlineStrings.ms,
   travel: worldStrings.ms,
   cast: runnerStrings.ms,
+  sound: soundStrings.ms,
   start: 'Mula lari',
   record: 'Rekod anda',
   keyboard: 'Main dengan papan kekunci',
@@ -82,6 +84,8 @@ const ms = {
   diagnostics: 'Tunjuk ukuran teknikal',
   on: 'Ya',
   off: 'Tidak',
+  movement: 'Kamera dan gerakan',
+  picture: 'Gambar',
   nextRun: 'Kepekaan dan cara gerakan berubah pada larian seterusnya.',
   licences: 'Lesen perisian',
   done: 'Selesai',
@@ -122,6 +126,7 @@ const en: Strings = {
   online: onlineStrings.en,
   travel: worldStrings.en,
   cast: runnerStrings.en,
+  sound: soundStrings.en,
   start: 'Start run',
   record: 'Your record',
   keyboard: 'Play with the keyboard',
@@ -195,6 +200,8 @@ const en: Strings = {
   diagnostics: 'Show technical measurements',
   on: 'Yes',
   off: 'No',
+  movement: 'Camera and movement',
+  picture: 'Picture',
   nextRun: 'Sensitivity and movement choices change with the next run.',
   licences: 'Software licences',
   done: 'Done',

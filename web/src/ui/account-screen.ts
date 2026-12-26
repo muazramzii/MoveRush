@@ -76,6 +76,6 @@ export function accountScreen(
       press
     ),
     other ? el('div', { class: 'other' }, el('p', { class: 'small' }, isNew ? online.hasAccount : online.noAccount), button(isNew ? online.signIn : online.register, other)) : null,
-    button(online.back, back, 'plain')
+    button(online.back, back, 'plain back')
   );
 }

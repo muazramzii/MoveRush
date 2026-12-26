@@ -1,6 +1,6 @@
 import type { Best } from '../game/store';
 import { WORLD_IDS, type WorldId } from '../view/worlds/plan';
-import { button, el } from './dom';
+import { button, el, muteButton } from './dom';
 import type { Wishes } from './screens';
 import type { Strings } from './strings';
 
@@ -11,7 +11,7 @@ const record = (label: string, best: Best | null) =>
   best ? el('p', { class: 'record' }, el('i', { class: 'coin' }), el('b', {}, String(best.coins)), el('span', {}, label)) : null;
 
 /** The first screen: the world and the runner on the right, everything to press on the left. */
-export function homeScreen(t: Strings, wishes: Wishes, world: WorldId, best: Best | null): HTMLElement {
+export function homeScreen(t: Strings, wishes: Wishes, world: WorldId, best: Best | null, isMuted: boolean): HTMLElement {
   const { name } = t.travel.worlds[world];
   return el(
     'section',
@@ -31,7 +31,13 @@ export function homeScreen(t: Strings, wishes: Wishes, world: WorldId, best: Bes
         el('p', { class: 'small' }, t.privacy)
       )
     ),
-    el('nav', { class: 'corner' }, button(t.cast.choose, wishes.runners, 'plain'), button(t.settings, wishes.settings, 'plain'))
+    el(
+      'nav',
+      { class: 'corner' },
+      muteButton(isMuted, t.sound, wishes.mute),
+      button(t.cast.choose, wishes.runners, 'plain'),
+      button(t.settings, wishes.settings, 'plain')
+    )
   );
 }
 
@@ -73,7 +79,7 @@ export function worldScreen(t: Strings, wishes: Wishes, chosen: WorldId, bestOf:
       'div',
       { class: 'lead' },
       el('div', { class: 'title' }, name, place, mood, best),
-      el('div', { class: 'doors' }, button(t.travel.runHere, wishes.start, 'main'), button(t.keyboard, wishes.keyboard, 'plain'), button(t.home, wishes.home, 'plain'))
+      el('div', { class: 'doors' }, button(t.travel.runHere, wishes.start, 'main'), button(t.keyboard, wishes.keyboard, 'plain'), button(t.home, wishes.home, 'plain back'))
     ),
     el('ol', { class: 'journey', attr: { 'aria-label': t.travel.choose } }, ...cards.map(({ card }) => el('li', {}, card)))
   );
