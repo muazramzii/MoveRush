@@ -49,7 +49,6 @@ namespace MoveRush.Motion.Detection
             lastChange = double.NegativeInfinity;
             lastLifted = double.NegativeInfinity;
             lastStep = double.NegativeInfinity;
-            isBridged = false;
             IsActive = false;
             Pace = 0f;
         }
