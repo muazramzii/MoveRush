@@ -7,12 +7,20 @@ import type { Stage } from './stage';
 export class Feedback {
   private crashedAt = 0;
 
-  constructor(private readonly stage: Stage) {}
+  constructor(
+    private readonly stage: Stage,
+    /** Where a coin was picked up, in pixels of the page. */
+    private readonly collect: (x: number, y: number) => void
+  ) {}
 
   hear(event: GameEvent, run: Run | undefined, now: number): void {
     const { stage } = this;
     const x = run ? laneX(run.lanePlace) : 0;
-    if (event.type === 'coins') stage.effects.coin(x, run?.isAirborne ? 2 : 1);
+    if (event.type === 'coins') {
+      const height = run?.isAirborne ? 2 : 1;
+      stage.effects.coin(x, height);
+      this.collect(...stage.screenOf(x, height));
+    }
     if (event.type === 'missed') stage.effects.crash(x);
     if (event.type !== 'phase') return;
     if (event.phase === 'countdown') stage.show('run');

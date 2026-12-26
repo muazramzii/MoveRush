@@ -48,7 +48,7 @@ export class App {
     this.game = new Game(this.flow, settings);
     this.camera = new Camera(video);
     this.stage = new Stage(canvas, lookOf(this.choices));
-    this.feedback = new Feedback(this.stage);
+    this.feedback = new Feedback(this.stage, (x, y) => this.screens.collect(x, y));
     this.quality = new AdaptiveQuality(({ quality, pixels }) => this.stage.setQuality(quality, pixels));
     const path = `${location.origin}${import.meta.env.BASE_URL}pose`;
     this.tracker = new PoseTracker(video, path, () => new Worker(new URL('./pose/worker.ts', import.meta.url), { type: 'module' }));

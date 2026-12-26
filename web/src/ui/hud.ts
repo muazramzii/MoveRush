@@ -12,6 +12,9 @@ export type Tracking = 'none' | 'good' | 'slow' | 'lost';
 /** The keys of the movements, for somebody who plays without a camera. */
 const KEYS = { [Command.Left]: '\u2190', [Command.Right]: '\u2192', [Command.Jump]: '\u2191', [Command.Duck]: '\u2193' } as const;
 const LATE = 10;
+/** Coins on their way to the counter at the same time. */
+const FLYING = 5;
+const FLIGHT_MS = 380;
 
 /** Fewer poses in a second than this miss quick movements. */
 const SLOW_POSES = 14;
@@ -42,6 +45,8 @@ export class Hud {
   private readonly cue = el('p', { class: 'cue', attr: { role: 'status' } }, this.key, this.told);
   private readonly status = el('p', { class: 'status', attr: { role: 'status' } });
   private readonly count = el('p', { class: 'count', attr: { 'aria-hidden': 'true' } });
+  private readonly flying = Array.from({ length: FLYING }, () => el('i', { class: 'coin flying', attr: { 'aria-hidden': 'true' } }));
+  private nextFlying = 0;
   private shownCoins = 0;
   private tracking: Tracking = 'none';
   private countEnd = 0;
@@ -55,7 +60,7 @@ export class Hud {
     const stop = button(t.pause, pause, 'plain');
     // Arrow keys and the space bar belong to the runner here, so the button takes no focus.
     stop.tabIndex = -1;
-    this.root = el('section', { class: 'hud' }, this.coinBox, el('div', { class: 'right' }, this.time, stop), this.count, this.cue, this.status, this.preview);
+    this.root = el('section', { class: 'hud' }, this.coinBox, el('div', { class: 'right' }, this.time, stop), this.count, this.cue, this.status, this.preview, ...this.flying);
     this.cue.hidden = true;
   }
 
@@ -74,6 +79,25 @@ export class Hud {
     this.status.dataset.state = tracking;
     const { t } = this;
     this.status.textContent = { none: '', good: t.tracking, slow: t.trackingSlow, lost: t.trackingLost }[tracking];
+  }
+
+  /** A coin flies from the runner to the counter. */
+  collect(x: number, y: number): void {
+    if (document.documentElement.classList.contains('calm')) return;
+    const { left, top, height } = this.coinBox.getBoundingClientRect();
+    const coin = this.flying[this.nextFlying]!;
+    this.nextFlying = (this.nextFlying + 1) % FLYING;
+    const at = (px: number, py: number, size: number) => `translate(${px.toFixed(0)}px, ${py.toFixed(0)}px) translate(-50%, -50%) scale(${size})`;
+    const [goalX, goalY] = [left + height / 2, top + height / 2];
+    coin.animate(
+      [
+        { transform: at(x, y, 0.8), opacity: 1 },
+        // The way bends upwards, like something that was thrown.
+        { transform: at(x + (goalX - x) * 0.4, y + (goalY - y) * 0.62, 0.9), opacity: 1, offset: 0.5 },
+        { transform: at(goalX, goalY, 0.7), opacity: 0.4 }
+      ],
+      { duration: FLIGHT_MS, easing: 'ease-in' }
+    );
   }
 
   /** What to do about the next obstacle of a training. */

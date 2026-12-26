@@ -150,6 +150,11 @@ export class Presenter {
     this.show('paused', this.hud.root, pauseScreen(this.t, this.wishes, this.game.input === 'camera', this.choices.isMuted));
   }
 
+  /** A coin was picked up at this place of the page. */
+  collect(x: number, y: number): void {
+    this.hud.collect(x, y);
+  }
+
   /** How a movement of the training went. */
   answer(wasGood: boolean): void {
     this.hud.answer(wasGood ? this.t.play.good : this.t.play.later, wasGood);

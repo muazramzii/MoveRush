@@ -61,6 +61,7 @@ export class Stage {
   private wasAirborne = false;
   private lastStep = 0;
   private isPhotographed = false;
+  private readonly spot = new THREE.Vector3();
   private lesson: Demo['move'] | null = null;
   private lessonStart = 0;
   /** When to prepare what only appears in a run. Infinity while everything is ready. */
@@ -175,6 +176,13 @@ export class Stage {
   }
 
   /** Forgets everything that moved in the last run. */
+  /** Where a point of the track is on the screen, in pixels of the page. */
+  screenOf(x: number, y: number): readonly [x: number, y: number] {
+    const { clientWidth, clientHeight } = this.renderer.domElement;
+    const point = this.spot.set(x, y, 0).project(this.camera);
+    return [((point.x + 1) / 2) * clientWidth, ((1 - point.y) / 2) * clientHeight];
+  }
+
   reset(): void {
     this.tilt = this.lastStep = 0;
     this.lastX = laneX(1);
