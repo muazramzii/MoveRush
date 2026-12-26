@@ -1,6 +1,7 @@
 import '@fontsource-variable/bricolage-grotesque/wght.css';
 import '@fontsource-variable/inter/wght.css';
 import './ui/style.css';
+import './ui/runners.css';
 import { App } from './app';
 
 const find = (id: string) => document.getElementById(id)!;

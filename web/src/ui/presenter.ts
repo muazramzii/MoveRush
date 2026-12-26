@@ -3,10 +3,12 @@ import type { Best, Choices, Store } from '../game/store';
 import type { Pose } from '../motion/body';
 import type { CameraProblem } from '../pose/camera';
 import { RUN_SECONDS } from '../game/game';
+import type { LookChoice } from '../view/characters/cast';
 import type { WorldId } from '../view/worlds/plan';
 import { Hud, type Tracking } from './hud';
 import { Preview } from './preview';
 import { homeScreen, worldScreen } from './home-screen';
+import { runnerScreen } from './runner-screen';
 import { lostScreen, pauseScreen, resultScreen, SetupScreen, type Wishes } from './screens';
 import { settingsScreen } from './settings-screen';
 import { LANGUAGES, type Strings } from './strings';
@@ -51,6 +53,10 @@ export class Presenter {
 
   worlds(store: Store, choose: (world: WorldId) => void): void {
     this.show('worlds', worldScreen(this.t, this.wishes, this.choices.world, world => store.bestIn(world), choose));
+  }
+
+  runners(change: (part: Partial<LookChoice>) => void): void {
+    this.show('runners', runnerScreen(this.t, this.choices, change, this.wishes.home));
   }
 
   settings(cameras: readonly { id: string; name: string }[], change: (part: Partial<Choices>) => void): void {

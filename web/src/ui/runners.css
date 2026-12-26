@@ -1,0 +1,116 @@
+/* Choosing a runner. The colours of the clothes and the skin come from the cast and not from here. */
+
+.corner {
+  display: flex;
+  gap: max(calc(var(--u) * 16), 8px);
+}
+
+.wardrobe {
+  display: grid;
+  gap: max(calc(var(--u) * 32), 12px);
+}
+
+.wardrobe fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.wardrobe legend {
+  margin-bottom: 0.5em;
+  padding: 0;
+  font: 650 max(calc(var(--u) * 28), 14px) / 1.2 var(--text);
+}
+
+.team,
+.tones {
+  display: flex;
+  gap: max(calc(var(--u) * 16), 8px);
+}
+
+.who {
+  display: grid;
+  flex: 1;
+  gap: 0.35em;
+  padding: max(calc(var(--u) * 14), 7px);
+  border: 0;
+  border-radius: max(calc(var(--u) * 18), 10px);
+  background: var(--ink);
+  color: var(--ivory);
+  font: 750 max(calc(var(--u) * 32), 16px) / 1.2 var(--display);
+  cursor: pointer;
+}
+
+.outfit {
+  display: block;
+  height: max(calc(var(--u) * 72), 34px);
+  border-radius: max(calc(var(--u) * 10), 6px);
+}
+
+.tone {
+  width: max(calc(var(--u) * 84), 44px);
+  height: max(calc(var(--u) * 84), 44px);
+  padding: 0;
+  border: max(calc(var(--u) * 8), 4px) solid var(--ink);
+  border-radius: 50%;
+  background: var(--tone);
+  cursor: pointer;
+}
+
+.wardrobe .option:not([aria-pressed='true']) {
+  background: var(--ink);
+}
+
+.who[aria-pressed='true'] {
+  background: var(--lime);
+  color: var(--ink);
+}
+
+.tone[aria-pressed='true'] {
+  border-color: var(--lime);
+}
+
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) {
+  .cast .lead {
+    gap: 6px;
+    padding-block: 10px;
+  }
+
+  .cast .title .advice,
+  .cast .small {
+    display: none;
+  }
+
+  .wardrobe {
+    gap: 6px;
+  }
+
+  .wardrobe fieldset {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .wardrobe legend {
+    float: left;
+    width: 82px;
+    margin: 0;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .outfit {
+    height: 12px;
+  }
+
+  .wardrobe .options {
+    flex-wrap: nowrap;
+    gap: 5px;
+  }
+
+  .wardrobe .option {
+    padding-inline: 6px;
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+}

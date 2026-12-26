@@ -13,6 +13,7 @@ import { trackingOf } from './ui/hud';
 import { listenToKeys } from './ui/keys';
 import { Presenter } from './ui/presenter';
 import { AdaptiveQuality } from './view/adaptive';
+import { lookOf } from './view/characters/cast';
 import { Feedback } from './view/feedback';
 import { Stage } from './view/stage';
 import { openWorld, type WorldId } from './view/worlds';
@@ -44,7 +45,7 @@ export class App {
     this.flow = new MotionFlow(settings);
     this.game = new Game(this.flow, settings);
     this.camera = new Camera(video);
-    this.stage = new Stage(canvas);
+    this.stage = new Stage(canvas, lookOf(this.choices));
     this.feedback = new Feedback(this.stage);
     this.quality = new AdaptiveQuality(({ quality, pixels }) => this.stage.setQuality(quality, pixels));
     const path = `${location.origin}${import.meta.env.BASE_URL}pose`;
@@ -57,6 +58,7 @@ export class App {
       challenge: () => this.openChallenge(),
       settings: () => void this.openSettings(),
       worlds: () => this.openWorlds(),
+      runners: () => this.openRunners(),
       home: () => this.goHome(),
       go: () => game.go(),
       skipPractice: () => game.flow.endPractice(),
@@ -136,6 +138,14 @@ export class App {
       this.choices.world = world;
       this.store.save();
       this.showWorld();
+    });
+  }
+
+  private openRunners(): void {
+    this.screens.runners(part => {
+      Object.assign(this.choices, part);
+      this.store.save();
+      this.stage.dress(lookOf(this.choices));
     });
   }
 
