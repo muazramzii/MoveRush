@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Threading;
 using MoveRush.Motion;
@@ -10,7 +9,8 @@ namespace MoveRush.Tools.Playtest
 {
     /// <summary>
     /// Turns camera pictures into poses on a thread of its own, so that the run never waits for the
-    /// networks. Pictures stay in memory until the next one arrives. Nothing is stored.
+    /// networks. The networks always get the newest picture. On a slow computer the others are left out,
+    /// because a queue would only make every movement late. Nothing is stored.
     /// </summary>
     internal sealed class Eyes : IDisposable
     {
@@ -18,10 +18,11 @@ namespace MoveRush.Tools.Playtest
         private readonly CameraView view;
         private readonly PoseTracker tracker;
         private readonly Action<PoseFrame> found;
-        private readonly BlockingCollection<(byte[] Picture, double Time)> waiting =
-            new BlockingCollection<(byte[], double)>();
-
+        private readonly object gate = new object();
         private readonly Thread thread;
+        private byte[] newest;
+        private double newestTime;
+        private bool isClosing;
 
         /// <summary>Starts the networks.</summary>
         /// <param name="command">Python, the script and the folder with the models.</param>
@@ -37,9 +38,6 @@ namespace MoveRush.Tools.Playtest
             thread.Start();
         }
 
-        /// <summary>Pictures that the networks have finished.</summary>
-        public int Seen { get; private set; }
-
         /// <summary>Milliseconds that the last picture took.</summary>
         public double Milliseconds { get; private set; }
 
@@ -53,13 +51,23 @@ namespace MoveRush.Tools.Playtest
         {
             if (picture.Length == view.Width * view.Height * 4 && Problem == null)
             {
-                waiting.Add((picture, time));
+                lock (gate)
+                {
+                    newest = picture;
+                    newestTime = time;
+                    Monitor.Pulse(gate);
+                }
             }
         }
 
         public void Dispose()
         {
-            waiting.CompleteAdding();
+            lock (gate)
+            {
+                isClosing = true;
+                Monitor.Pulse(gate);
+            }
+
             thread.Join(TimeSpan.FromSeconds(3));
             networks.Dispose();
         }
@@ -69,7 +77,7 @@ namespace MoveRush.Tools.Playtest
             var pose = new PoseFrame();
             try
             {
-                foreach ((byte[] picture, double time) in waiting.GetConsumingEnumerable())
+                while (Wait(out byte[] picture, out double time))
                 {
                     var watch = Stopwatch.StartNew();
                     networks.Show(view.Width, view.Height, picture);
@@ -79,12 +87,27 @@ namespace MoveRush.Tools.Playtest
                     }
 
                     Milliseconds = watch.Elapsed.TotalMilliseconds;
-                    Seen++;
                 }
             }
             catch (Exception problem) when (problem is System.IO.IOException || problem is InvalidOperationException)
             {
                 Problem = problem.Message;
+            }
+        }
+
+        private bool Wait(out byte[] picture, out double time)
+        {
+            lock (gate)
+            {
+                while (newest == null && !isClosing)
+                {
+                    Monitor.Wait(gate);
+                }
+
+                picture = newest;
+                time = newestTime;
+                newest = null;
+                return !isClosing;
             }
         }
 
