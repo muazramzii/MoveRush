@@ -112,6 +112,13 @@ export class Game {
     if (this.phase === 'setup' && this.flow.stage === 'ready') this.isAgreed = true;
   }
 
+  /** Tries the movements once more. Somebody who does so has not decided to run yet. */
+  practise(): void {
+    if (this.phase !== 'setup') return;
+    this.isAgreed = false;
+    this.flow.beginPractice();
+  }
+
   quit(): void {
     this.flow.endRun();
     this.session = null;

@@ -73,7 +73,7 @@ export class App {
       resume: () => this.resume(),
       again: () => void this.director.playAgain(),
       openCamera: () => void this.director.openCamera(),
-      practise: () => game.flow.beginPractice(),
+      practise: () => game.practise(),
       testMoves: () => this.director.testMoves(),
       choose: part => this.change(part),
       mute: () => this.mute()
