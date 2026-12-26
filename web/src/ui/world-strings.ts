@@ -25,7 +25,8 @@ const ms: WorldStrings = {
   inspired: 'Diilhamkan oleh',
   worlds: {
     sawah: { name: 'Sawah Sprint', place: 'Kedah', mood: 'Dari stesen kecil ke lautan padi pada waktu pagi.' },
-    kampung: { name: 'Kampung Express', place: 'Selangor', mood: 'Rumah kayu, gerai buah dan jalan di bawah pokok kelapa.' }
+    kampung: { name: 'Kampung Express', place: 'Selangor', mood: 'Rumah kayu, gerai buah dan jalan di bawah pokok kelapa.' },
+    metro: { name: 'Metro Rush', place: 'Kuala Lumpur', mood: 'Laluan tinggi di celah menara ketika lampu kota mula menyala.' }
   }
 };
 
@@ -37,7 +38,8 @@ const en: WorldStrings = {
   inspired: 'Inspired by',
   worlds: {
     sawah: { name: 'Sawah Sprint', place: 'Kedah', mood: 'From a small station into a sea of rice at sunrise.' },
-    kampung: { name: 'Kampung Express', place: 'Selangor', mood: 'Wooden houses, fruit stalls and a road under coconut palms.' }
+    kampung: { name: 'Kampung Express', place: 'Selangor', mood: 'Wooden houses, fruit stalls and a road under coconut palms.' },
+    metro: { name: 'Metro Rush', place: 'Kuala Lumpur', mood: 'A high line between towers while the lights of the city come on.' }
   }
 };
 
