@@ -86,6 +86,8 @@ export interface LookChoice {
   readonly headwear: Headwear | 'own';
 }
 
+export const isSame = (one: Look, other: Look) => (Object.keys(one) as (keyof Look)[]).every(part => one[part] === other[part]);
+
 export function lookOf({ runner, skin, headwear }: LookChoice): Look {
   const { wears, ...own } = CAST[runner];
   return { ...own, skin: SKINS[skin === 'own' ? wears.skin : skin], headwear: headwear === 'own' ? wears.headwear : headwear };

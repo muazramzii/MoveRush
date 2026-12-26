@@ -23,6 +23,11 @@ export class Hitboxes {
     this.root.renderOrder = 10;
   }
 
+  /** Shows them or hides them. Nobody sees them who has not asked for the measurements. */
+  toggle(isAllowed: boolean): void {
+    this.root.visible = isAllowed && !this.root.visible;
+  }
+
   update(run: Run, mm: number): void {
     if (!this.root.visible) return;
     let used = 0;

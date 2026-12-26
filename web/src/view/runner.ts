@@ -64,7 +64,7 @@ export class Runner {
   private last: Action['kind'] = 'waiting';
   private time = 0;
 
-  constructor(look: Look) {
+  constructor(readonly look: Look) {
     const { height, shoulders } = look;
     this.root.add(this.body);
     this.body.scale.set(height * shoulders, height, height * shoulders);
