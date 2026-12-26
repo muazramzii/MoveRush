@@ -373,6 +373,7 @@ export async function worlds({ open }) {
   await page.reload();
   assert.equal(await shown(), last);
   await press(page, 'Pilih dunia');
+  await page.waitForFunction(() => document.querySelector('.card[aria-pressed="true"]').getBoundingClientRect().right <= innerWidth, null, { timeout: 2000 });
   await press(page, 'Main dengan papan kekunci');
   await phase(page, 'playing');
   await phase(page, 'crashed', 40000);
@@ -541,60 +542,102 @@ async function pretendServer(page) {
 }
 
 /** Every button can be reached on a phone, a laptop and a television. */
-async function sizes({ open, out }, ...all) {
-  for (const [width, height] of all) {
-    const page = await open({ viewport: { width, height } });
-    const check = async name => {
-      await page.waitForTimeout(350);
-      await page.screenshot({ path: `${out}${name}-${width}.png` });
-      const outside = await page.evaluate(() =>
-        [...document.querySelectorAll('button')]
-          .filter(item => {
-            const box = item.getBoundingClientRect();
-            const scrolls = item.closest('.choices, .panel, .challenge');
-            const isWide = !item.closest('.journey') && (box.left < 0 || box.right > innerWidth + 1);
-            return isWide || (!scrolls && (box.top < 0 || box.bottom > innerHeight + 1));
-          })
-          .map(item => item.textContent)
-          .concat([...document.querySelectorAll('.lead')].filter(item => item.scrollHeight > item.clientHeight + 1).map(() => 'the text beside the runner is cut off'))
-      );
-      assert.deepEqual(outside, [], `${name} at ${width}x${height}`);
-    };
-    await check('home');
-    await press(page, 'Mula lari');
-    await check('setup');
-    await press(page, 'Menu utama');
-    await press(page, 'Pilih dunia');
-    await check('worlds');
-    await press(page, 'Menu utama');
-    await press(page, 'Pilih pelari');
-    await check('runners');
-    await press(page, 'Selesai');
-    await pretendServer(page);
-    await press(page, 'Cabaran minggu ini');
-    await press(page, 'Log masuk untuk berlari');
-    await press(page, 'Daftar akaun');
-    await check('register');
-    await page.locator('.other button').click();
-    await page.getByLabel('Nama pengguna').fill('pelari');
-    await page.getByLabel('Kata laluan').fill('rahsia');
-    await page.keyboard.press('Enter');
-    await page.getByRole('row', { name: '1384' }).waitFor();
-    await page.getByText('Minggu ini tamat pada').waitFor();
-    await check('challenge');
-    await press(page, 'Menu utama');
-    await press(page, 'Tetapan');
-    await page.getByRole('heading', { name: 'Tetapan' }).waitFor();
-    await check('settings');
-    await press(page, 'English');
-    await press(page, 'Done');
-    await press(page, 'Play with the keyboard');
-    await phase(page, 'crashed', 40000);
-    await phase(page, 'result');
-    await check('result');
-    assert.deepEqual(page.problems, []);
-    await page.context().close();
-  }
+async function sizes({ open, out }, width, height) {
+  const page = await open({ viewport: { width, height } });
+  const check = async name => {
+    await page.waitForTimeout(350);
+    await page.screenshot({ path: `${out}${name}-${width}.png` });
+    const outside = await page.evaluate(() =>
+      [...document.querySelectorAll('button')]
+        .filter(item => {
+          const box = item.getBoundingClientRect();
+          const scrolls = item.closest('.choices, .panel, .challenge');
+          const isWide = !item.closest('.journey') && (box.left < 0 || box.right > innerWidth + 1);
+          return isWide || (!scrolls && (box.top < 0 || box.bottom > innerHeight + 1));
+        })
+        .map(item => item.textContent)
+        .concat(
+          // Text in the middle of its panel can leave it at the top too, where nothing scrolls to it.
+          [...document.querySelectorAll('.lead')]
+            .filter(lead => {
+              const { top, bottom } = lead.getBoundingClientRect();
+              return [...lead.querySelectorAll('h1, p, button')].some(item => item.getBoundingClientRect().top < top - 1 || item.getBoundingClientRect().bottom > bottom + 1);
+            })
+            .map(lead => `cut off beside the runner: ${lead.querySelector('h1').textContent}`)
+        )
+    );
+    assert.deepEqual(outside, [], `${name} at ${width}x${height}`);
+  };
+  const everyWorld = async name => {
+    for (const card of await page.locator('.card').all()) {
+      await card.focus();
+      await check(name);
+    }
+  };
+  await check('home');
+  await press(page, 'Mula lari');
+  await check('setup');
+  await press(page, 'Menu utama');
+  await press(page, 'Pilih dunia');
+  await check('worlds');
+  await everyWorld('worlds');
+  await press(page, 'Menu utama');
+  await press(page, 'Pilih pelari');
+  await check('runners');
+  await press(page, 'Selesai');
+  await pretendServer(page);
+  await press(page, 'Cabaran minggu ini');
+  await press(page, 'Log masuk untuk berlari');
+  await press(page, 'Daftar akaun');
+  await check('register');
+  await page.locator('.other button').click();
+  await page.getByLabel('Nama pengguna').fill('pelari');
+  await page.getByLabel('Kata laluan').fill('rahsia');
+  await page.keyboard.press('Enter');
+  await page.getByRole('row', { name: '1384' }).waitFor();
+  await page.getByText('Minggu ini tamat pada').waitFor();
+  await check('challenge');
+  await press(page, 'Menu utama');
+  await press(page, 'Tetapan');
+  await page.getByRole('heading', { name: 'Tetapan' }).waitFor();
+  await check('settings');
+  await press(page, 'English');
+  await press(page, 'Done');
+  await check('home-en');
+  await press(page, 'Choose a world');
+  await everyWorld('worlds-en');
+  await press(page, 'Main menu');
+  await press(page, 'Choose a runner');
+  await check('runners-en');
+  await press(page, 'Done');
+  await press(page, 'Play with the keyboard');
+  await phase(page, 'crashed', 40000);
+  await phase(page, 'result');
+  await check('result');
+  assert.deepEqual(page.problems, []);
+  await page.context().close();
+}
+
+/** The game fills the screen on request. Leaving it in the middle of a run is a break and not a crash. */
+export async function fullScreen({ open }) {
+  const page = await open();
+  const isFull = () => page.evaluate(() => document.fullscreenElement !== null);
+  await press(page, 'Skrin penuh');
+  await page.waitForFunction(() => document.fullscreenElement);
+  await press(page, 'Main dengan papan kekunci');
+  await phase(page, 'playing', 9000);
+  assert.equal(await isFull(), true, 'a run stays in the full screen');
+  await page.keyboard.press('f');
+  await phase(page, 'paused', 2000);
+  assert.equal(await isFull(), false);
+  await press(page, 'Menu utama');
+  await page.keyboard.press('f');
+  await page.waitForFunction(() => document.fullscreenElement);
+  await press(page, 'Tetapan');
+  await press(page, 'Keluar dari skrin penuh');
+  await page.getByRole('button', { name: 'Skrin penuh', exact: true }).waitFor();
+  assert.equal(await isFull(), false);
+  assert.deepEqual(page.problems, []);
 }
 
 /** One good run earns the stamp of its world, the second stamp opens new clothes, and both are still there afterwards. */
@@ -641,8 +684,10 @@ export async function stamps({ open, out }) {
   assert.deepEqual(page.problems, []);
 }
 
-export const phones = tools => sizes(tools, [390, 844], [844, 390]);
-export const largeScreens = tools => sizes(tools, [1366, 768], [3840, 2160]);
+export const phoneUpright = tools => sizes(tools, 390, 844);
+export const phoneSideways = tools => sizes(tools, 844, 390);
+export const laptop = tools => sizes(tools, 1366, 768);
+export const television = tools => sizes(tools, 3840, 2160);
 
 /** A quarter of an hour of runs with the camera. Only on request: node e2e/run.mjs longSession */
 export async function longSession({ open }, minutes = 15) {
