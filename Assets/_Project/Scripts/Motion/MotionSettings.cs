@@ -106,6 +106,9 @@ namespace MoveRush.Motion
         /// <summary>Without a step for this long the player has stopped.</summary>
         public float longestStep = 1.1f;
 
+        /// <summary>After a jump or a crouch the player has this long to go on marching.</summary>
+        public float longestPause = 1.5f;
+
         /// <summary>After standing on both feet for this long, either leg may start.</summary>
         public float standingStill = 1f;
 

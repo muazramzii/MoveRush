@@ -5,7 +5,7 @@ namespace MoveRush.Motion.Detection
     /// <summary>
     /// Turns marching on the spot into a pace. Only steps that change legs count, so shaking one
     /// leg or bouncing on both does nothing. The first step already gives a pace; the rhythm of the
-    /// following ones refines it.
+    /// following ones refines it. Nobody steps during a jump or a crouch, so those are bridged.
     /// </summary>
     public sealed class MarchDetector
     {
@@ -21,6 +21,7 @@ namespace MoveRush.Motion.Detection
         private double lastLifted;
         private double lastStep;
         private float interval;
+        private bool isBridged;
 
         /// <summary>Creates the detector.</summary>
         /// <param name="settings">Thresholds.</param>
@@ -47,7 +48,9 @@ namespace MoveRush.Motion.Detection
             leadingLeg = 0;
             lastChange = double.NegativeInfinity;
             lastLifted = double.NegativeInfinity;
-            Stop();
+            lastStep = double.NegativeInfinity;
+            isBridged = false;
+            IsActive = false;
             Pace = 0f;
         }
 
@@ -64,9 +67,9 @@ namespace MoveRush.Motion.Detection
             {
                 lastLifted = time;
             }
-            else if (time - lastLifted >= settings.standingStill)
+            else if (isBridged || time - lastLifted >= settings.standingStill)
             {
-                // After a real pause either leg may start again.
+                // After a real pause or a landing either leg may start again.
                 leadingLeg = 0;
             }
 
@@ -84,16 +87,27 @@ namespace MoveRush.Motion.Detection
             Advance(time, seconds);
         }
 
+        /// <summary>
+        /// Keeps the pace while the player jumps or crouches. That works once until the next step, and
+        /// never for somebody who was not marching.
+        /// </summary>
+        /// <param name="time">Time of the pose that confirmed the movement.</param>
+        public void Bridge(double time)
+        {
+            if (!isBridged && time - lastStep <= settings.longestStep)
+            {
+                isBridged = true;
+                IsActive = true;
+                lastStep = time;
+            }
+        }
+
         /// <summary>Lets the pace run out while the legs cannot be seen.</summary>
         /// <param name="time">Current time.</param>
         /// <param name="seconds">Time since the previous call.</param>
         public void Advance(double time, float seconds)
         {
-            if (IsActive && time - lastStep > Patience())
-            {
-                Stop();
-            }
-
+            IsActive &= time - lastStep <= Patience();
             float target = IsActive ? TargetPace() : 0f;
             Pace = target > Pace
                 ? Math.Min(target, Pace + (settings.paceGain * seconds))
@@ -102,27 +116,33 @@ namespace MoveRush.Motion.Detection
 
         private void Step(double time)
         {
-            if (IsActive)
+            if (!IsActive)
+            {
+                interval = 0f;
+            }
+            else if (!isBridged)
             {
                 float latest = (float)(time - lastStep);
                 interval = interval > 0f ? interval + (RhythmMemory * (latest - interval)) : latest;
             }
 
             IsActive = true;
+            isBridged = false;
             lastStep = time;
         }
 
-        private void Stop()
-        {
-            IsActive = false;
-            interval = 0f;
-            lastStep = double.NegativeInfinity;
-        }
-
         // Someone who marches quickly and stops is noticed sooner than someone who marches slowly.
-        private float Patience() => interval > 0f
-            ? Math.Min(settings.longestStep, Math.Max(interval * 1.8f, settings.longestStep / 2f))
-            : settings.longestStep;
+        private float Patience()
+        {
+            if (isBridged)
+            {
+                return settings.longestPause;
+            }
+
+            return interval > 0f
+                ? Math.Min(settings.longestStep, Math.Max(interval * 1.8f, settings.longestStep / 2f))
+                : settings.longestStep;
+        }
 
         private float TargetPace()
         {

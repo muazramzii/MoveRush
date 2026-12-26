@@ -175,6 +175,7 @@ namespace MoveRush.Motion
             if (HasJumped(frame, body, legs))
             {
                 crouches.Interrupt();
+                march.Bridge(frame.Time);
                 return MotionGesture.Jump;
             }
 
@@ -184,6 +185,7 @@ namespace MoveRush.Motion
             }
             else if (crouches.Update(body, frame.Time))
             {
+                march.Bridge(frame.Time);
                 return MotionGesture.Crouch;
             }
 
