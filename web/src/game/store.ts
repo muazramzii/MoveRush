@@ -122,7 +122,8 @@ export class Store {
 
   /** The worlds with a stamp. It follows from the best run there, so runs from before count as well. */
   get stamps(): WorldId[] {
-    return WORLD_IDS.filter(world => isEarned(this.bestIn(world)?.coins ?? 0));
+    const best = this.read(BEST_IN) as Partial<Record<WorldId, unknown>>;
+    return WORLD_IDS.filter(world => isEarned(toBest(best[world])?.coins ?? 0));
   }
 
   best(mode: OpenMode): Best | null {
