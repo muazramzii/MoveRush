@@ -40,6 +40,14 @@ namespace MoveRush.Gameplay.World
         private LayoutRandom random = new LayoutRandom(0, LayoutRandom.Tiles);
         private IPoolService poolService;
 
+        private void Awake()
+        {
+            for (int i = 0; i < variants.Count; i++)
+            {
+                weights.Add(variants[i]?.Prefab != null ? variants[i].Weight : 0f);
+            }
+        }
+
         /// <summary>Starts the order of the variants again. The same seed gives the same order.</summary>
         /// <param name="seed">Seed of the run.</param>
         public void Restart(uint seed) => random = new LayoutRandom(seed, LayoutRandom.Tiles);
@@ -95,12 +103,6 @@ namespace MoveRush.Gameplay.World
         /// <returns>The chosen prefab, or null when none is configured.</returns>
         private RoadTile PickWeighted()
         {
-            weights.Clear();
-            for (int i = 0; i < variants.Count; i++)
-            {
-                weights.Add(variants[i]?.Prefab != null ? variants[i].Weight : 0f);
-            }
-
             int pick = random.Pick(weights);
             return pick >= 0 ? variants[pick]?.Prefab : null;
         }
