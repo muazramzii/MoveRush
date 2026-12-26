@@ -1,9 +1,11 @@
 import type { JumpStyle, LaneStyle, Sensitivity } from '../motion/settings';
 import type { Language } from '../ui/strings';
 import type { Quality } from '../view/stage';
+import { WORLD_IDS, type WorldId } from '../view/worlds/plan';
 
 export interface Choices {
   language: Language;
+  world: WorldId;
   sensitivity: Sensitivity;
   jump: JumpStyle;
   lanes: LaneStyle;
@@ -25,6 +27,7 @@ const CHOICES = 'moverush.choices.1';
 /** What can be chosen. Anything else in the storage is from another version or another hand. */
 const OFFERED: Partial<Record<keyof Choices, readonly string[]>> = {
   language: ['ms', 'en'],
+  world: WORLD_IDS,
   sensitivity: ['gentle', 'normal', 'firm'],
   jump: ['hop', 'hands'],
   lanes: ['lean', 'position'],
@@ -40,6 +43,7 @@ export class Store {
     const prefersCalm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.choices = {
       language: 'ms',
+      world: 'sawah',
       sensitivity: 'normal',
       jump: 'hop',
       lanes: 'lean',

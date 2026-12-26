@@ -12,9 +12,9 @@ import type { Tracking } from './ui/hud';
 import { listenToKeys } from './ui/keys';
 import { Presenter } from './ui/presenter';
 import { AdaptiveQuality } from './view/adaptive';
-import { practiceWorld } from './view/practice-world';
 import { laneX } from './view/scale';
 import { Stage } from './view/stage';
+import { openWorld, type WorldId } from './view/worlds';
 
 const MOVES = ['', 'left', 'right', 'jump', 'duck'];
 const SLOW_POSES = 14;
@@ -42,6 +42,7 @@ export class App {
   private lastDraw = 0;
   private wrongSides = 0;
   private lastSide = 0;
+  private world: WorldId | null = null;
 
   constructor(screen: HTMLElement, spoken: HTMLElement, canvas: HTMLCanvasElement, video: HTMLVideoElement) {
     const settings = motionSettings(this.choices.sensitivity);
@@ -49,7 +50,6 @@ export class App {
     this.game = new Game(this.flow, settings);
     this.camera = new Camera(video);
     this.stage = new Stage(canvas);
-    this.stage.setWorld(practiceWorld());
     this.quality = new AdaptiveQuality(({ quality, pixels }) => this.stage.setQuality(quality, pixels));
     const path = `${location.origin}${import.meta.env.BASE_URL}pose`;
     this.tracker = new PoseTracker(video, path, () => new Worker(new URL('./pose/worker.ts', import.meta.url), { type: 'module' }));
@@ -117,6 +117,8 @@ export class App {
     const { choices, stage, flow } = this;
     document.documentElement.classList.toggle('calm', choices.isCalm);
     this.tracker.isMirrored = choices.isMirrored;
+    if (choices.world !== this.world) stage.setWorld(openWorld(choices.world));
+    this.world = choices.world;
     stage.isCalm = stage.effects.isQuiet = choices.isCalm;
     if (choices.quality === 'auto') this.quality.restart();
     else stage.setQuality(choices.quality);
