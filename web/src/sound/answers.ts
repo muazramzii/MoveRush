@@ -91,7 +91,7 @@ export class Answers {
       effects.play('hit');
     } else if (phase === 'result') {
       mixer.makeRoom(0.5, 1.6);
-      effects.play(isRecord ? 'record' : 'over', { gain: 0.7 });
+      effects.play(isRecord ? 'record' : before === 'crashed' ? 'over' : 'finish', { gain: 0.7 });
     } else if (phase === 'lost') effects.play('lost', { gain: 0.7 });
     else if (phase === 'countdown' && before === 'lost') effects.play('found', { gain: 0.6 });
   }

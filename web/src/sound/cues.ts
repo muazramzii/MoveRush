@@ -77,6 +77,8 @@ export const CUES = {
   hit: crash,
   /** The end of a run: the last bar of the melody comes home. */
   over: tones(1.9, [[69, 0], [71, 0.15], [74, 0.3], [78, 0.45], [74, 0.72], [66, 0.72], [62, 0.72]], 3.2, 0.9),
+  /** The finish: up the chord and a bright end. */
+  finish: tones(2, [[69, 0], [74, 0.12], [78, 0.24], [81, 0.36], [86, 0.6], [81, 0.6], [74, 0.6]], 3.2, 1.3),
   record: tones(2.3, [[74, 0], [74, 0.13], [76, 0.2], [78, 0.4], [81, 0.66], [86, 0.79], [81, 1.05], [78, 1.05], [90, 1.05]], 3, 1.6)
 } as const;
 
