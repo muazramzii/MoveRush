@@ -44,9 +44,10 @@ export class CourseView {
     }
   }
 
-  /** Makes the next picture draw one of everything without showing any, so that the graphics card has it ready. */
+  /** Makes the next picture draw at least one of everything, unseen if need be, so that the graphics card has it ready. */
   rehearse(): void {
     for (const mesh of [this.coins, ...this.kinds.map(kind => kind.mesh)]) {
+      if (mesh.count > 0) continue;
       mesh.setMatrixAt(0, NOTHING);
       finish(mesh, 1);
     }
