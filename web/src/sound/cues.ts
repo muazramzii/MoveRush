@@ -54,6 +54,20 @@ function crash(): Sound {
   });
 }
 
+/** The stamp comes down on the paper when its picture does, and a small chord follows. */
+function stamp(): Sound {
+  const down = 0.5;
+  const [paper, filter] = [noise(36), new Filter()];
+  let phase = 0;
+  return render(1.7, time => {
+    if (time < down) return 0;
+    const t = time - down;
+    phase += (70 + 110 * Math.exp(-t * 45)) / 44100;
+    const thump = Math.sin(phase * TURN) * strike(t, 0.001, 20) * 1.5 + filter.run(paper(), 1500, 0.8).band * strike(t, 0.001, 38);
+    return thump + [78, 81, 86].reduce((sum, pitch, i) => sum + (t < 0.12 + i * 0.07 ? 0 : 0.5 * bell(t - 0.12 - i * 0.07, pitch, 5, 1.2)), 0);
+  });
+}
+
 /** Two tones that sink: something is missing. */
 const lost = tones(0.7, [[74, 0], [69, 0.17]], 7, 0.5);
 const found = tones(0.6, [[69, 0], [74, 0.1], [78, 0.2]], 9, 0.8);
@@ -75,6 +89,7 @@ export const CUES = {
   jump,
   land,
   hit: crash,
+  stamp,
   /** The end of a run: the last bar of the melody comes home. */
   over: tones(1.9, [[69, 0], [71, 0.15], [74, 0.3], [78, 0.45], [74, 0.72], [66, 0.72], [62, 0.72]], 3.2, 0.9),
   /** The finish: up the chord and a bright end. */

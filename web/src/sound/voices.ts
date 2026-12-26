@@ -30,7 +30,8 @@ const BALANCE: Readonly<Record<CueName, number>> = {
   hit: 1,
   over: 0.7,
   finish: 0.7,
-  record: 0.7
+  record: 0.7,
+  stamp: 0.7
 };
 
 /** As many short sounds may be heard at once on a bus. */
