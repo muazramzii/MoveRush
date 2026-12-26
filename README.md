@@ -5,7 +5,7 @@ spot, lean to change lanes, jump, crouch, and collect more coins than everyone e
 
 ![The runner between two obstacles](Documentation/images/run.jpg)
 
-The game runs in the browser. It is under construction: two of eight Malaysian worlds, one character, no music yet.
+The game runs in the browser. It is under construction: two of eight Malaysian worlds, three runners, no music yet.
 [STATUS.md](Documentation/STATUS.md) says what is proven and what is not.
 
 | | |
