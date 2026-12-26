@@ -1,9 +1,9 @@
-import type { Headwear, RunnerId } from '../view/characters/cast';
+import type { Headwear, RunnerId, SkinId } from '../view/characters/cast';
 
 export interface RunnerStrings {
   readonly choose: string;
   readonly skin: string;
-  readonly tones: readonly [string, string, string, string];
+  readonly tones: Readonly<Record<SkinId, string>>;
   readonly head: string;
   readonly headwear: Readonly<Record<Headwear, string>>;
   /** Nobody should pick a runner for a better score. */
@@ -14,13 +14,13 @@ export interface RunnerStrings {
 const ms: RunnerStrings = {
   choose: 'Pilih pelari',
   skin: 'Warna kulit',
-  tones: ['Cerah', 'Kuning langsat', 'Sawo matang', 'Gelap'],
+  tones: { light: 'Cerah', golden: 'Kuning langsat', brown: 'Sawo matang', dark: 'Gelap' },
   head: 'Di kepala',
   headwear: { cap: 'Topi', band: 'Ikat kepala', scarf: 'Tudung sukan' },
   same: 'Semua pelari sama laju.',
   runners: {
     ari: { name: 'Ari', mood: 'Bangun awal, lari dahulu, sarapan kemudian.' },
-    nia: { name: 'Nia', mood: 'Kaki ringan dan sentiasa menang ke tangga.' },
+    nia: { name: 'Nia', mood: 'Ringan kaki, sentiasa sampai dahulu.' },
     rafi: { name: 'Rafi', mood: 'Beg galas penuh bekal untuk semua kawan.' }
   }
 };
@@ -28,13 +28,13 @@ const ms: RunnerStrings = {
 const en: RunnerStrings = {
   choose: 'Choose a runner',
   skin: 'Skin tone',
-  tones: ['Light', 'Golden', 'Brown', 'Dark'],
+  tones: { light: 'Light', golden: 'Golden', brown: 'Brown', dark: 'Dark' },
   head: 'On the head',
   headwear: { cap: 'Cap', band: 'Headband', scarf: 'Sports scarf' },
   same: 'All runners are equally fast.',
   runners: {
     ari: { name: 'Ari', mood: 'Up early, runs first, has breakfast later.' },
-    nia: { name: 'Nia', mood: 'Light feet, and always first to the stairs.' },
+    nia: { name: 'Nia', mood: 'Light feet, always there first.' },
     rafi: { name: 'Rafi', mood: 'A backpack full of snacks for every friend.' }
   }
 };
