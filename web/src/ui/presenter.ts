@@ -196,6 +196,8 @@ export class Presenter {
     const sight = { pose, isMirrored: choices.isMirrored, borders, side };
     this.preview.draw({ ...sight, isGood: flow.issue === null });
     this.small.draw({ ...sight, isGood: isPlain ? isSeen : tracking === 'good', isPlain });
+    // A camera that was unplugged sees no hands.
+    if (isPlain && !this.hasPlayer) this.hands.leave();
     this.hands.update(game.confirm.progress, isSeen);
   }
 

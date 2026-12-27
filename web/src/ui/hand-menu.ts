@@ -51,6 +51,12 @@ export class HandMenu {
     this.main = null;
   }
 
+  /** Takes the panel away. The buttons stay, for a mouse or keys. */
+  leave(): void {
+    this.close();
+    this.root.remove();
+  }
+
   step(side: Side): void {
     const { items } = this;
     if (items.length === 0) return;
