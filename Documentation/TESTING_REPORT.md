@@ -1,6 +1,7 @@
 # Testing report
 
-State on 27 December 2026. Nothing here was tested in Unity or with a person in front of a real camera. The newest
+State on 27 December 2026. Nothing here was tested in Unity. One person has played in front of a real camera
+([what they found](STATUS.md#the-first-player)); every number below comes from a drawn figure. The newest
 runs are on the [Actions page](https://github.com/muazramzii/MoveRush/actions). Those of the C# part at `f50d46c`: [rules-ci](https://github.com/muazramzii/MoveRush/actions/runs/51889073271), [backend-ci](https://github.com/muazramzii/MoveRush/actions/runs/51889073204),
 [security](https://github.com/muazramzii/MoveRush/actions/runs/51889073260). The Docker stack did not change since its last run at `405215c`:
 [compose-smoke](https://github.com/muazramzii/MoveRush/actions/runs/51812605661).
