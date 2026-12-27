@@ -57,6 +57,8 @@ export function random(seed: number): () => number {
 export class DrawnPlayer {
   lean: Curve = () => 0;
   walk: Curve = () => 0;
+  /** How far each foot is ahead of the body or behind it, to the side. */
+  feet: Pair = () => [0, 0];
   squat: Curve = () => 0;
   hops: Pair[] = [];
   legs: Pair = () => [0, 0];
@@ -82,6 +84,21 @@ export class DrawnPlayer {
     const swing = (time: number) => (time < start || time > stop ? 0 : Math.sin((time - start) * turn));
     this.legs = time => [Math.max(0, swing(time)) * lift, Math.max(0, -swing(time)) * lift];
     this.bounce = time => Math.abs(swing(time)) * bounce;
+    return this;
+  }
+
+  /** Steps to the side: first the foot on that side, then the other, with the body in between. */
+  stepTo(start: number, by: number, seconds = 0.45): this {
+    const { walk, feet } = this;
+    const part = (from: number, to: number) => (time: number) => by * smooth((time - start - from * seconds) / ((to - from) * seconds));
+    const [first, second, body] = [part(0, 0.55), part(0.45, 1), part(0.05, 0.95)];
+    this.walk = time => walk(time) + body(time);
+    this.feet = time => {
+      const [left, right] = feet(time);
+      const ahead = first(time) - body(time);
+      const behind = second(time) - body(time);
+      return by < 0 ? [left + ahead, right + behind] : [left + behind, right + ahead];
+    };
     return this;
   }
 
@@ -119,10 +136,11 @@ export class DrawnPlayer {
     put(0.05, HIPS, walk + lean * 0.3, hips, upper);
     const knees = hopFeet + bounce * 0.5 - squat * 0.4;
     const feet = hopFeet + bounce * 0.4;
-    put(-0.05, KNEES, walk, knees + leftLeg, lower);
-    put(0.05, KNEES, walk, knees + rightLeg, lower);
-    put(-0.05, FEET, walk, feet + leftLeg, lower);
-    put(0.05, FEET, walk, feet + rightLeg, lower);
+    const [leftFoot, rightFoot] = this.feet(time);
+    put(-0.05, KNEES, walk + leftFoot * 0.6, knees + leftLeg, lower);
+    put(0.05, KNEES, walk + rightFoot * 0.6, knees + rightLeg, lower);
+    put(-0.05, FEET, walk + leftFoot, feet + leftLeg, lower);
+    put(0.05, FEET, walk + rightFoot, feet + rightLeg, lower);
     const [leftArm, rightArm] = this.arms(time);
     const [leftOut, leftUp] = reach(leftArm);
     const [rightOut, rightUp] = reach(rightArm);

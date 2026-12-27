@@ -27,6 +27,10 @@ export function motionSettings(sensitivity: Sensitivity = 'normal') {
     laneEnter: 0.35 * scale,
     laneExit: 0.18 * scale,
     laneRest: 0.15,
+    /** Both feet are this far from their old place after a step. Somebody who leans leaves one where it was. */
+    stepEnter: 0.25 * scale,
+    /** Feet that stay within a tenth of an upper body for this long have arrived. */
+    stepSettled: 0.13,
     zoneWidth: scale,
     zoneEnter: 0.6 * scale,
     zoneExit: 0.4 * scale,
@@ -53,6 +57,8 @@ export function motionSettings(sensitivity: Sensitivity = 'normal') {
     paceLoss: 2,
     driftTime: 4,
     driftLimit: 0.6,
+    /** Whoever changes lanes with steps ends up this far from the first place, and may stay there. */
+    stepLimit: 2.5,
     restCutoff: 4,
     speedCutoff: 4
   };

@@ -1,5 +1,5 @@
 import { compare, postureOf, type Baseline, type Pose, type Signals } from './body';
-import { CrouchDetector, HandsDetector, JumpDetector, LeanDetector, ZoneDetector, type Side } from './detectors';
+import { CrouchDetector, HandsDetector, JumpDetector, SideDetector, ZoneDetector, type Side } from './detectors';
 import { OneEuroFilter } from './filter';
 import { MarchDetector } from './march';
 import { NeutralStance } from './neutral';
@@ -20,7 +20,7 @@ export class MotionInterpreter {
   readonly march: MarchDetector;
   private readonly tracking: TrackingMonitor;
   private readonly neutral: NeutralStance;
-  private readonly leans: LeanDetector;
+  private readonly sides: SideDetector;
   private readonly zones: ZoneDetector;
   private readonly jumps: JumpDetector;
   private readonly hands: HandsDetector;
@@ -30,7 +30,6 @@ export class MotionInterpreter {
   private lastPose = -Infinity;
   private lastBody = -Infinity;
   private lastLegs = -Infinity;
-  private sideShift = 0;
   private heightShift = 0;
 
   constructor(
@@ -39,7 +38,7 @@ export class MotionInterpreter {
   ) {
     this.tracking = new TrackingMonitor(settings);
     this.neutral = new NeutralStance(settings);
-    this.leans = new LeanDetector(settings, baseline.sideSway);
+    this.sides = new SideDetector(settings, baseline.sideSway);
     this.zones = new ZoneDetector(settings, baseline.sideSway);
     this.jumps = new JumpDetector(settings, baseline.heightSway);
     this.hands = new HandsDetector(settings);
@@ -52,7 +51,9 @@ export class MotionInterpreter {
       rise: filter(),
       shoulderRise: filter(),
       feetRise: filter(),
-      legLead: filter()
+      legLead: filter(),
+      leftStep: filter(),
+      rightStep: filter()
     };
   }
 
@@ -68,7 +69,7 @@ export class MotionInterpreter {
   }
 
   get side(): Side {
-    return this.isPlaced ? this.zones.zone : this.leans.side;
+    return this.isPlaced ? this.zones.zone : this.sides.side;
   }
 
   get isLost(): boolean {
@@ -87,7 +88,7 @@ export class MotionInterpreter {
   rearm(): void {
     this.isReady = false;
     this.neutral.reset();
-    this.leans.reset();
+    this.sides.reset();
     this.jumps.reset();
     this.hands.reset();
     this.crouches.reset();
@@ -157,14 +158,14 @@ export class MotionInterpreter {
     }
     const side = this.isPlaced
       ? this.zones.update(placeOf(body), this.runnerLane, time)
-      : this.leans.update(body.side, time);
+      : this.sides.update(body.side, legs ? [body.leftStep, body.rightStep] : null, time);
     this.followDrift(body, bodySeconds);
     return side === 0 ? null : side > 0 ? 'right' : 'left';
   }
 
   private smooth(pose: Pose, legs: boolean, bodySeconds: number): Signals {
     const { filters } = this;
-    const raw = compare(postureOf(pose), this.baseline, this.sideShift, this.heightShift);
+    const raw = compare(postureOf(pose), this.baseline, this.heightShift);
     const legSeconds = elapsed(this.lastLegs, pose.time);
     this.lastBody = pose.time;
     if (legs) this.lastLegs = pose.time;
@@ -174,7 +175,9 @@ export class MotionInterpreter {
       rise: filters.rise.add(raw.rise, bodySeconds),
       shoulderRise: filters.shoulderRise.add(raw.shoulderRise, bodySeconds),
       feetRise: legs ? filters.feetRise.add(raw.feetRise, legSeconds) : 0,
-      legLead: legs ? filters.legLead.add(raw.legLead, legSeconds) : 0
+      legLead: legs ? filters.legLead.add(raw.legLead, legSeconds) : 0,
+      leftStep: legs ? filters.leftStep.add(raw.leftStep, legSeconds) : 0,
+      rightStep: legs ? filters.rightStep.add(raw.rightStep, legSeconds) : 0
     };
   }
 
@@ -187,13 +190,12 @@ export class MotionInterpreter {
 
   /** Nobody finds the exact spot of the calibration again, so the place of the neutral stance is the new middle. */
   private waitForNeutral(body: Signals, time: number): void {
-    const { torso } = this.baseline;
     if (this.isPlaced) {
       this.zones.locate(placeOf(body));
-      this.isReady = this.neutral.add(body, -this.zones.zone * this.settings.zoneWidth, time);
-    } else if (this.neutral.add(body, this.sideShift / torso, time)) {
-      this.sideShift += this.neutral.side * torso;
-      this.filters.side.reset();
+      const beside = body.side - this.zones.zone * this.settings.zoneWidth;
+      this.isReady = this.neutral.add(body, Math.abs(beside) <= this.settings.driftLimit, time);
+    } else if (this.neutral.add(body, Math.abs(body.side) <= this.settings.stepLimit, time)) {
+      this.sides.middle = this.neutral.side;
       this.isReady = true;
     }
     this.needsCalibration ||= this.neutral.isOverdue;
@@ -202,14 +204,15 @@ export class MotionInterpreter {
   /** People wander while they march. The middle follows slowly, but only while the body is upright in it. */
   private followDrift(body: Signals, seconds: number): void {
     const upright = this.jumps.isGrounded && !this.crouches.isHeld && Math.abs(body.rise) < NEUTRAL_HEIGHT;
-    const bent = this.isPlaced ? body.lean : body.side;
-    if (!upright || this.leans.side !== 0 || Math.abs(bent) > this.settings.laneExit) return;
+    const { sides } = this;
+    const bent = this.isPlaced ? body.lean : body.side - sides.middle;
+    if (!upright || sides.side !== 0 || Math.abs(bent) > this.settings.laneExit) return;
     const { torso } = this.baseline;
     const share = Math.min(1, seconds / this.settings.driftTime);
-    if (!this.isPlaced) this.sideShift += body.side * torso * share;
+    if (!this.isPlaced) sides.middle += bent * share;
     this.heightShift += body.rise * torso * share;
-    const limit = this.settings.driftLimit * torso;
-    this.needsCalibration ||= Math.abs(this.sideShift) > limit || Math.abs(this.heightShift) > limit;
+    const { driftLimit, stepLimit } = this.settings;
+    this.needsCalibration ||= Math.abs(sides.middle) > stepLimit || Math.abs(this.heightShift) > driftLimit * torso;
   }
 
   private lose(): void {
