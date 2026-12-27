@@ -1,3 +1,4 @@
+import { handStrings } from './hand-strings';
 import { runnerStrings } from './runner-strings';
 import { soundStrings } from './sound-strings';
 import { onlineStrings } from './online-strings';
@@ -16,6 +17,7 @@ const ms = {
   travel: worldStrings.ms,
   cast: runnerStrings.ms,
   sound: soundStrings.ms,
+  byHand: handStrings.ms,
   start: 'Mula lari',
   record: 'Rekod anda',
   keyboard: 'Main dengan papan kekunci',
@@ -55,7 +57,6 @@ const ms = {
   time: 'Masa',
   best: 'Rekod baharu anda',
   again: 'Main lagi',
-  handsAgain: 'Atau angkat kedua-dua tangan dan tahan',
   hitBlock: 'Terlanggar kereta sorong. Tukar lorong lebih awal.',
   hitLow: 'Terlanggar palang rendah. Lompat sebelum sampai.',
   hitHigh: 'Terlanggar gerbang. Tunduk sehingga melepasinya.',
@@ -137,6 +138,7 @@ const en: Strings = {
   travel: worldStrings.en,
   cast: runnerStrings.en,
   sound: soundStrings.en,
+  byHand: handStrings.en,
   start: 'Start run',
   record: 'Your record',
   keyboard: 'Play with the keyboard',
@@ -176,7 +178,6 @@ const en: Strings = {
   time: 'Time',
   best: 'Your new record',
   again: 'Play again',
-  handsAgain: 'Or raise both hands and hold them',
   hitBlock: 'You ran into a cart. Change lanes earlier.',
   hitLow: 'You ran into a low bar. Jump before you reach it.',
   hitHigh: 'You ran into a gate. Stay down until you are through.',

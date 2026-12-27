@@ -11,6 +11,7 @@ import type { Run } from '../sim/run';
 import type { LookChoice } from '../view/characters/cast';
 import type { WorldId } from '../view/worlds/plan';
 import { el, placeIn, showMute } from './dom';
+import { HandMenu } from './hand-menu';
 import { Hud, type Tracking } from './hud';
 import { Preview } from './preview';
 import { homeScreen, worldScreen } from './home-screen';
@@ -26,6 +27,9 @@ const SLOW_SECONDS = 3;
 /** How long somebody may take to stand upright before the game asks for it. */
 const STAND_SECONDS = 0.6;
 const NOTICE_MS = 1600;
+/** Screens whose buttons can be pressed by hand. */
+const BY_HAND = ['paused', 'result', 'worlds'];
+const UNSEEN_SECONDS = 1;
 /** Height of the picture in the corner, which is drawn while everything else moves too. */
 const SMALL = 270;
 
@@ -40,6 +44,7 @@ const MOVES: Record<CueCommand, { readonly body: PracticeMove; readonly key: 'le
 export class Presenter {
   private hud!: Hud;
   private setup!: SetupScreen;
+  hands!: HandMenu;
   t!: Strings;
   private readonly preview: Preview;
   /** The same in the corner during a run. */
@@ -77,6 +82,7 @@ export class Presenter {
     this.t = LANGUAGES[this.choices.language];
     document.documentElement.lang = this.choices.language;
     this.hud = new Hud(this.t, this.wishes.pause);
+    this.hands = new HandMenu(this.t.byHand);
     this.setup = new SetupScreen(this.t, this.wishes, this.choices, this.preview.canvas);
     this.shown = '';
   }
@@ -185,17 +191,29 @@ export class Presenter {
     if (phase !== 'setup' || game.isWaitingForPlayer) this.agreedSince = now;
     this.setup.warnAboutSpeed(now - this.slowSince > SLOW_SECONDS);
     const { borders, side } = flow;
+    const isSeen = game.unseenFor(now) < UNSEEN_SECONDS;
+    const isPlain = BY_HAND.includes(this.shown);
     const sight = { pose, isMirrored: choices.isMirrored, borders, side };
     this.preview.draw({ ...sight, isGood: flow.issue === null });
-    this.small.draw({ ...sight, isGood: tracking === 'good' });
-    if (phase === 'result') this.root.querySelector<HTMLElement>('.hold')?.style.setProperty('--held', game.confirm.progress.toFixed(2));
+    this.small.draw({ ...sight, isGood: isPlain ? isSeen : tracking === 'good', isPlain });
+    this.hands.update(game.confirm.progress, isSeen);
   }
 
   show(name: string, ...content: HTMLElement[]): void {
     this.shown = name;
     document.body.dataset.screen = name.split(' ')[0];
-    this.root.replaceChildren(...content, this.diagnostics, this.notice);
+    const { hands } = this;
+    const isByHand = BY_HAND.includes(name) && this.hasPlayer;
+    this.root.replaceChildren(...content, ...(isByHand ? [hands.root] : []), this.diagnostics, this.notice);
+    hands.close();
+    if (isByHand) hands.open(content.at(-1)!, this.choices.showsCamera ? this.small.canvas : null);
     if (name !== 'run') content.at(-1)?.querySelector<HTMLElement>('input, .main')?.focus();
+  }
+
+  /** Whether somebody stands in front of a camera that works. */
+  private get hasPlayer(): boolean {
+    const { game } = this;
+    return game.flow.stage !== 'no-camera' && (game.isBrowsing || game.input === 'camera');
   }
 
   private guide(run: Run): void {
@@ -229,7 +247,7 @@ export class Presenter {
     const { world } = this.choices;
     const earned = (this.earned = store.finish(coins, score, world, mode));
     const own = { mode, world, coins, score, obstacle, missed: missed.size, rows: course.rows.length };
-    this.show('result', resultScreen(t, this.wishes, { ...own, metres: run.mm / 1000, seconds, earned, hasStamp: store.stamps.includes(world), hasCamera: game.input === 'camera', note }));
+    this.show('result', resultScreen(t, this.wishes, { ...own, metres: run.mm / 1000, seconds, earned, hasStamp: store.stamps.includes(world), note }));
     const news = earned.stamp ? `. ${t.travel.newStamp}: ${t.travel.worlds[world].place}` : '';
     this.spoken.textContent = mode === 'training' ? t.play.trained : `${titleOf(t, own)} ${coins} ${t.coins}${news}`;
   }

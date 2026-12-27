@@ -22,6 +22,8 @@ import { openWorld } from './view/worlds';
 import { Traveller } from './view/worlds/traveller';
 
 const clock = () => performance.now() / 1000;
+/** Seconds without a player in front of the camera, on a screen that waits for their hands. */
+const PATIENCE = 45;
 
 /** Connects the camera, the game, the picture and the screens. */
 export class App {
@@ -185,7 +187,7 @@ export class App {
   }
 
   private openWorlds(): void {
-    this.director.stop();
+    this.director.stop(this.screens.hands.isPressing);
     this.challenge.leave();
     this.screens.worlds(this.store, world => this.change({ world }));
   }
@@ -238,9 +240,10 @@ export class App {
     } else if (event.type === 'count') {
       screens.count(event.left);
     } else if (event.type === 'confirm') {
-      if (game.phase === 'result') this.director.confirm();
-      else if (game.phase === 'paused') this.resume();
-      else game.go();
+      if (game.phase === 'setup') game.go();
+      else screens.hands.press();
+    } else if (event.type === 'swipe') {
+      screens.hands.step(event.side);
     } else if (event.type === 'missed') {
       screens.answer(false);
     } else if (event.type === 'cleared') {
@@ -263,6 +266,8 @@ export class App {
     const now = clock();
     const { game } = this;
     game.update(now);
+    // Nobody came back to choose, so the camera goes off.
+    if (game.isBrowsing && game.unseenFor(now) > PATIENCE) this.goHome();
     const tracking = trackingOf(game, this.tracker, now);
     if (game.session) game.session.run.isHeldBack = tracking === 'slow';
     this.screens.update(this.pose, tracking);

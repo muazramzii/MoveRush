@@ -33,6 +33,8 @@ export interface Sight {
   readonly isMirrored: boolean;
   /** Where the lanes beside the player begin. Until the player is measured, an outline shows where to stand. */
   readonly borders: readonly [number, number] | null;
+  /** On a screen with buttons there are no lanes. */
+  readonly isPlain?: boolean;
   readonly side: Side;
 }
 
@@ -51,7 +53,7 @@ export class Preview {
     this.canvas.setAttribute('aria-hidden', 'true');
   }
 
-  draw({ pose, isGood, isMirrored, borders, side }: Sight): void {
+  draw({ pose, isGood, isMirrored, borders, side, isPlain }: Sight): void {
     const { canvas, pen, video, height, last } = this;
     if (!canvas.isConnected || video.videoWidth === 0) return;
     // The screen is drawn more often than the camera takes pictures.
@@ -68,8 +70,8 @@ export class Preview {
     }
     pen.drawImage(video, 0, 0, width, HEIGHT);
     pen.restore();
-    if (!borders) pen.drawImage(this.outline(isGood ? '#c4f35c' : '#f7f4e8'), (width - HEIGHT) / 2, 0);
-    borders?.forEach((x, i) => this.line(width / 2 + x * HEIGHT, side === (i === 0 ? -1 : 1)));
+    if (!borders && !isPlain) pen.drawImage(this.outline(isGood ? '#c4f35c' : '#f7f4e8'), (width - HEIGHT) / 2, 0);
+    if (!isPlain) borders?.forEach((x, i) => this.line(width / 2 + x * HEIGHT, side === (i === 0 ? -1 : 1)));
     if (!pose) return;
     // Poses already have the right of the player on the right, exactly like a mirror.
     const place = (joint: Joint) => {

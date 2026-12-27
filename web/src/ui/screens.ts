@@ -40,6 +40,8 @@ export function moveName(t: Strings, move: PracticeMove, jump: JumpStyle, lanes:
 }
 
 export function pauseScreen(t: Strings, wishes: Wishes, hasCamera: boolean, isMuted: boolean): HTMLElement {
+  const settings = button(t.settings, wishes.settings);
+  settings.classList.add('near');
   return el(
     'section',
     { class: 'panel', attr: { role: 'dialog', 'aria-label': t.pausedTitle } },
@@ -47,7 +49,7 @@ export function pauseScreen(t: Strings, wishes: Wishes, hasCamera: boolean, isMu
     button(t.resume, wishes.resume, 'main'),
     button(t.restart, wishes.again),
     hasCamera ? button(t.recalibrate, wishes.recalibrate) : null,
-    button(t.settings, wishes.settings),
+    settings,
     muteButton(isMuted, t.sound, wishes.mute),
     button(t.home, wishes.home, 'plain back')
   );

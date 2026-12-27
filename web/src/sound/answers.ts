@@ -43,7 +43,9 @@ export class Answers {
     else if (event.type === 'missed') this.effects.play('hit', { gain: MISSED_GAIN });
     else if (event.type === 'cleared') this.praise(event.wasHit);
     else if (event.type === 'count') this.effects.play('count');
-    else if (event.type === 'confirm') this.ui.play('confirm');
+    // On every other screen the pressed button is heard itself.
+    else if (event.type === 'confirm' && this.game.phase === 'setup') this.ui.play('confirm');
+    else if (event.type === 'swipe') this.ui.play('focus');
     else if (event.type === 'phase') this.enter(event.phase, event.before, earned);
   }
 
