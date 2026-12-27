@@ -176,7 +176,12 @@ Measured with 40 drawn players at 30 poses a second, from the start of a duck of
 | Bending the back by 0.55 | 0 of 25 seen | 25 of 25, 170 ms |
 
 Through the camera picture and the real pose model the runner was low 173 to 258 ms after a drawn player began to bend,
-in 16 tries, each 0.25 seconds after the start of a step (`quickDuck` in the browser tests).
+in 24 tries, each 0.25 seconds after the start of a step (`quickDuck` in the browser tests). With two more games running
+on the same computer it was up to 313 ms.
+
+Shoulders also sink in the picture when somebody moves away from the camera, but then their feet come up. What the feet
+come up is taken off, and a duck ends halfway up from its lowest point. So nobody is stuck in a duck at 0.7 of the size
+at which they were measured, and nobody ducks by walking there.
 
 The price: whoever bends the knees 0.35 or more before a jump is shown as ducking for a moment. The jump counts as early
 as before. A hop of 0.25 during a step is still a jump.

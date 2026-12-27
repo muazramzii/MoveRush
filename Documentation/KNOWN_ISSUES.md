@@ -27,6 +27,7 @@
 | Whoever stretches after a run with both arms above the shoulders for 1.2 seconds presses the marked button | The next run begins, after a countdown of 3 seconds. The ring beside the words fills up before, and lowering one hand stops it |
 | Browser: bending the knees deeply before a jump looks like a duck | The runner ducks for a moment and then jumps. The jump is not later than before |
 | Browser: a hop of about 12 cm or more during a step to the side is a jump | The runner cannot duck before it lands, 0.7 seconds later. Lower hops do not count |
+| Browser: a camera at the height of the head sees no duck after a quick step back, to 0.8 of the size or less | The body moves up in that picture. Stand where you were measured, or measure again. A camera at hip height has no such problem down to 0.7 |
 | Browser: the lines stay where the player was measured | Whoever wanders off while marching ends up in another lane. The picture in the corner shows it. "Lean or step" in the settings takes the lines along |
 | C#: ducks are seen as late as before, and bending the back does not count | Only the browser game has the [quick duck](AI_MOTION_GUIDE.md#a-duck-right-after-a-change-of-lanes) and the lines |
 | Hands raised quickly above a picture that cuts off the player's head are not seen | No jump. The calibration refuses such a place, but the camera or the player can move later |
