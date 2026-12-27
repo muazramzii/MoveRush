@@ -385,6 +385,9 @@ export async function emptyRoom({ open }) {
   await press(page, 'Mula');
   await phase(page, 'playing');
   await phase(page, 'result', 60000);
+  // The first result after a start of the page stops the camera for about half a second. Nobody swipes that fast.
+  await page.locator('.hand-menu .raise b', { hasText: 'Main lagi' }).waitFor({ timeout: 5000 });
+  await page.waitForTimeout(1200);
   await move(page, 'swipeRight');
   await page.locator('.hand-menu .raise b', { hasText: 'Pilih dunia' }).waitFor({ timeout: 5000 });
   await page.waitForTimeout(900);
