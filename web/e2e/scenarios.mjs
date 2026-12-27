@@ -637,6 +637,15 @@ export async function fullScreen({ open }) {
   await press(page, 'Keluar dari skrin penuh');
   await page.getByRole('button', { name: 'Skrin penuh', exact: true }).waitFor();
   assert.equal(await isFull(), false);
+  // A change of the language builds the page again, and nobody wants to look for their place then.
+  const place = () => page.evaluate(() => [document.querySelector('.choices').scrollTop, document.activeElement.textContent]);
+  await press(page, 'English');
+  await page.locator('.choices').evaluate(list => list.scrollTo({ top: 300 }));
+  await page.evaluate(() => [...document.querySelectorAll('.choices button')].find(item => item.textContent === 'Bahasa Melayu').focus({ preventScroll: true }));
+  const before = await place();
+  await page.keyboard.press('Enter');
+  await page.getByRole('heading', { name: 'Tetapan' }).waitFor();
+  assert.deepEqual(await place(), before);
   assert.deepEqual(page.problems, []);
 }
 

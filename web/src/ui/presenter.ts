@@ -9,7 +9,7 @@ import { Command } from '../sim/rules';
 import type { Run } from '../sim/run';
 import type { LookChoice } from '../view/characters/cast';
 import type { WorldId } from '../view/worlds/plan';
-import { el, showMute } from './dom';
+import { el, placeIn, showMute } from './dom';
 import { Hud, type Tracking } from './hud';
 import { Preview } from './preview';
 import { homeScreen, worldScreen } from './home-screen';
@@ -90,7 +90,9 @@ export class Presenter {
   settings(cameras: readonly CameraName[], change: (part: Partial<Choices>) => void, close: () => void): void {
     // Somebody in a pause would lose the run with it.
     const test = this.game.phase === 'idle' ? this.wishes.testMoves : null;
+    const goBack = this.root.querySelector('.settings') ? placeIn(this.root, '.choices') : null;
     this.show('settings', settingsScreen(this.t, this.choices, cameras, change, close, test));
+    goBack?.();
   }
 
   /** Where to stand and how to move, before the browser asks for the camera. */

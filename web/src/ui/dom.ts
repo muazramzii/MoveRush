@@ -47,6 +47,22 @@ export function showMute(own: HTMLElement, isMuted: boolean, words: { readonly m
   own.firstElementChild!.textContent = isMuted ? words.unmute : words.mute;
 }
 
+/** What stays when a screen is built again: how far it was scrolled, and which button had the focus. Gives a function that puts both back. */
+export function placeIn(root: HTMLElement, scroller: string): () => void {
+  const buttons = () => [...root.querySelectorAll<HTMLElement>(FOCUSABLE)];
+  const top = root.querySelector(scroller)?.scrollTop ?? 0;
+  const all = buttons();
+  const index = all.indexOf(document.activeElement as HTMLElement);
+  const text = all[index]?.textContent;
+  return () => {
+    const now = buttons();
+    // Its number may have changed, its words only with the language.
+    const same = now[index]?.textContent === text ? now[index] : (now.find(item => text && item.textContent === text) ?? now[index]);
+    if (index >= 0) same?.focus({ preventScroll: true });
+    root.querySelector(scroller)?.scrollTo({ top });
+  };
+}
+
 /** Buttons whose middles are closer than this are in one row. */
 const ROW = 16;
 const FOCUSABLE = 'button:not([disabled]), select, input, [tabindex="0"]';
