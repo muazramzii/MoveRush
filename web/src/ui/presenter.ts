@@ -3,6 +3,7 @@ import { cueOf, type CueCommand } from '../game/cue';
 import { NOTHING, type Choices, type Finish, type Store } from '../game/store';
 import type { PracticeMove } from '../motion/flow';
 import type { Pose } from '../motion/body';
+import type { Gesture } from '../motion/interpreter';
 import type { CameraName, CameraProblem } from '../pose/camera';
 import type { OpenMode } from '../sim/modes';
 import { Command } from '../sim/rules';
@@ -25,6 +26,8 @@ const SLOW_SECONDS = 3;
 /** How long somebody may take to stand upright before the game asks for it. */
 const STAND_SECONDS = 0.6;
 const NOTICE_MS = 1600;
+/** Height of the picture in the corner, which is drawn while everything else moves too. */
+const SMALL = 270;
 
 const MOVES: Record<CueCommand, { readonly body: PracticeMove; readonly key: 'left' | 'right' | 'jump' | 'duck' }> = {
   [Command.Left]: { body: 'left', key: 'left' },
@@ -39,6 +42,8 @@ export class Presenter {
   private setup!: SetupScreen;
   t!: Strings;
   private readonly preview: Preview;
+  /** The same in the corner during a run. */
+  private readonly small: Preview;
   private readonly notice = el('p', { class: 'notice', attr: { 'aria-hidden': 'true' } });
   private shown = '';
   /** What the last run has brought. */
@@ -58,6 +63,7 @@ export class Presenter {
     private readonly wishes: Wishes
   ) {
     this.preview = new Preview(video);
+    this.small = new Preview(video, SMALL);
     this.translate();
   }
 
@@ -152,6 +158,10 @@ export class Presenter {
     this.show('paused', this.hud.root, pauseScreen(this.t, this.wishes, this.game.input === 'camera', this.choices.isMuted));
   }
 
+  seen(gesture: Gesture): void {
+    this.hud.seen(gesture);
+  }
+
   /** A coin was picked up at this place of the page. */
   collect(x: number, y: number): void {
     this.hud.collect(x, y);
@@ -174,7 +184,10 @@ export class Presenter {
     if (phase !== 'setup' || tracking !== 'slow') this.slowSince = now;
     if (phase !== 'setup' || game.isWaitingForPlayer) this.agreedSince = now;
     this.setup.warnAboutSpeed(now - this.slowSince > SLOW_SECONDS);
-    this.preview.draw(pose, flow.issue === null, choices.isMirrored, flow.isMeasured);
+    const { borders, side } = flow;
+    const sight = { pose, isMirrored: choices.isMirrored, borders, side };
+    this.preview.draw({ ...sight, isGood: flow.issue === null });
+    this.small.draw({ ...sight, isGood: tracking === 'good' });
     if (phase === 'result') this.root.querySelector<HTMLElement>('.hold')?.style.setProperty('--held', game.confirm.progress.toFixed(2));
   }
 
@@ -205,7 +218,7 @@ export class Presenter {
 
   private showRun(): void {
     if (this.shown === 'run') return;
-    if (this.choices.hasPreview && this.game.input === 'camera') this.hud.preview.replaceChildren(this.preview.canvas);
+    this.hud.watch(this.choices.showsCamera && this.game.input === 'camera' ? this.small.canvas : null);
     this.show('run', this.hud.root);
   }
 

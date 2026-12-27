@@ -1,5 +1,6 @@
 import type { Cue } from '../game/cue';
 import type { Game } from '../game/game';
+import type { Gesture } from '../motion/interpreter';
 import type { PoseTracker } from '../pose/tracker';
 import { Command } from '../sim/rules';
 import type { Session } from '../sim/session';
@@ -36,7 +37,9 @@ function measureOf({ mode, run, secondsLeft }: Session): string {
 /** The few things that matter during a run. The middle stays free for the track. */
 export class Hud {
   readonly root: HTMLElement;
-  readonly preview = el('div', { class: 'preview' });
+  /** What the camera sees, with the last movement that it recognised. */
+  private readonly move = el('p', { class: 'move', attr: { 'aria-hidden': 'true' } });
+  private readonly view = el('div', { class: 'preview' });
   private readonly coins = el('b', {}, '0');
   private readonly coinBox: HTMLElement;
   private readonly time = el('p', { class: 'time' });
@@ -61,8 +64,20 @@ export class Hud {
     const stop = button(t.pause, pause, 'plain');
     // Arrow keys and the space bar belong to the runner here, so the button takes no focus.
     stop.tabIndex = -1;
-    this.root = el('section', { class: 'hud' }, this.coinBox, el('div', { class: 'right' }, this.time, stop), this.count, this.cue, this.status, this.preview, ...this.flying);
+    this.root = el('section', { class: 'hud' }, this.coinBox, el('div', { class: 'right' }, this.time, stop), this.count, this.cue, this.status, this.view, this.move, ...this.flying);
     this.cue.hidden = true;
+  }
+
+  /** Puts the picture of the camera into the corner, or takes it away. */
+  watch(picture: HTMLCanvasElement | null): void {
+    this.view.replaceChildren(...(picture ? [picture] : []));
+    this.view.hidden = this.move.hidden = !picture;
+  }
+
+  seen(gesture: Gesture): void {
+    this.move.textContent = this.t.seen[gesture];
+    this.move.dataset.kind = gesture;
+    replay(this.move, 'fresh');
   }
 
   update(session: Session, tracking: Tracking): void {
@@ -77,7 +92,7 @@ export class Hud {
     this.time.classList.toggle('late', session.secondsLeft <= LATE);
     if (tracking === this.tracking) return;
     this.tracking = tracking;
-    this.status.dataset.state = tracking;
+    this.status.dataset.state = this.view.dataset.state = tracking;
     const { t } = this;
     this.status.textContent = { none: '', good: t.tracking, slow: t.trackingSlow, lost: t.trackingLost }[tracking];
   }

@@ -15,6 +15,7 @@
   --journey: max(calc(var(--u) * 400), 204px);
   --safe-x: max(calc(var(--u) * 96), 20px);
   --safe-y: max(calc(var(--u) * 54), 16px);
+  --view: max(calc(var(--u) * 380), 140px);
 }
 
 * {
@@ -612,9 +613,73 @@ kbd {
   position: absolute;
   right: var(--safe-x);
   bottom: calc(var(--safe-y) + max(var(--u) * 64, 40px));
-  width: max(calc(var(--u) * 320), 150px);
+  width: var(--view);
   overflow: hidden;
+  border: max(calc(var(--u) * 5), 2px) solid var(--gold);
   border-radius: max(calc(var(--u) * 14), 8px);
+  background: var(--ink);
+}
+
+/* The camera sees the player well enough to play. */
+.preview[data-state='good'] {
+  border-color: var(--lime);
+}
+
+/* The movement that was just recognised. For a moment it covers the line below the picture. */
+.move {
+  position: absolute;
+  right: var(--safe-x);
+  bottom: calc(var(--safe-y) - max(var(--u) * 6, 3px));
+  display: grid;
+  align-content: center;
+  width: var(--view);
+  min-height: max(calc(var(--u) * 58), 35px);
+  padding: 0 0.5em;
+  border-radius: max(calc(var(--u) * 14), 8px);
+  background: var(--lime);
+  color: var(--ink);
+  font: 800 max(calc(var(--u) * 40), 18px) / 1.2 var(--display);
+  text-align: center;
+  opacity: 0;
+}
+
+.move[hidden] {
+  display: none;
+}
+
+.move[data-kind='left'] {
+  text-align: left;
+}
+
+.move[data-kind='right'] {
+  text-align: right;
+}
+
+.move[data-kind='left']::before {
+  content: '\2190  ';
+}
+
+.move[data-kind='right']::after {
+  content: '  \2192';
+}
+
+.move[data-kind='jump']::before {
+  content: '\2191  ';
+}
+
+.move[data-kind='crouch']::before {
+  content: '\2193  ';
+}
+
+.move.fresh {
+  animation: noticed 900ms ease-out;
+}
+
+@keyframes noticed {
+  0%,
+  75% {
+    opacity: 1;
+  }
 }
 
 .preview canvas {

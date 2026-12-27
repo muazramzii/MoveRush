@@ -44,7 +44,7 @@ export class Answers {
     else if (event.type === 'cleared') this.praise(event.wasHit);
     else if (event.type === 'count') this.effects.play('count');
     else if (event.type === 'confirm') this.ui.play('confirm');
-    else this.enter(event.phase, event.before, earned);
+    else if (event.type === 'phase') this.enter(event.phase, event.before, earned);
   }
 
   /** Things that begin without an event. Call it for every drawn picture. */

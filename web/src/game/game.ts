@@ -25,6 +25,8 @@ export type GameEvent =
   | { readonly type: 'phase'; readonly phase: Phase; readonly before: Phase }
   | { readonly type: 'count'; readonly left: number }
   | { readonly type: 'move'; readonly command: Command }
+  /** The camera has seen a movement, whether or not the runner can follow it. */
+  | { readonly type: 'seen'; readonly gesture: Gesture }
   | { readonly type: 'coins'; readonly count: number }
   /** An obstacle is behind the runner. In training it may have been hit. */
   | { readonly type: 'cleared'; readonly wasHit: boolean }
@@ -35,10 +37,10 @@ export type GameEvent =
 const COUNTDOWN = 3;
 const CRASH_SECONDS = 1.3;
 const LONGEST_FRAME = 1;
-
-const COMMANDS: Record<Gesture, Command> = {
 /** A picture that takes this long holds up the poses as well. */
 const STALL = 0.15;
+
+const COMMANDS: Record<Gesture, Command> = {
   left: Command.Left,
   right: Command.Right,
   jump: Command.Jump,
@@ -148,7 +150,9 @@ export class Game {
     if (run) this.flow.runnerLane = (run.targetLane - 1) as -1 | 0 | 1;
     const gesture = this.flow.process(pose, now);
     if (this.phase === 'playing' && this.input === 'camera') {
-      if (gesture) this.press(COMMANDS[gesture]);
+      if (!gesture) return;
+      this.onEvent({ type: 'seen', gesture });
+      this.press(COMMANDS[gesture]);
       return;
     }
     const canConfirm = this.phase === 'result' || this.phase === 'paused' || this.isWaitingForPlayer;
@@ -171,11 +175,11 @@ export class Game {
   update(now: number): void {
     const seconds = Math.min(Math.max(now - this.lastUpdate, 0), LONGEST_FRAME);
     this.lastUpdate = now;
+    if (seconds > STALL) this.flow.excuse(seconds);
     this.flow.advance(now);
     if (this.phase === 'crashed' && now - this.endedAt >= CRASH_SECONDS) this.enter('result');
     if (!this.session || this.isRunOver || this.phase === 'idle') return;
     if (this.input === 'camera') this.followPlayer(now);
-    if (seconds > STALL) this.flow.excuse(seconds);
     else if (this.phase === 'countdown') this.countDown(this.countdownEnd - now, 'playing');
     this.session.isPaused = this.phase !== 'playing';
     if (this.isStarted) this.advance(this.session, seconds, now);

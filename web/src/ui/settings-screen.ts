@@ -85,7 +85,7 @@ export function settingsScreen(
           ['high', t.high]
         ]),
         pick(t.calm, 'isCalm', yesNo),
-        pick(t.preview, 'hasPreview', yesNo),
+        pick(t.preview, 'showsCamera', yesNo),
         pick(t.diagnostics, 'hasDiagnostics', yesNo)
       )
     ),

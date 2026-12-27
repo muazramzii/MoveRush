@@ -72,6 +72,15 @@ export class MotionInterpreter {
     return this.isPlaced ? this.zones.zone : this.sides.side;
   }
 
+  /** Where the lanes to the left and to the right begin, in the lengths of a pose. */
+  get borders(): readonly [number, number] {
+    const { torso, posture } = this.baseline;
+    const [middle, way] = this.isPlaced
+      ? [posture.hipX, this.settings.zoneEnter]
+      : [posture.shoulderX + this.sides.middle * torso, this.sides.border];
+    return [middle - way * torso, middle + way * torso];
+  }
+
   get isLost(): boolean {
     return this.tracking.isLost;
   }
@@ -122,6 +131,10 @@ export class MotionInterpreter {
     return this.interpret(pose, seconds);
   }
 
+  excuse(seconds: number): void {
+    this.tracking.excuse(seconds);
+  }
+
   advance(now: number): void {
     this.tracking.advance(now);
     if (this.tracking.isLost) this.lose();
@@ -131,10 +144,6 @@ export class MotionInterpreter {
     const { time } = pose;
     const legs = this.tracking.seesLegs;
     const bodySeconds = elapsed(this.lastBody, time);
-  excuse(seconds: number): void {
-    this.tracking.excuse(seconds);
-  }
-
     const body = this.smooth(pose, legs, bodySeconds);
     if (!this.isReady) {
       this.waitForNeutral(body, time);

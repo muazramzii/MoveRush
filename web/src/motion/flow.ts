@@ -87,6 +87,11 @@ export class MotionFlow {
     return this.interpreter?.side ?? 0;
   }
 
+  /** Where the lanes beside the player begin, once the player is measured. */
+  get borders(): readonly [number, number] | null {
+    return this.interpreter?.borders ?? null;
+  }
+
   get canStart(): boolean {
     return this.stage === 'ready' && this.interpreter!.isReady;
   }
@@ -179,16 +184,16 @@ export class MotionFlow {
     return this.stage === 'running' ? gesture : null;
   }
 
-  /** Call it for every drawn picture, so that a camera that stops is noticed. */
-  advance(now: number): void {
-    if (this.stage === 'no-camera') return;
-    if (this.interpreter) {
-      this.interpreter.advance(now);
   /** Tells that the game stood still for a moment. Without it the player would seem to be gone. */
   excuse(seconds: number): void {
     this.interpreter?.excuse(seconds);
   }
 
+  /** Call it for every drawn picture, so that a camera that stops is noticed. */
+  advance(now: number): void {
+    if (this.stage === 'no-camera') return;
+    if (this.interpreter) {
+      this.interpreter.advance(now);
       if (this.stage !== 'practice') this.follow(this.interpreter, now);
     } else if (this.stage !== 'searching' && now - this.lastPose >= this.settings.lostAfter) {
       this.restartSearch();
