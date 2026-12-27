@@ -64,6 +64,9 @@ the drawn player marching in front of the camera, 32 leans, jumps and squats in 
 | Below 100 ms from input to screen, p95 | 36 ms (p50 18 ms) from the camera picture to the drawn answer. **The camera itself and the display are not in it.** They usually add several pictures and could not be measured here |
 | At least 95% of the movements | 32 of 32, none added |
 
+With the player in the corner of the screen ([#56](https://github.com/muazramzii/MoveRush/pull/56)) the same test gave 32 of 32 again, none
+added, 30 poses a second and 95% of the pictures within 17.6 ms. The answer was drawn 37 ms (p95) after the camera picture.
+
 From the start of a movement to its recognition 279 ms pass (p50). Most of it is the body: a lean needs time to become
 a lean.
 

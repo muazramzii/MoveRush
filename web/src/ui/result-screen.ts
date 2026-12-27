@@ -22,7 +22,6 @@ export interface Result {
   readonly earned: Finish;
   /** Whether the world has its stamp, from this run or an earlier one. */
   readonly hasStamp: boolean;
-  readonly hasCamera: boolean;
   /** What became of the run on the server, for a run of the challenge. */
   readonly note: HTMLElement | null;
 }
@@ -41,9 +40,6 @@ export const clock = (seconds: number) => {
 const panel = (title: string, ...content: (HTMLElement | null)[]) =>
   el('section', { class: 'panel result', attr: { role: 'dialog', 'aria-label': title } }, el('h1', {}, title), ...content);
 
-/** The main button can be pressed with both hands up, by somebody who stands far from the keys. */
-const hands = (t: Strings, { hasCamera }: Result) => (hasCamera ? el('p', { class: 'small hands' }, el('i', { class: 'hold' }), t.handsAgain) : null);
-
 export const titleOf = (t: Strings, { mode, obstacle }: Pick<Result, 'mode' | 'obstacle'>) =>
   mode === 'training' ? t.play.trained : HITS[obstacle] ? t.overTitle : t.doneTitle;
 
@@ -61,8 +57,7 @@ export function resultScreen(t: Strings, wishes: Wishes, result: Result): HTMLEl
     result.note,
     el('dl', {}, fact(t.score, String(result.score)), fact(t.distance, `${Math.round(result.metres)} m`), fact(t.time, clock(result.seconds))),
     button(t.again, wishes.again, 'main'),
-    el('div', { class: 'pair' }, result.note ? button(t.online.challenge, wishes.challenge) : button(t.travel.choose, wishes.worlds), button(t.home, wishes.home, 'plain back')),
-    hands(t, result)
+    el('div', { class: 'pair' }, result.note ? button(t.online.challenge, wishes.challenge) : button(t.travel.choose, wishes.worlds), button(t.home, wishes.home, 'plain back'))
   );
 }
 
@@ -85,7 +80,6 @@ function trainingScreen(t: Strings, wishes: Wishes, result: Result): HTMLElement
     el('p', { class: 'advice' }, missed === 0 ? t.play.allPassed : t.play.somePassed),
     button(t.start, wishes.goOn, 'main'),
     button(t.play.repeat, wishes.again),
-    hands(t, result),
     button(t.home, wishes.home, 'plain back')
   );
 }

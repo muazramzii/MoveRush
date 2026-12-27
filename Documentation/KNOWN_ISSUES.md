@@ -23,6 +23,8 @@
 | Somebody of similar size who stays in front of the player for about 6 seconds is taken for the player | They control the run until they leave |
 | Somebody of similar size right beside or behind the player counts as being in the way, up to 1.4 torso lengths from hips to hips | The run waits until they step aside. With lanes by position the player comes one torso length closer |
 | Raising the hands instead of jumping needs both arms | Whoever can raise only one needs the keyboard to jump |
+| Pressing a button from afar needs both arms, like the raised hands above | Whoever can raise only one can mark another button, but needs the keyboard to press it |
+| Whoever stretches after a run with both arms above the shoulders for 1.2 seconds presses the marked button | The next run begins, after a countdown of 3 seconds. The ring beside the words fills up before, and lowering one hand stops it |
 | Hands raised quickly above a picture that cuts off the player's head are not seen | No jump. The calibration refuses such a place, but the camera or the player can move later |
 | Some steps of a distant player are missed when the camera lies on its side | The runner paused once for about half a second in about ten seconds ([guide](AI_MOTION_GUIDE.md#measured-with-the-real-networks)) |
 | Lanes by position leave little choice of the distance when the camera lies on its side | The calibration accepts only players whose shoulders and feet are 35% to 42% of the picture height apart. A camera in its usual position has no such problem |

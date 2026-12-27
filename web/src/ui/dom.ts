@@ -37,7 +37,7 @@ export function optionRow<T>(options: readonly (readonly [T, string])[], chosen:
 
 /** Turns the sound on and off. Its words say what it does next, and its picture how it is now. */
 export function muteButton(isMuted: boolean, words: { readonly mute: string; readonly unmute: string }, press: () => void): HTMLButtonElement {
-  const own = el('button', { class: 'button plain mute', attr: { type: 'button' }, on: { click: press } }, el('span'));
+  const own = el('button', { class: 'button plain mute near', attr: { type: 'button' }, on: { click: press } }, el('span'));
   showMute(own, isMuted, words);
   return own;
 }

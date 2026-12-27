@@ -71,12 +71,6 @@ export class Director {
     void this.playAgain();
   }
 
-  /** Both hands up after a run mean the main button, which leads out of a training. */
-  confirm(): void {
-    if (this.isTraining) this.goOn();
-    else void this.playAgain();
-  }
-
   /** Takes over how the player wants to move. In the middle of a run it would change what the run is worth. */
   adopt(): void {
     const { game, flow, tracker, camera, choices } = this.cast;
@@ -93,7 +87,12 @@ export class Director {
 
   /** The way to a run with the camera. Whoever is new here first hears where to stand. */
   startCamera(): void {
-    const { screens, choices, flow } = this.cast;
+    const { screens, choices, flow, camera } = this.cast;
+    // Somebody who came here by hand was measured a moment ago.
+    if (camera.isOpen && flow.stage === 'ready') {
+      this.play('camera');
+      return;
+    }
     flow.wantsPractice = !choices.hasSetUp;
     if (choices.hasSetUp) void this.openCamera();
     else screens.prepare();
@@ -157,16 +156,20 @@ export class Director {
     this.expectSides();
   }
 
-  /** Ends everything that has to do with a run and gives the camera back. */
-  stop(): void {
+  /** Ends everything that has to do with a run. The camera stays on only for somebody who goes on by hand. */
+  stop(keepsCamera = false): void {
     const { game, flow, camera, stage, awake, travel } = this.cast;
     this.isOpening = this.isTraining = false;
     travel(this.world);
     game.quit();
-    flow.setCamera(false);
-    camera.close();
     stage.reset();
     stage.show('portrait');
+    if (keepsCamera) {
+      game.browse(clock());
+      return;
+    }
+    flow.setCamera(false);
+    camera.close();
     awake.release();
   }
 

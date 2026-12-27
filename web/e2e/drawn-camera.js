@@ -17,7 +17,7 @@
     isHidden: false,
     startedAt: 0,
     walks: [],
-    /** left, right, jump, duck or hands. The hold is in seconds. */
+    /** left, right, jump, duck, hands, or a swipe of the right hand to the left or right. The hold is in seconds. */
     move(name, hold = 0.35) {
       this.moves.push({ name, hold, at: now() });
       return now();
@@ -45,13 +45,30 @@
     return place;
   }
 
+  /** The right hand beside the shoulders and above the hips, in upper bodies: lifted, across, and down again. */
+  function swiping(age, side) {
+    const [near, far] = [-0.15, 1.2];
+    const [from, to] = side > 0 ? [near, far] : [far, near];
+    const stops = [[0.4, from, 0.75], [0.1, from, 0.75], [0.35, to, 0.85], [0.15, to, 0.85], [0.4, 0.5, -0.05]];
+    let [x, y, start] = [0.5, -0.05, 0];
+    if (age < 0 || age > 1.4) return null;
+    for (const [seconds, nextX, nextY] of stops) {
+      const share = smooth((age - start) / seconds);
+      x += (nextX - x) * share;
+      y += (nextY - y) * share;
+      start += seconds;
+    }
+    return [x, y];
+  }
+
   function shape(time) {
-    const shape = { lean: 0, hips: 0, feet: 0, squat: 0, arms: 0, legs: [0, 0] };
+    const shape = { lean: 0, hips: 0, feet: 0, squat: 0, arms: 0, legs: [0, 0], hand: null };
     person.moves = person.moves.filter(move => time - move.at < move.hold + 2);
     for (const { name, hold, at } of person.moves) {
       const age = time - at;
       if (name === 'left' || name === 'right') shape.lean += (name === 'left' ? -0.52 : 0.52) * bump(age, hold, 0.2);
       if (name === 'duck') shape.squat += 0.62 * bump(age, hold, 0.22);
+      if (name.startsWith('swipe')) shape.hand = swiping(age, name === 'swipeRight' ? 1 : -1);
       if (name === 'hands') shape.arms += 0.95 * bump(age, hold, 0.3);
       if (name === 'jump') {
         const height = 0.5;
@@ -95,7 +112,7 @@
     pen.fillStyle = '#7da0b8';
     pen.fillRect(width * 0.07, height * 0.14, width * 0.19, height * 0.26);
     if (person.isHidden) return;
-    const { lean, hips, feet, squat, arms, legs } = shape(time);
+    const { lean, hips, feet, squat, arms, legs, hand } = shape(time);
     pen.lineCap = pen.lineJoin = 'round';
     // To the right of the person, up from the middle, as heights of the picture. A camera shows it swapped.
     const place = placeOf(time);
@@ -125,6 +142,14 @@
     pen.stroke();
     for (const side of [-1, 1]) {
       const reach = share => [side * (0.09 + (0.035 + 0.26 * Math.sin(angle)) * share), -0.27 * Math.cos(angle) * share];
+      if (side > 0 && hand) {
+        const [wristX, wristY] = [hand[0] * TORSO, (hand[1] - 1) * TORSO];
+        // The elbow hangs a little below the straight way.
+        const elbow = chest((0.09 + wristX) / 2 + 0.02, wristY / 2 - 0.04);
+        limb(pen, '#c7362c', 0.05, [chest(0.09, 0), elbow]);
+        limb(pen, '#e0a680', 0.034, [elbow, chest(wristX, wristY)]);
+        continue;
+      }
       limb(pen, '#c7362c', 0.05, [chest(...reach(0)), chest(...reach(0.5))]);
       limb(pen, '#e0a680', 0.034, [chest(...reach(0.5)), chest(...reach(1.08))]);
     }

@@ -8,12 +8,25 @@ Live handoff. Update it with every pull request. States: **Verified** (evidence 
 | Gate | State | Evidence or blocker |
 | --- | --- | --- |
 | A — Working build | Browser game verified, Unity **blocked** | [Browser game](../web/README.md): `web-ci` plays it in Chrome from the camera to the result. No Unity Editor or licence on the development machine |
-| B — Motion slice | Verified in the browser with a drawn figure, not with a person | Camera to picture in 51 ms (p95) at 30 poses and 60 pictures a second, 32 of 32 movements ([numbers](POSE_BENCHMARK.md)). Refused, missing, busy and unplugged cameras are tested, and so is somebody who leaves the picture. The recognition in C# has its own tests in `rules-ci` ([guide](AI_MOTION_GUIDE.md)). Nothing runs in Unity |
-| C — Original game experience | Verified in the browser by eye and by tests, not by players | Eight worlds, each with at least six segments, its own light, props, obstacles and song, home screen and choice of worlds, three runners to choose from, obstacles, coins, crash and result screens. Checked in 1080p by eye, 60 pictures a second. Endless, timed and training runs, each with rules of its own. A drawn figure passed 12 of 12 obstacles of the training by following the words on the screen. The camera is set up in three steps, and the runner shows each movement. Stamps, new clothes and a podium reward good runs. Every screen was looked at in Malay and English. Tests check that nothing is cut off, from a phone to 4K |
+| B — Motion slice | Verified in the browser with a drawn figure, tried by one person | Camera to picture in 51 ms (p95) at 30 poses and 60 pictures a second, 32 of 32 movements ([numbers](POSE_BENCHMARK.md)). Refused, missing, busy and unplugged cameras are tested, and so is somebody who leaves the picture. The recognition in C# has its own tests in `rules-ci` ([guide](AI_MOTION_GUIDE.md)). Nothing runs in Unity |
+| C — Original game experience | Verified in the browser by eye and by tests, tried by one player | Eight worlds, each with at least six segments, its own light, props, obstacles and song, home screen and choice of worlds, three runners to choose from, obstacles, coins, crash and result screens. Checked in 1080p by eye, 60 pictures a second. Endless, timed and training runs, each with rules of its own. A drawn figure passed 12 of 12 obstacles of the training by following the words on the screen. The camera is set up in three steps, and the runner shows each movement. Stamps, new clothes and a podium reward good runs. Every screen was looked at in Malay and English. Tests check that nothing is cut off, from a phone to 4K |
 | D — Audio and competition rules | Rules verified, sound built in the browser | [COIN_SPRINT_RULES.md](COIN_SPRINT_RULES.md): 1,000 courses proven reachable and 40 stored runs, both in `rules-ci`. Real time, pauses and trace recording are tested too. The browser game counts the same 40 runs identically (`web-ci`). Original music and sounds for every moment ([SOUND.md](SOUND.md)), measured and tested in Chrome, but nobody has judged them by ear yet |
 | E — Backend, online, Docker | Verified on one computer, no public server | 156 server tests against PostgreSQL. In the browser a new account plays ranked runs with keys and with the drawn camera, loses its connection, finds itself on the board and is deleted, all through the Docker stack (`compose-smoke`). The C# client has 110 tests and played a ranked run against the Docker stack, with a lost connection in between, and both sides counted the same coins; `smoke --full`, restart, backup and restore run on Docker. No public server. [API](API_DOCUMENTATION.md), [Docker](DOCKER_DEPLOYMENT.md), [security](SECURITY_REPORT.md) |
 | F — Release candidate | Ready to be tried | Version 0.1.0 of the browser game: a tag builds the archive, tests it, starts it and makes a draft. The owner tries it in front of a real camera and publishes it. Unity is not part of it |
 | G — Expansion | Not started | After F |
+
+## The first player
+
+The owner played the browser game in front of a real camera on 27 December 2026, on the development machine. In their
+words the look, the menus and the frame rate were fine and smooth. They found three things:
+
+| Found | Answer |
+| --- | --- |
+| Going to the right and to the left was not recognised | Steps back and second steps were lost. Mended in [#56](https://github.com/muazramzii/MoveRush/pull/56) |
+| Nobody sees whether the camera notices them | The corner shows the player and every movement ([#56](https://github.com/muazramzii/MoveRush/pull/56)) |
+| Every new run needs a walk to the laptop | One hand chooses, both hands press ([#58](https://github.com/muazramzii/MoveRush/pull/58)) |
+
+The answers were tested with a drawn figure. The same person still has to try them.
 
 ## Gate A detail
 
@@ -52,6 +65,7 @@ is one, a television ([guide](TV_SETUP.md)).
 | 20 times each: left, right, jump, duck | At least 19 of 20 count, and nothing counts that you did not do |
 | Stay down for 5 seconds | The runner stays down as long as you do |
 | Run into something, then hold up both hands | The run ends at once, and the next one starts clean |
+| After a run swipe one hand to the right, hold up both, swipe through the worlds and start one | Each swipe counts once, and nothing moves while you only rest or wipe your face |
 | Pull out the camera during a run, or leave the picture | The run waits, and goes on after a countdown |
 | Play for 15 minutes | Movements still arrive as quickly as at the start |
 | Listen to the music of two or three worlds | It lifts the run and does not get on your nerves |

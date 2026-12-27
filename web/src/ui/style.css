@@ -620,6 +620,11 @@ kbd {
   background: var(--ink);
 }
 
+/* The picture is on another screen. */
+.preview:empty {
+  display: none;
+}
+
 /* The camera sees the player well enough to play. */
 .preview[data-state='good'] {
   border-color: var(--lime);
@@ -731,12 +736,6 @@ dd {
   margin: 0;
   font: 750 max(calc(var(--u) * 40), 20px) / 1.2 var(--display);
   font-variant-numeric: tabular-nums;
-}
-
-.hands {
-  display: flex;
-  gap: 0.6em;
-  align-items: center;
 }
 
 .hold {

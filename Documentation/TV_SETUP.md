@@ -32,7 +32,10 @@ surprise.
 2. Press `F`, or the button with the four corners on the home screen. The settings have it too. `F` or `Esc` brings the
    browser back, and a run waits for you then.
 3. Choose **Mula lari** (Start run) and allow the camera. The game speaks Malay at first, and **Tetapan** (Settings) has English.
-4. Follow the three steps on the screen. To start and to play again, hold up both hands. Nobody has to go to the laptop.
+4. Follow the three steps on the screen. To start, hold up both hands.
+5. After a run, or in a pause, the corner shows what your hands do. **Both hands up** press the marked button, at first
+   **Main lagi** (Play again). **A swipe of one hand** to the left or right marks another one, or shows another world.
+   Nobody has to go to the laptop.
 
 A browser gives the camera only to `localhost` and to HTTPS addresses. The browser inside a television would reach the
 game over the network at a plain address. It could show the game but not see you. Use the laptop.
@@ -51,6 +54,7 @@ the server can be reached.
 | The camera is refused | The camera sign in the address bar, then **Allow**, and `Settings > Privacy & security > Camera` in Windows |
 | The camera is busy | Close video calls and the camera app |
 | The runner goes to the wrong lane | Look at the picture in the lower right corner. Cross one of the two lines with your shoulders. The settings make smaller movements count |
+| A swipe does not count | Let the other hand hang down. Move the hand from one side of the body to the other, between hip and eyes, in about half a second |
 | "Step back a little" does not go away | Tilt the camera down, or put it lower. The feet have to be in the picture |
 | Left and right are swapped | **Swap left and right** in the settings |
 | Movements come late | Game mode, the charger, fewer programs, then a lower **Graphics quality** in the settings |

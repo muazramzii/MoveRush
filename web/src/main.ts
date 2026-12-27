@@ -7,6 +7,7 @@ import './ui/stamps.css';
 import './ui/podium.css';
 import './ui/sound.css';
 import './ui/full-screen.css';
+import './ui/hands.css';
 import { App } from './app';
 
 const find = (id: string) => document.getElementById(id)!;
