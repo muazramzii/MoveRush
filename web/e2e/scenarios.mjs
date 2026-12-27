@@ -337,6 +337,30 @@ export async function handsFree({ open, out }) {
   assert.deepEqual(page.problems, []);
 }
 
+/** Somebody chooses the next world by hand and then walks away. The camera must not stay on for an empty room. */
+export async function emptyRoom({ open }) {
+  const page = await open({ hasCamera: true });
+  const isFilming = () => page.evaluate(() => document.querySelector('video').srcObject?.active === true);
+  await startWithCamera(page);
+  await press(page, 'Langkau latihan');
+  await press(page, 'Mula');
+  await phase(page, 'playing');
+  await phase(page, 'result', 60000);
+  await move(page, 'swipeRight');
+  await page.locator('.hand-menu .raise b', { hasText: 'Pilih dunia' }).waitFor({ timeout: 5000 });
+  await page.waitForTimeout(900);
+  await move(page, 'hands', 1.6);
+  await page.locator('.hand-menu .raise b', { hasText: 'Lari di sini' }).waitFor({ timeout: 6000 });
+  assert.equal(await isFilming(), true);
+  await page.evaluate(() => (window.drawn.person.isHidden = true));
+  await page.locator('.hand-menu .raise b', { hasText: 'Berdiri di hadapan kamera' }).waitFor({ timeout: 5000 });
+  // As if they had left most of a minute ago.
+  await page.evaluate(() => window.moverush.game.browse(performance.now() / 1000 - 44));
+  await page.getByRole('button', { name: 'Mula lari' }).waitFor({ timeout: 5000 });
+  assert.equal(await isFilming(), false);
+  assert.deepEqual(page.problems, []);
+}
+
 /** A ranked run in front of the camera hands in the commands of the run and nothing about the body. */
 export async function rankedCamera({ open }) {
   const page = await open({ hasCamera: true });
