@@ -2,6 +2,8 @@ import type { Signals } from './body';
 import { aboveSway, type MotionSettings } from './settings';
 
 const SHOULDER_SHARE = 0.6;
+/** Halfway up is up. Somebody who has moved away from the camera never comes back to the old height. */
+const UP_AGAIN = 0.5;
 
 /** How fast the hips and the shoulders go up, in upper bodies per second. */
 export interface Climb {
@@ -15,6 +17,8 @@ export class CrouchDetector {
   private readonly enter: number;
   private lowSince = NaN;
   private sinkingSince = NaN;
+  /** How low the hips and the shoulders have been in this duck. */
+  private deepest = { hips: 0, back: 0 };
 
   constructor(
     private readonly settings: MotionSettings,
@@ -25,6 +29,7 @@ export class CrouchDetector {
 
   reset(): void {
     this.isHeld = false;
+    this.deepest = { hips: 0, back: 0 };
     this.interrupt();
   }
 
@@ -34,8 +39,13 @@ export class CrouchDetector {
 
   /** Call it for every pose, also when nothing else can begin. */
   release(body: Signals): void {
-    const { crouchExit, bowExit } = this.settings;
-    if (this.isHeld && -body.rise <= crouchExit && bowOf(body) <= bowExit) this.reset();
+    if (!this.isHeld) return;
+    const { bowEnter, bowExit, crouchEnter, crouchExit } = this.settings;
+    const { deepest } = this;
+    deepest.hips = Math.max(deepest.hips, -body.rise);
+    deepest.back = Math.max(deepest.back, bowOf(body));
+    const isUp = (low: number, most: number, exit: number, enter: number) => low <= clamp(most * UP_AGAIN, exit, enter);
+    if (isUp(-body.rise, deepest.hips, crouchExit, crouchEnter) && isUp(bowOf(body), deepest.back, bowExit, bowEnter)) this.reset();
   }
 
   /** Low enough for long enough. */
@@ -74,3 +84,5 @@ function bowOf({ shoulderRise, lean }: Signals): number {
   const upright = Math.sqrt(Math.max(1 - lean * lean, 0));
   return -shoulderRise - (1 - upright);
 }
+
+const clamp = (value: number, least: number, most: number) => Math.min(Math.max(value, least), most);
