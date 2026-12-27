@@ -6,8 +6,8 @@ spot, lean or step aside to change lanes, jump, crouch, and collect more coins t
 ![A run through Coastal Rush, with palms on the left and the sea on the right](Documentation/images/run.jpg)
 
 The game runs in the browser, on a laptop that is connected to a television. It has eight Malaysian worlds, three
-runners and original music, in Malay and English. **It was tested with a drawn figure in front of a drawn camera, not
-yet with people** ([what is proven](Documentation/STATUS.md)). There is no public server and no published release.
+runners and original music, in Malay and English. **It was tested with a drawn figure in front of a drawn camera
+and by one person, not yet by more** ([what is proven](Documentation/STATUS.md)). There is no public server and no published release.
 
 | | |
 | --- | --- |
@@ -33,7 +33,9 @@ to do when something is wrong, see [Playing on a television](Documentation/TV_SE
 
 The first time, the game sets up the camera with you in three steps: clear a space, stand inside the outline 2 to 3
 metres from the webcam, and try every movement while the runner shows it. A run starts when you hold up both hands.
-After that the game only measures you. **The camera pictures stay in the browser. Nothing is recorded or sent.**
+During a run a corner shows you, the two lines that change the lane, and every movement that the game saw. **The camera pictures stay in the browser. Nothing is recorded or sent.**
+
+![A training run. The corner shows a drawn player who stepped to the left, and names the movement](Documentation/images/camera.jpg)
 
 | Action | Body | Keyboard |
 | --- | --- | --- |
