@@ -68,7 +68,7 @@ With the player in the corner of the screen ([#56](https://github.com/muazramzii
 added, 30 poses a second and 95% of the pictures within 17.6 ms. The answer was drawn 37 ms (p95) after the camera picture.
 
 From the start of a movement to its recognition 279 ms passed (p50). Most of it is the body: a lean needs time to become
-a lean. Since [#59](https://github.com/muazramzii/MoveRush/issues/59) it is 173 ms, with 32 of 32 again and 19 ms (p95)
+a lean. Since [#60](https://github.com/muazramzii/MoveRush/pull/60) it is 173 ms, with 32 of 32 again and 19 ms (p95)
 from the camera picture to the answer. Part of that comes from the drawn player, who leans further now to cross a line.
 
 Measured in the world Sawah Sprint. Earlier runs of the same day gave 38 to 51 ms (p95): the model and the picture share
@@ -91,14 +91,18 @@ during a run, unless somebody starts with the keyboard at once.
 
 ### A quarter of an hour
 
-Before the worlds were added, `node e2e/run.mjs longSession` played 84 runs in 15 minutes and looked at the numbers ten times.
+`node e2e/run.mjs longSession` played version 0.1.0 with the drawn camera in 1080p: 94 runs in 15 minutes, with a look at
+the numbers every 25 seconds.
 
-| | First look | Last look | Worst |
+| | First look | Last look | Worst of 38 |
 | --- | --- | --- | --- |
-| Poses a second | 30 | 29.5 | 29.5 |
-| Camera picture to drawn answer, p95 | 38 ms | 53 ms | 53 ms |
-| Pictures, p99 | 17.9 ms | 17.9 ms | 18.5 ms |
-| Memory of the page | 13 MB | 24 MB | 24 MB, between 13 and 24 all the time |
-| Shapes and textures on the graphics card | 25 and 4 | 25 and 4 | 25 and 4 |
+| Poses a second | 29.5 | 30 | 28.5 |
+| Camera picture to drawn answer, p95 | 53 ms | 54 ms | 54 ms |
+| Pictures, p99 | 229 ms, while the game still loads | 19.3 ms | 24.1 ms after the first look |
+| Memory of the page | 24 MB | 34 MB | 38 MB, between 20 and 38 all the time |
+| Shapes and textures on the graphics card | 57 and 5 | 57 and 5 | 57 and 5 |
 
-Unit tests and other work ran on the same computer meanwhile.
+**The try before that one failed.** At one of its looks the game had read fewer than 25 poses a second. Which look and how
+many is not known, because the test did not say, and the cause was not found. A program that trained a model on the
+same processor was suspected, but the game kept 29.5 to 30 poses a second in a minute beside it. The test shows all its
+numbers now, also when it fails.

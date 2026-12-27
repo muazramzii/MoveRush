@@ -15,6 +15,7 @@
 | Thresholds for movements were tested with drawn poses and a drawn figure only | They will need tuning with people |
 | Drawn poses are recognised reliably up to 8% point error; at 12% every fifth calibration is refused, at 16% every second | A poor camera or bad light may not be playable |
 | A computer that manages fewer than about 10 pictures a second misses quick movements | The game says so on the screen. On the measured laptop it sees 30 a second with a graphics card and 24 to 28 without one. A laptop on battery power is slower |
+| In one of two tries of 15 minutes the game once read fewer than 25 poses a second | For a moment movements may have been seen late. The cause is not known ([numbers](POSE_BENCHMARK.md#a-quarter-of-an-hour)) |
 | Nobody has played the browser game in front of a camera for these tests | Everything about recognition and delay comes from drawn figures. The delay of the camera and the display is not measured |
 | Nobody has connected a television | The [guide](TV_SETUP.md) was written from settings and not from trying. The game was drawn in 1080p and 4K |
 | Tried in Chrome only | Edge uses the same engine. Firefox and Safari may read the camera more slowly or not at all |
