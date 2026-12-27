@@ -12,6 +12,7 @@ const ARM = 1.08;
 
 export type Curve = (time: number) => number;
 type Pair = (time: number) => readonly [number, number];
+export type Spot = readonly [x: number, y: number];
 
 const smooth = (x: number) => {
   const t = Math.min(1, Math.max(0, x));
@@ -63,6 +64,8 @@ export class DrawnPlayer {
   hops: Pair[] = [];
   legs: Pair = () => [0, 0];
   arms: Pair = () => [0, 0];
+  /** Places of the wrists beside the shoulders and above the hips, for hands that do something else. */
+  hands: (time: number) => readonly [Spot | null, Spot | null] = () => [null, null];
   bounce: Curve = () => 0;
   isHidden: (time: number) => boolean = () => false;
   areLegsHidden: (time: number) => boolean = () => false;
@@ -144,8 +147,11 @@ export class DrawnPlayer {
     const [leftArm, rightArm] = this.arms(time);
     const [leftOut, leftUp] = reach(leftArm);
     const [rightOut, rightUp] = reach(rightArm);
-    put(-0.09, HIPS + TORSO, walk + lean - leftOut, hips + leftUp, upper);
-    put(0.09, HIPS + TORSO, walk + lean + rightOut, hips + rightUp, upper);
+    const [left, right] = this.hands(time);
+    if (left) put(0, HIPS, walk + lean + left[0], hips + left[1], upper);
+    else put(-0.09, HIPS + TORSO, walk + lean - leftOut, hips + leftUp, upper);
+    if (right) put(0, HIPS, walk + lean + right[0], hips + right[1], upper);
+    else put(0.09, HIPS + TORSO, walk + lean + rightOut, hips + rightUp, upper);
     if (points.length !== JOINTS) throw new Error('A joint is missing.');
     return { time, halfWidth: 8 / 9, points };
   }
