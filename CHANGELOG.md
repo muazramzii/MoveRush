@@ -77,6 +77,8 @@ There is no public one. The other limits are in the
   ([#54](https://github.com/muazramzii/MoveRush/pull/54)).
 - During a run a corner shows the player as the camera sees them, the lines that change the lane, and every movement
   that was recognised ([#56](https://github.com/muazramzii/MoveRush/pull/56)).
+- After a run and in a pause a swipe of one hand moves the choice, also between the worlds, and both hands up press it.
+  Nobody has to walk to the laptop for the next run ([#58](https://github.com/muazramzii/MoveRush/pull/58)).
 
 ### Changed
 

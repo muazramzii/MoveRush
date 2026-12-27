@@ -158,6 +158,22 @@ replaces the hop with raising both hands to the head. It works while marching.
 Raised hands were preferred to a raised knee after a measurement ([D15](DECISIONS.md)). They need both
 arms. Whoever can raise only one still needs the keyboard.
 
+### Buttons without a mouse
+
+After a run, in a pause and between the worlds the browser game listens to the hands. Both hands above the shoulders for
+1.2 seconds press the marked button. One hand that swipes marks another one.
+
+- A swipe goes 0.85 torso lengths to a side within 0.7 seconds, seen from the shoulders, so walking about moves nothing.
+  Either hand can swipe to either side.
+- It counts between 0.35 and 1.6 torso lengths above the hips, about from the belly to the eyes, and only when the way to
+  the side is at least 1.8 times the way up or down. The other hand has to be low.
+- The way back does not count for 1.1 seconds.
+
+Measured with drawn poses, 25 players with both hands and to both sides: at least 98 of 100 swipes counted once and to
+the right side in each case, with 0.2 to 0.6 seconds for a swipe, 0.6 to 1.3 times the usual size, 15 poses a second or
+an error of 0.008. Wiping the face, waving, drinking, a hand on the hip, stretching, one hand or both hands raised,
+running with bent arms and walking about gave no swipe in 25 tries each.
+
 ### Standing in a lane instead of leaning
 
 With `LaneStyle.Position` the runner takes the lane in which the player stands. `MotionFlow.Controls.Choose`

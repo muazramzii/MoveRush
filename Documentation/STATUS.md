@@ -52,6 +52,7 @@ is one, a television ([guide](TV_SETUP.md)).
 | 20 times each: left, right, jump, duck | At least 19 of 20 count, and nothing counts that you did not do |
 | Stay down for 5 seconds | The runner stays down as long as you do |
 | Run into something, then hold up both hands | The run ends at once, and the next one starts clean |
+| After a run swipe one hand to the right, hold up both, swipe through the worlds and start one | Each swipe counts once, and nothing moves while you only rest or wipe your face |
 | Pull out the camera during a run, or leave the picture | The run waits, and goes on after a countdown |
 | Play for 15 minutes | Movements still arrive as quickly as at the start |
 | Listen to the music of two or three worlds | It lifts the run and does not get on your nerves |

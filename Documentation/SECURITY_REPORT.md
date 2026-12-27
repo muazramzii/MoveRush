@@ -49,7 +49,7 @@ and the image for serious findings that have a fix.
 | The camera starts only after a click and the browser's own question | The game asks nowhere else | Browser test with a refused, missing and busy camera |
 | Pictures and poses stay in the page | The page has no code that sends them, and its content policy blocks every other server | Browser test: no request at all during a run |
 | Nothing is recorded | Each picture is closed once the model has read it. The browser keeps the settings, the own record, whether somebody was signed in, and ranked runs that still wait for the server | Browser test on the stored names |
-| The camera is off outside a game | The main menu ends the stream | Browser test |
+| The camera is off outside a game | The main menu ends the stream. It stays on only between a run and the choice of the next world, when the player went there by hand. The screen shows its picture, and 45 seconds after the last person left it goes off | Browser tests |
 
 ## Known limits
 
