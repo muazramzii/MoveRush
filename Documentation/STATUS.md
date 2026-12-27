@@ -48,6 +48,7 @@ is one, a television ([guide](TV_SETUP.md)).
 | Try | Good when |
 | --- | --- |
 | Set up the camera, 2 to 3 metres away | The game measures you at the first or second attempt |
+| Step to the right, back, to the left and back | The runner follows each step, and the picture in the corner names it |
 | 20 times each: left, right, jump, duck | At least 19 of 20 count, and nothing counts that you did not do |
 | Stay down for 5 seconds | The runner stays down as long as you do |
 | Run into something, then hold up both hands | The run ends at once, and the next one starts clean |
