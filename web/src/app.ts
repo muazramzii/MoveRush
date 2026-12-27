@@ -5,7 +5,7 @@ import type { Pose } from './motion/body';
 import { MotionFlow } from './motion/flow';
 import { Challenge } from './online/challenge';
 import { motionSettings } from './motion/settings';
-import { Camera } from './pose/camera';
+import { Camera, type CameraName } from './pose/camera';
 import { PoseTracker } from './pose/tracker';
 import { Soundscape } from './sound/soundscape';
 import { Awake } from './ui/awake';
@@ -41,7 +41,7 @@ export class App {
   private readonly director: Director;
   private pose: Pose | null = null;
   private lastDraw = 0;
-  private cameras: Awaited<ReturnType<typeof Camera.list>> = [];
+  private cameras: readonly CameraName[] = [];
   private readonly traveller = new Traveller(openWorld, world => this.stage.setWorld(world));
 
   constructor(screen: HTMLElement, spoken: HTMLElement, canvas: HTMLCanvasElement, video: HTMLVideoElement) {

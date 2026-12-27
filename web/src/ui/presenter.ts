@@ -3,7 +3,7 @@ import { cueOf, type CueCommand } from '../game/cue';
 import { NOTHING, type Choices, type Finish, type Store } from '../game/store';
 import type { PracticeMove } from '../motion/flow';
 import type { Pose } from '../motion/body';
-import type { CameraProblem } from '../pose/camera';
+import type { CameraName, CameraProblem } from '../pose/camera';
 import type { OpenMode } from '../sim/modes';
 import { Command } from '../sim/rules';
 import type { Run } from '../sim/run';
@@ -87,7 +87,7 @@ export class Presenter {
     this.show('runners', runnerScreen(this.t, this.choices, stamps, change, this.wishes.home));
   }
 
-  settings(cameras: readonly { id: string; name: string }[], change: (part: Partial<Choices>) => void, close: () => void): void {
+  settings(cameras: readonly CameraName[], change: (part: Partial<Choices>) => void, close: () => void): void {
     // Somebody in a pause would lose the run with it.
     const test = this.game.phase === 'idle' ? this.wishes.testMoves : null;
     this.show('settings', settingsScreen(this.t, this.choices, cameras, change, close, test));

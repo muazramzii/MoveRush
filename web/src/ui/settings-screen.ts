@@ -1,4 +1,5 @@
 import type { Choices } from '../game/store';
+import type { CameraName } from '../pose/camera';
 import { LOUDEST } from '../sound/mixer';
 import { button, el, optionRow } from './dom';
 import { fullScreenButton } from './full-screen';
@@ -8,7 +9,7 @@ import type { Strings } from './strings';
 export function settingsScreen(
   t: Strings,
   choices: Choices,
-  cameras: readonly { id: string; name: string }[],
+  cameras: readonly CameraName[],
   change: (choices: Partial<Choices>) => void,
   close: () => void,
   /** Tries the movements in front of the camera, or null while a run is waiting. */
