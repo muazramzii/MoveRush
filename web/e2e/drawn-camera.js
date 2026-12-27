@@ -17,7 +17,7 @@
     isHidden: false,
     startedAt: 0,
     walks: [],
-    /** left, right, jump, duck, hands, or a swipe of the right hand to the left or right. The hold is in seconds. */
+    /** left, right, jump, duck, bow, hands, or a swipe of the right hand to the left or right. The hold is in seconds. */
     move(name, hold = 0.35) {
       this.moves.push({ name, hold, at: now() });
       return now();
@@ -62,12 +62,13 @@
   }
 
   function shape(time) {
-    const shape = { lean: 0, hips: 0, feet: 0, squat: 0, arms: 0, legs: [0, 0], hand: null };
+    const shape = { lean: 0, hips: 0, feet: 0, squat: 0, bow: 0, arms: 0, legs: [0, 0], hand: null };
     person.moves = person.moves.filter(move => time - move.at < move.hold + 2);
     for (const { name, hold, at } of person.moves) {
       const age = time - at;
-      if (name === 'left' || name === 'right') shape.lean += (name === 'left' ? -0.52 : 0.52) * bump(age, hold, 0.2);
+      if (name === 'left' || name === 'right') shape.lean += (name === 'left' ? -0.75 : 0.75) * bump(age, hold, 0.2);
       if (name === 'duck') shape.squat += 0.62 * bump(age, hold, 0.22);
+      if (name === 'bow') shape.bow += 0.55 * bump(age, hold, 0.25);
       if (name.startsWith('swipe')) shape.hand = swiping(age, name === 'swipeRight' ? 1 : -1);
       if (name === 'hands') shape.arms += 0.95 * bump(age, hold, 0.3);
       if (name === 'jump') {
@@ -112,7 +113,7 @@
     pen.fillStyle = '#7da0b8';
     pen.fillRect(width * 0.07, height * 0.14, width * 0.19, height * 0.26);
     if (person.isHidden) return;
-    const { lean, hips, feet, squat, arms, legs, hand } = shape(time);
+    const { lean, hips, feet, squat, bow, arms, legs, hand } = shape(time);
     pen.lineCap = pen.lineJoin = 'round';
     // To the right of the person, up from the middle, as heights of the picture. A camera shows it swapped.
     const place = placeOf(time);
@@ -130,7 +131,7 @@
       limb(pen, '#28406b', 0.06, [knee, ankle]);
       limb(pen, '#f4f4f2', 0.045, [on(foot, side * 0.05, -0.42 + (feet + lift) * TORSO), on(foot, side * 0.068, -0.432 + (feet + lift) * TORSO)]);
     }
-    const chest = (x, y) => at(x + lean * TORSO, 0.27 + y + lower * TORSO);
+    const chest = (x, y) => at(x + lean * TORSO, 0.27 + y + (lower - bow) * TORSO);
     const waist = (x, y) => at(x + lean * 0.3 * TORSO, 0.02 + y + lower * TORSO);
     pen.fillStyle = '#c7362c';
     pen.strokeStyle = 'rgba(0,0,0,0.4)';

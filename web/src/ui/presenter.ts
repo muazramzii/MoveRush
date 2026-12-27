@@ -193,7 +193,7 @@ export class Presenter {
     const { borders, side } = flow;
     const isSeen = game.unseenFor(now) < UNSEEN_SECONDS;
     const isPlain = BY_HAND.includes(this.shown);
-    const sight = { pose, isMirrored: choices.isMirrored, borders, side };
+    const sight = { pose, isMirrored: choices.isMirrored, borders, side, names: this.t.places };
     this.preview.draw({ ...sight, isGood: flow.issue === null });
     this.small.draw({ ...sight, isGood: isPlain ? isSeen : tracking === 'good', isPlain });
     // A camera that was unplugged sees no hands.
@@ -227,7 +227,7 @@ export class Presenter {
     const cue = cueOf(run, game.input);
     const move = cue && MOVES[cue.command];
     const hasKeys = game.input === 'keyboard';
-    const name = move ? (hasKeys ? t.play.keys[move.key] : moveName(t, move.body, choices.jump, choices.lanes)) : '';
+    const name = move ? (hasKeys ? t.play.keys[move.key] : moveName(t, move.body, choices.jump, choices.steering)) : '';
     this.hud.tell(cue, cue?.command === Command.Duck && run.isLow ? t.play.stayLow : name, hasKeys);
   }
 

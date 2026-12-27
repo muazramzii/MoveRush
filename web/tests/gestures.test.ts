@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { Gesture } from '../src/motion/interpreter';
 import { DrawnPlayer, hop, pulse, random, sum, type Curve } from './drawn-player';
-import { FlowSession } from './flow-session';
+import { motionSettings, type LaneStyle } from '../src/motion/settings';
+import { FlowSession, leaning } from './flow-session';
 
 interface Move {
   readonly gesture: Gesture;
@@ -10,9 +11,9 @@ interface Move {
 
 /**
  * A player who marches and makes a movement every 1.6 to 2.6 seconds, each a little different. People
- * stop marching for a jump or a crouch and go on afterwards.
+ * stop marching for a jump or a crouch and go on afterwards. Between fixed lines the way back counts as well.
  */
-function shuffled(seed: number, count: number, start: number) {
+function shuffled(seed: number, count: number, start: number, lanes: LaneStyle) {
   const next = random(seed);
   const between = (low: number, high: number) => low + next() * (high - low);
   const player = new DrawnPlayer(seed);
@@ -32,7 +33,11 @@ function shuffled(seed: number, count: number, start: number) {
       player.stand(time - 0.1, time + length + 0.4);
       squats.push(pulse(time, length, between(0.5, 0.8), between(0.18, 0.3)));
     } else {
-      leans.push(pulse(time, between(0.1, 0.5), between(0.5, 0.8) * (gesture === 'left' ? -1 : 1), between(0.15, 0.25)));
+      const hold = between(0.1, 0.5);
+      const deep = lanes === 'lean' ? between(0.5, 0.8) : between(0.65, 1);
+      const ramp = between(0.15, 0.25);
+      leans.push(pulse(time, hold, deep * (gesture === 'left' ? -1 : 1), ramp));
+      if (lanes === 'position') moves.push({ gesture: gesture === 'left' ? 'right' : 'left', time: time + ramp + hold });
     }
     moves.push({ gesture, time });
     time += length + between(1, 2);
@@ -58,15 +63,15 @@ function compare(moves: Move[], seen: { gesture: Gesture; time: number }[]) {
 }
 
 /** Several players with twenty movements each. */
-function measure(rate: number, noise: number, scale: number, players = 8) {
+function measure(rate: number, noise: number, scale: number, lanes: LaneStyle, players = 8) {
   let drawn = 0;
   let added = 0;
   let recognised = 0;
   for (let seed = 1; seed <= players; seed++) {
-    const { player, moves, end } = shuffled(seed, 20, 8);
+    const { player, moves, end } = shuffled(seed, 20, 8, lanes);
     player.noise = noise;
     player.scale = scale;
-    const session = new FlowSession(player, rate).start();
+    const session = new FlowSession(player, rate, motionSettings(), lanes).start();
     expect(session.flow.stage).toBe('running');
     const result = compare(moves, session.until(end).gestures);
     drawn += moves.length;
@@ -76,7 +81,7 @@ function measure(rate: number, noise: number, scale: number, players = 8) {
   return { share: recognised / drawn, added: added / drawn };
 }
 
-describe('at least 95 of 100 movements are recognised and hardly any is added', () => {
+describe.each(['position', 'lean'] as const)('at least 95 of 100 movements are recognised and hardly any is added (%s)', lanes => {
   it.each([
     { rate: 60, noise: 0.003, scale: 1 },
     { rate: 30, noise: 0.003, scale: 1 },
@@ -86,7 +91,7 @@ describe('at least 95 of 100 movements are recognised and hardly any is added', 
     { rate: 24, noise: 0.005, scale: 1 },
     { rate: 15, noise: 0.005, scale: 1 }
   ])('$rate pictures a second, error $noise, size $scale', ({ rate, noise, scale }) => {
-    const { share, added } = measure(rate, noise, scale);
+    const { share, added } = measure(rate, noise, scale, lanes);
     expect(share).toBeGreaterThanOrEqual(0.95);
     expect(added).toBeLessThanOrEqual(0.02);
   });
@@ -156,7 +161,7 @@ describe('nothing is invented', () => {
 describe('one movement counts once', () => {
   it('a held lean moves one lane', () => {
     const player = new DrawnPlayer();
-    const session = new FlowSession(player).start();
+    const session = leaning(player).start();
     player.lean = pulse(session.now + 1, 3, 0.7);
     session.until(session.now + 6);
     expect(session.gestures.map(item => item.gesture)).toEqual(['right']);
@@ -164,7 +169,7 @@ describe('one movement counts once', () => {
 
   it('two quick leans to the same side move two lanes', () => {
     const player = new DrawnPlayer();
-    const session = new FlowSession(player).start();
+    const session = leaning(player).start();
     const start = session.now + 1;
     player.lean = sum(pulse(start, 0.05, 0.6, 0.15), pulse(start + 0.5, 0.05, 0.6, 0.15));
     session.until(start + 3);

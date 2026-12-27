@@ -64,9 +64,9 @@ export function settingsScreen(
           ['hop', t.hop],
           ['hands', t.hands]
         ]),
-        pick(t.laneStyle, 'lanes', [
-          ['lean', t.lean],
-          ['position', t.position]
+        pick(t.laneStyle, 'steering', [
+          ['position', t.position],
+          ['lean', t.lean]
         ]),
         pick(t.running, 'isAlwaysRunning', [
           [true, t.always],

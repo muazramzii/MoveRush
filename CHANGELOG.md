@@ -82,12 +82,17 @@ There is no public one. The other limits are in the
 
 ### Changed
 
+- The camera picture has three named places, left, middle and right. The runner is in the lane of the place in which the
+  player is. Before, the lines went along with the player, which can still be chosen
+  ([#59](https://github.com/muazramzii/MoveRush/issues/59)).
 - Coin Sprint has new rules, ruleset 2: the first hit ends the run, and the runner ducks for as long as the
   player does. Results of ruleset 1 keep their own boards
   ([#32](https://github.com/muazramzii/MoveRush/pull/32)).
 
 ### Fixed
 
+- A duck right after a change of lanes came late, up to 0.6 seconds after a step with a small hop. It is now seen while
+  the body goes down, and bending the back counts too ([#59](https://github.com/muazramzii/MoveRush/issues/59)).
 - Resuming a paused run reset it, the combo bonus never reached the score, and obstacle density never
   rose ([#4](https://github.com/muazramzii/MoveRush/pull/4)).
 - Small steps did not count, feet below the picture were accepted by the calibration, and its advice

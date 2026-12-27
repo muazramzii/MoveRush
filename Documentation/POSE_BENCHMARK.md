@@ -67,8 +67,9 @@ the drawn player marching in front of the camera, 32 leans, jumps and squats in 
 With the player in the corner of the screen ([#56](https://github.com/muazramzii/MoveRush/pull/56)) the same test gave 32 of 32 again, none
 added, 30 poses a second and 95% of the pictures within 17.6 ms. The answer was drawn 37 ms (p95) after the camera picture.
 
-From the start of a movement to its recognition 279 ms pass (p50). Most of it is the body: a lean needs time to become
-a lean.
+From the start of a movement to its recognition 279 ms passed (p50). Most of it is the body: a lean needs time to become
+a lean. Since [#59](https://github.com/muazramzii/MoveRush/issues/59) it is 173 ms, with 32 of 32 again and 19 ms (p95)
+from the camera picture to the answer. Part of that comes from the drawn player, who leans further now to cross a line.
 
 Measured in the world Sawah Sprint. Earlier runs of the same day gave 38 to 51 ms (p95): the model and the picture share
 one graphics card, and whatever else the computer does counts too.

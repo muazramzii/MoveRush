@@ -1,5 +1,6 @@
 import { compare, postureOf, type Baseline, type Pose, type Signals } from './body';
-import { CrouchDetector, HandsDetector, JumpDetector, SideDetector, ZoneDetector, type Side } from './detectors';
+import { CrouchDetector } from './crouch';
+import { HandsDetector, JumpDetector, SideDetector, ZoneDetector, type Side } from './detectors';
 import { OneEuroFilter } from './filter';
 import { MarchDetector } from './march';
 import { NeutralStance } from './neutral';
@@ -13,7 +14,7 @@ const NEUTRAL_HEIGHT = 0.12;
 /** Turns poses of one calibrated player into movements. Each reads only the joints that it needs. */
 export class MotionInterpreter {
   jump: JumpStyle = 'hop';
-  /** Where the runner is, from minus one to one. Needed for lanes on the floor. */
+  /** Where the runner is, from minus one to one. Needed for the three places. */
   runnerLane: Side = 0;
   isReady = false;
   needsCalibration = false;
@@ -26,7 +27,7 @@ export class MotionInterpreter {
   private readonly hands: HandsDetector;
   private readonly crouches: CrouchDetector;
   private readonly filters: Record<keyof Signals, OneEuroFilter>;
-  private laneStyle: LaneStyle = 'lean';
+  private laneStyle: LaneStyle = 'position';
   private lastPose = -Infinity;
   private lastBody = -Infinity;
   private lastLegs = -Infinity;
@@ -75,10 +76,9 @@ export class MotionInterpreter {
   /** Where the lanes to the left and to the right begin, in the lengths of a pose. */
   get borders(): readonly [number, number] {
     const { torso, posture } = this.baseline;
-    const [middle, way] = this.isPlaced
-      ? [posture.hipX, this.settings.zoneEnter]
-      : [posture.shoulderX + this.sides.middle * torso, this.sides.border];
-    return [middle - way * torso, middle + way * torso];
+    const { middle, border } = this.sides;
+    const [left, right] = this.isPlaced ? this.zones.borders : [middle - border, middle + border];
+    return [posture.shoulderX + left * torso, posture.shoulderX + right * torso];
   }
 
   get isLost(): boolean {
@@ -163,14 +163,12 @@ export class MotionInterpreter {
       this.march.bridge(time);
       return 'jump';
     }
-    if (!this.jumps.isGrounded) {
-      this.crouches.interrupt();
-    } else if (this.crouches.update(body, time)) {
+    if (this.hasDucked(body, time)) {
       this.march.bridge(time);
       return 'crouch';
     }
     const side = this.isPlaced
-      ? this.zones.update(placeOf(body), this.runnerLane, time)
+      ? this.zones.update(body.side, this.filters.side.speed, this.runnerLane, time)
       : this.sides.update(body.side, legs ? [body.leftStep, body.rightStep] : null, time);
     this.followDrift(body, bodySeconds);
     return side === 0 ? null : side > 0 ? 'right' : 'left';
@@ -196,18 +194,29 @@ export class MotionInterpreter {
 
   /** Both ways are always followed: a hop that does not count still ends with a landing. */
   private hasJumped(pose: Pose, body: Signals, legs: boolean): boolean {
+    const { rise, side, lean } = this.filters;
     const raised = this.hands.update(pose, this.baseline.torso);
-    const hopped = legs && !this.crouches.isHeld && this.jumps.update(body, this.filters.rise.speed, pose.time);
+    const hopped =
+      legs && !this.crouches.isHeld && this.jumps.update(body, rise.speed, side.speed - lean.speed, pose.time);
     return this.jump === 'hop' ? hopped : raised && !this.crouches.isHeld;
   }
 
-  /** Nobody finds the exact spot of the calibration again, so the place of the neutral stance is the new middle. */
+  /** Knees that catch a landing are no duck yet, but nobody has to wait for the end of it to duck. */
+  private hasDucked(body: Signals, time: number): boolean {
+    const { crouches, jumps, filters } = this;
+    if (!jumps.isGrounded && !jumps.isLanding) {
+      crouches.interrupt();
+      return false;
+    }
+    const climb = { hips: filters.rise.speed, shoulders: filters.shoulderRise.speed };
+    const isEarly = jumps.isGrounded && crouches.foresee(body, climb, time);
+    return isEarly || crouches.update(body, time);
+  }
+
+  /** Nobody finds the exact spot of the calibration again. For leans the place of the neutral stance is the new middle. */
   private waitForNeutral(body: Signals, time: number): void {
-    if (this.isPlaced) {
-      this.zones.locate(placeOf(body));
-      const beside = body.side - this.zones.zone * this.settings.zoneWidth;
-      this.isReady = this.neutral.add(body, Math.abs(beside) <= this.settings.driftLimit, time);
-    } else if (this.neutral.add(body, Math.abs(body.side) <= this.settings.stepLimit, time)) {
+    if (this.isPlaced) this.zones.locate(body.side);
+    if (this.neutral.add(body, Math.abs(body.side) <= this.settings.stepLimit, time)) {
       this.sides.middle = this.neutral.side;
       this.isReady = true;
     }
@@ -232,8 +241,5 @@ export class MotionInterpreter {
     if (this.isReady || this.neutral.isWaiting) this.rearm();
   }
 }
-
-/** Leaning moves the shoulders, so the hips show the place. */
-const placeOf = (body: Signals) => body.side - body.lean;
 
 const elapsed = (from: number, to: number) => (from === -Infinity ? 0 : to - from);

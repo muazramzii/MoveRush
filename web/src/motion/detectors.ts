@@ -97,7 +97,7 @@ export class SideDetector {
 /** From the middle of the body to the end of a swinging arm. */
 const BODY = 0.8;
 
-/** Three lanes on the floor. Asks until the runner is in the lane in which the player stands. */
+/** Three places with fixed lines between them. Asks until the runner is in the lane in which the player is. */
 export class ZoneDetector {
   zone: Side = 0;
   private readonly enter: number;
@@ -114,14 +114,23 @@ export class ZoneDetector {
     return room >= settings.zoneWidth + BODY;
   }
 
-  locate(place: number): void {
-    const stays = this.zone !== 0 && place * this.zone > this.settings.zoneExit;
-    if (!stays) this.zone = Math.abs(place) < this.enter ? 0 : sideOf(place);
+  /** The lines to the left and to the right. Whoever has crossed one has to come back a little further. */
+  get borders(): readonly [number, number] {
+    const { zoneExit } = this.settings;
+    return [this.zone < 0 ? -zoneExit : -this.enter, this.zone > 0 ? zoneExit : this.enter];
   }
 
-  update(place: number, runner: number, time: number): Side {
-    this.locate(place);
-    if (this.zone === runner || time - this.last < this.settings.zoneRest) return 0;
+  locate(place: number): void {
+    const [left, right] = this.borders;
+    this.zone = place < left ? -1 : place > right ? 1 : 0;
+  }
+
+  /** The place of the chest, which moves first in a step as well as in a lean, and its speed. */
+  update(place: number, speed: number, runner: number, time: number): Side {
+    const { zoneAhead, zoneFurthest, zoneRest } = this.settings;
+    const ahead = Math.min(Math.abs(speed) * zoneAhead, zoneFurthest) * Math.sign(speed);
+    this.locate(place + ahead);
+    if (this.zone === runner || time - this.last < zoneRest) return 0;
     this.last = time;
     return this.zone > runner ? 1 : -1;
   }
@@ -136,6 +145,7 @@ export class JumpDetector {
   private readonly rise: number;
   private phase: 'grounded' | 'leaving' | 'airborne' | 'landing' = 'grounded';
   private since = 0;
+  private lastStep = -Infinity;
 
   constructor(
     private readonly settings: MotionSettings,
@@ -152,8 +162,17 @@ export class JumpDetector {
     this.phase = 'grounded';
   }
 
-  update(body: Signals, speed: number, time: number): boolean {
-    const hasLeft = body.rise >= this.rise && body.feetRise >= this.settings.jumpFeet;
+  /** The hips are down again, although the knees may still bend. */
+  get isLanding(): boolean {
+    return this.phase === 'landing';
+  }
+
+  /** The speed upwards, and how fast the whole body moves to the side. */
+  update(body: Signals, speed: number, sideSpeed: number, time: number): boolean {
+    const { hopAfter, hopRise, hopSpeed, jumpFeet } = this.settings;
+    if (Math.abs(sideSpeed) > hopSpeed) this.lastStep = time;
+    const rise = time - this.lastStep <= hopAfter ? Math.max(this.rise, hopRise) : this.rise;
+    const hasLeft = body.rise >= rise && body.feetRise >= jumpFeet;
     switch (this.phase) {
       case 'grounded':
         if (hasLeft && speed >= this.settings.jumpSpeed) this.enter('leaving', time);
@@ -212,46 +231,5 @@ export class HandsDetector {
     this.isChanging = false;
     this.isUp = !this.isUp;
     return this.isUp;
-  }
-}
-
-const SHOULDER_SHARE = 0.6;
-
-/** Down from the moment the hips and shoulders sink until the hips are up again, however long. */
-export class CrouchDetector {
-  isHeld = false;
-  private readonly enter: number;
-  private lowSince = NaN;
-
-  constructor(
-    private readonly settings: MotionSettings,
-    sway: number
-  ) {
-    this.enter = aboveSway(settings.crouchEnter, sway);
-  }
-
-  reset(): void {
-    this.isHeld = false;
-    this.interrupt();
-  }
-
-  interrupt(): void {
-    this.lowSince = NaN;
-  }
-
-  /** The hips are enough to see the end, so call it for every pose. */
-  release(body: Signals): void {
-    if (this.isHeld && -body.rise <= this.settings.crouchExit) this.reset();
-  }
-
-  update(body: Signals, time: number): boolean {
-    if (this.isHeld) return false;
-    if (-body.rise < this.enter || -body.shoulderRise < this.enter * SHOULDER_SHARE) {
-      this.interrupt();
-      return false;
-    }
-    if (Number.isNaN(this.lowSince)) this.lowSince = time;
-    this.isHeld = time - this.lowSince >= this.settings.crouchHold;
-    return this.isHeld;
   }
 }

@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { DrawnPlayer, pulse, random, sum, TORSO } from './drawn-player';
-import { FlowSession } from './flow-session';
+import { leaning } from './flow-session';
 
 const begin = (change: (player: DrawnPlayer) => void = () => undefined, rate = 30) => {
   const player = new DrawnPlayer();
   change(player);
-  const session = new FlowSession(player, rate).start();
+  const session = leaning(player, rate).start();
   return { player, session, start: session.now + 1, seen: () => session.gestures.map(item => item.gesture) };
 };
 
@@ -15,7 +15,7 @@ function wander(seed: number, { rate = 30, noise = 0.003, size = 0.9, seconds = 
   const player = new DrawnPlayer(seed);
   player.noise = noise;
   player.march(5, 200, 100 + next() * 60);
-  const session = new FlowSession(player, rate).start();
+  const session = leaning(player, rate).start();
   const meant: string[] = [];
   let at = session.now + 1;
   let place = 0;

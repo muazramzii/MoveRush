@@ -32,18 +32,36 @@ export function motionSettings(sensitivity: Sensitivity = 'normal') {
     /** Feet that stay within a tenth of an upper body for this long have arrived. */
     stepSettled: 0.13,
     zoneWidth: scale,
-    zoneEnter: 0.6 * scale,
-    zoneExit: 0.4 * scale,
-    zoneRest: 0.2,
+    zoneEnter: 0.5 * scale,
+    zoneExit: 0.35 * scale,
+    /** Two lanes at once need this long between them. It is a little more than the runner takes for one. */
+    zoneRest: 0.17,
+    /** Somebody on the way to a line is counted this much earlier, in seconds of their speed, but never further ahead. */
+    zoneAhead: 0.06,
+    zoneFurthest: 0.15,
     jumpRise: 0.16 * scale,
     jumpFeet: 0.08 * scale,
     jumpSpeed: 1.4,
+    /** Quick steps to the side are often small hops. Faster than this only a higher one is a jump. */
+    hopSpeed: 1.5,
+    hopRise: 0.22 * scale,
+    /** A hop to the side may still go up for this long after the feet have arrived. */
+    hopAfter: 0.2,
     handsUp: 0.2 * scale,
     handsDown: -0.1,
     landing: 0.35,
     crouchEnter: 0.35 * scale,
     crouchExit: 0.18 * scale,
     crouchHold: 0.07,
+    /** A duck counts on the way down, once it will be this deep after `sinkAhead` seconds at the same speed. */
+    sinkEnter: 0.5 * scale,
+    sinkStart: 0.12 * scale,
+    sinkAhead: 0.08,
+    /** Two pictures of an ordinary camera, or three of a fast one, have to agree. */
+    sinkHold: 0.03,
+    /** How far the shoulders sink when somebody only bends forward. */
+    bowEnter: 0.4 * scale,
+    bowExit: 0.25 * scale,
     stepLead: 0.06 * scale,
     leanLead: 0.15,
     shortestStep: 0.18,

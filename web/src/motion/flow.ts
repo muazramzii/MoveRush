@@ -31,7 +31,7 @@ export class MotionFlow {
   countdown = 0;
   issue: PlaceIssue | null = 'no-body';
   jump: JumpStyle = 'hop';
-  lanes: LaneStyle = 'lean';
+  lanes: LaneStyle = 'position';
   runnerLane: Side = 0;
   /** Whether the movements are tried before a run. Somebody who has done it goes straight on. */
   wantsPractice = true;
@@ -42,6 +42,8 @@ export class MotionFlow {
   private readonly calibrator: Calibrator;
   private readonly guard: PlayerGuard;
   private interpreter: MotionInterpreter | null = null;
+  /** Nobody runs in the practice, so a change of lanes that was seen counts as done. */
+  private practiceLane: Side = 0;
   private isInRun = false;
   private isPaused = false;
   private countdownEnd = 0;
@@ -132,6 +134,7 @@ export class MotionFlow {
   beginPractice(): void {
     this.wantsPractice = true;
     this.practised.clear();
+    this.practiceLane = 0;
     if (this.stage === 'ready' && !this.isInRun) this.stage = 'practice';
   }
 
@@ -170,7 +173,7 @@ export class MotionFlow {
     }
     interpreter.jump = this.jump;
     interpreter.lanes = this.lanes;
-    interpreter.runnerLane = this.runnerLane;
+    interpreter.runnerLane = this.stage === 'practice' ? this.practiceLane : this.runnerLane;
     if (!this.guard.accepts(pose, this.calibrator.baseline!.torso)) {
       this.advance(now);
       return null;
@@ -203,6 +206,7 @@ export class MotionFlow {
   private restartSearch(): void {
     this.calibrator.restart();
     this.goodSince = NaN;
+    this.practiceLane = 0;
     this.issue = 'no-body';
     this.stage = 'searching';
   }
@@ -242,6 +246,7 @@ export class MotionFlow {
       this.seenCount++;
     }
     if (gesture === 'jump' || gesture === 'crouch') this.practised.add(gesture);
+    else if (gesture) this.practiceLane = interpreter.side;
     if (interpreter.side !== 0) this.practised.add(interpreter.side < 0 ? 'left' : 'right');
     if (interpreter.march.isActive) this.practised.add('march');
     if (this.practised.size === PRACTICE_MOVES.length) this.endPractice();

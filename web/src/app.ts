@@ -276,7 +276,7 @@ export class App {
     const crashedFor = game.phase === 'result' && this.isProud ? null : this.feedback.crashedFor(game.session?.run, now);
     const hasWon = game.isRunOver && crashedFor === null;
     const { demo } = this.screens;
-    const { jump, lanes } = this.choices;
+    const { jump, steering: lanes } = this.choices;
     const scene = {
       // Whoever sets up the camera sees the place and not the beginning of the course.
       session: this.screens.name === 'setup' && game.phase === 'setup' ? null : game.session,

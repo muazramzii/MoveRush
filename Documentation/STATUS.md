@@ -26,7 +26,14 @@ words the look, the menus and the frame rate were fine and smooth. They found th
 | Nobody sees whether the camera notices them | The corner shows the player and every movement ([#56](https://github.com/muazramzii/MoveRush/pull/56)) |
 | Every new run needs a walk to the laptop | One hand chooses, both hands press ([#58](https://github.com/muazramzii/MoveRush/pull/58)) |
 
-The answers were tested with a drawn figure. The same person still has to try them.
+They played again on the same day, liked the look, and asked for two more things:
+
+| Wanted | Answer |
+| --- | --- |
+| Lines for left, middle and right in the camera picture, and to be on the left as soon as they stand there | Three named places. The runner is where the player stands ([#59](https://github.com/muazramzii/MoveRush/issues/59)) |
+| A duck that counts at once after dodging a train | Seen on the way down, about 0.1 seconds earlier. Small hops and a bent back no longer get in the way ([#59](https://github.com/muazramzii/MoveRush/issues/59)) |
+
+The answers were tested with a drawn figure. The same person still has to try the last ones.
 
 ## Gate A detail
 

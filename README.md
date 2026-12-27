@@ -33,15 +33,17 @@ to do when something is wrong, see [Playing on a television](Documentation/TV_SE
 
 The first time, the game sets up the camera with you in three steps: clear a space, stand inside the outline 2 to 3
 metres from the webcam, and try every movement while the runner shows it. A run starts when you hold up both hands.
-During a run a corner shows you, the two lines that change the lane, and every movement that the game saw. **The camera pictures stay in the browser. Nothing is recorded or sent.**
+During a run a corner shows you between two lines: left, middle and right. The place in which you are lights up, and the
+runner is in the same lane. Below it stands every movement that the game saw. **The camera pictures stay in the browser.
+Nothing is recorded or sent.**
 
-![A training run. The corner shows a drawn player who stepped to the left, and names the movement](Documentation/images/camera.jpg)
+![A training run. The corner shows a drawn player who ducks in the middle of two lines, and names the movement](Documentation/images/camera.jpg)
 
 | Action | Body | Keyboard |
 | --- | --- | --- |
-| Change lane | Lean, or step to the side | Left and right, `A` and `D` |
+| Change lane | Step across a line, or lean across it, and stay there | Left and right, `A` and `D` |
 | Jump | Small jump, or raise both hands | Up, `W` or `Space` |
-| Duck | Squat for as long as the gate lasts | Hold down or `S` |
+| Duck | Bend the knees or the back for as long as the gate lasts | Hold down or `S` |
 | Pause | Leave the picture | `Esc` or `P` |
 | Play again, press the marked button | Hold up both hands | `Enter` |
 | Mark another button or world | Swipe one hand to a side | Arrow keys |

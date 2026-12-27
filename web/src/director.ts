@@ -77,7 +77,7 @@ export class Director {
     if (game.session && game.phase !== 'setup' && !game.isRunOver) return;
     flow.adjust(motionSettings(choices.sensitivity));
     flow.jump = choices.jump;
-    flow.lanes = choices.lanes;
+    flow.lanes = choices.steering;
     game.isAlwaysRunning = choices.isAlwaysRunning;
     if (tracker.isMirrored === choices.isMirrored) return;
     tracker.isMirrored = choices.isMirrored;

@@ -171,6 +171,39 @@ export async function steps({ open, out, isWithoutCard }) {
   assert.deepEqual(page.problems, []);
 }
 
+/** A gate in the next lane: the player steps aside and ducks at once, with bent knees or only with a bent back. */
+export async function quickDuck({ open, out, isWithoutCard }) {
+  const page = await open({ hasCamera: true, ...(isWithoutCard ? {} : { viewport: SCREEN }) });
+  await startWithCamera(page);
+  await press(page, 'Langkau latihan');
+  await press(page, 'Mula');
+  await phase(page, 'playing');
+  await makeHarmless(page);
+  await page.evaluate(() => window.drawn.person.march(130));
+  const delays = [];
+  for (const [by, way] of [[0.9, 'duck'], [-0.9, 'bow'], [-0.9, 'duck'], [0.9, 'bow'], [0.9, 'duck'], [-0.9, 'duck'], [-0.9, 'bow'], [0.9, 'bow']]) {
+    const lane = await page.evaluate(() => window.moverush.game.session.run.targetLane);
+    const delay = await page.evaluate(async ([by, way]) => {
+      const { person } = window.drawn;
+      const { run } = window.moverush.game.session;
+      person.step(by, 0.35);
+      await new Promise(done => setTimeout(done, 250));
+      const start = person.move(way, 0.5);
+      while (!run.isLow && performance.now() / 1000 - start < 1.5) await new Promise(done => window.requestAnimationFrame(done));
+      return run.isLow ? Math.round(performance.now() - start * 1000) : null;
+    }, [by, way]);
+    assert.ok(delay !== null, `${way} after a step is seen`);
+    delays.push(delay);
+    if (delays.length === 5) await page.screenshot({ path: `${out}quick-duck.png` });
+    await page.waitForTimeout(1500);
+    assert.equal(await page.evaluate(() => window.moverush.game.session.run.targetLane), lane + Math.sign(by));
+    assert.equal(await page.evaluate(() => window.moverush.game.session.run.isLow), false, 'up again');
+  }
+  console.log(`  low after ${delays.join(', ')} ms`);
+  if (!isWithoutCard) assert.ok(delays.sort((a, b) => a - b)[delays.length >> 1] < 300, 'low within 0.3 s');
+  assert.deepEqual(page.problems, []);
+}
+
 /** The setup is explained once. Afterwards the way leads straight to a run, and the movements can be tried on request. */
 export async function setup({ open }) {
   const page = await open({ hasCamera: true, viewport: { width: 1280, height: 720 }, choices: { quality: 'low' } });
@@ -179,7 +212,7 @@ export async function setup({ open }) {
   const learnt = () => page.evaluate(() => [...window.moverush.game.flow.practised]);
   await press(page, 'Mula lari');
   await step('Sediakan ruang');
-  await press(page, 'Ikut tempat');
+  await press(page, 'Ikut garis');
   assert.equal(await isOpen(), false, 'the camera waits for the player');
   await page.evaluate(() => (window.drawn.person.isHidden = true));
   await press(page, 'Buka kamera');
@@ -352,6 +385,9 @@ export async function emptyRoom({ open }) {
   await press(page, 'Mula');
   await phase(page, 'playing');
   await phase(page, 'result', 60000);
+  // The first result after a start of the page stops the camera for about half a second. Nobody swipes that fast.
+  await page.locator('.hand-menu .raise b', { hasText: 'Main lagi' }).waitFor({ timeout: 5000 });
+  await page.waitForTimeout(1200);
   await move(page, 'swipeRight');
   await page.locator('.hand-menu .raise b', { hasText: 'Pilih dunia' }).waitFor({ timeout: 5000 });
   await page.waitForTimeout(900);
@@ -551,7 +587,13 @@ export async function training({ open, out, isWithoutCard }) {
   await startWithCamera(page, 'Latihan');
   await press(page, 'Langkau latihan');
   await page.evaluate(() => {
-    const moves = { 'Condong atau langkah ke kiri': 'left', 'Condong atau langkah ke kanan': 'right', Lompat: 'jump', Tunduk: 'duck' };
+    const { person } = window.drawn;
+    const moves = {
+      'Langkah ke kiri': () => person.step(-0.9),
+      'Langkah ke kanan': () => person.step(0.9),
+      Lompat: () => person.move('jump'),
+      Tunduk: () => person.move('duck', 1.3)
+    };
     let last = '';
     window.told = [];
     window.setInterval(() => {
@@ -559,7 +601,7 @@ export async function training({ open, out, isWithoutCard }) {
       const text = cue && !cue.hidden && cue.dataset.kind === 'now' ? cue.innerText.trim() : '';
       if (text !== last && moves[text]) {
         // People need a moment before they begin.
-        window.setTimeout(() => window.drawn.person.move(moves[text], text === 'Tunduk' ? 1.3 : undefined), 350);
+        window.setTimeout(moves[text], 350);
         window.told.push(text);
       }
       last = text;
