@@ -877,6 +877,28 @@ export async function longSession({ open }, minutes = Number(process.env.MINUTES
   return list;
 }
 
+/** The first result has effects that the graphics card has never drawn. The camera must not wait for them for long. */
+export async function measureFirstResult({ open, isWithoutCard }) {
+  const page = await open({ hasCamera: true });
+  await startRun(page);
+  await page.evaluate(() => {
+    const { game } = window.moverush;
+    const see = game.see.bind(game);
+    window.poses = [];
+    game.see = (pose, now) => {
+      window.poses.push(performance.now());
+      see(pose, now);
+    };
+  });
+  await phase(page, 'crashed', 60000);
+  await phase(page, 'result');
+  await page.waitForTimeout(1500);
+  const longest = await page.evaluate(() => Math.round(Math.max(...window.poses.slice(1).map((time, i) => time - window.poses[i]))));
+  if (!isWithoutCard) assert.ok(longest < 400, `no pose for ${longest} ms`);
+  assert.deepEqual(page.problems, []);
+  return `  longest time without a pose ${longest} ms`;
+}
+
 /** Thirty-two movements in a mixed order through the real model while the player marches. */
 export async function measureMovements({ open, isWithoutCard }) {
   const page = await open({ hasCamera: true, ...(isWithoutCard ? {} : { viewport: SCREEN }) });
