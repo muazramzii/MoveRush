@@ -1,6 +1,5 @@
 import type { WorldId } from '../view/worlds/plan';
-
-const SVG = 'http://www.w3.org/2000/svg';
+import { shape } from './dom';
 
 /** One sign for each world, drawn with a pen of one width in a square of 64. */
 const SIGNS: Readonly<Record<WorldId, string>> = {
@@ -21,12 +20,6 @@ const SIGNS: Readonly<Record<WorldId, string>> = {
   // A long boat and its paddle
   river: 'M7 33 C16 43 48 43 57 33 C52 47 12 47 7 33 M42 9 L30 38 M27 44 L23 54 M9 56 C14 52 18 52 23 56 M37 56 C42 52 46 52 51 56'
 };
-
-function shape(tag: string, attributes: Record<string, string | number>): SVGElement {
-  const element = document.createElementNS(SVG, tag);
-  for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, String(value));
-  return element;
-}
 
 /** The stamp of a world, or the empty place for it. What it means stands beside it in words. */
 export function stamp(world: WorldId, isEarned: boolean): SVGElement {

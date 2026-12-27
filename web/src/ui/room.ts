@@ -1,11 +1,4 @@
-const SVG = 'http://www.w3.org/2000/svg';
-
-function shape(tag: string, attributes: Record<string, string | number>, ...children: (Node | string)[]): SVGElement {
-  const element = document.createElementNS(SVG, tag);
-  for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, String(value));
-  element.append(...children);
-  return element;
-}
+import { shape } from './dom';
 
 const INK = '#102b2b';
 const FOREST = '#164c42';
