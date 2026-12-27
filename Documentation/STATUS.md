@@ -30,8 +30,8 @@ They played again on the same day, liked the look, and asked for two more things
 
 | Wanted | Answer |
 | --- | --- |
-| Lines for left, middle and right in the camera picture, and to be on the left as soon as they stand there | Three named places. The runner is where the player stands ([#59](https://github.com/muazramzii/MoveRush/issues/59)) |
-| A duck that counts at once after dodging a train | Seen on the way down, about 0.1 seconds earlier. Small hops and a bent back no longer get in the way ([#59](https://github.com/muazramzii/MoveRush/issues/59)) |
+| Lines for left, middle and right in the camera picture, and to be on the left as soon as they stand there | Three named places. The runner is where the player stands ([#60](https://github.com/muazramzii/MoveRush/pull/60)) |
+| A duck that counts at once after dodging a train | Seen on the way down, about 0.1 seconds earlier. Small hops and a bent back no longer get in the way ([#60](https://github.com/muazramzii/MoveRush/pull/60)) |
 
 The answers were tested with a drawn figure. The same person still has to try the last ones.
 
@@ -68,7 +68,8 @@ is one, a television ([guide](TV_SETUP.md)).
 | Try | Good when |
 | --- | --- |
 | Set up the camera, 2 to 3 metres away | The game measures you at the first or second attempt |
-| Step to the right, back, to the left and back | The runner follows each step, and the picture in the corner names it |
+| Step to the right, back, to the left and back | The runner follows each step, and the place in which you are lights up in the corner |
+| Step to the right and duck at once | The runner is down before the gate |
 | 20 times each: left, right, jump, duck | At least 19 of 20 count, and nothing counts that you did not do |
 | Stay down for 5 seconds | The runner stays down as long as you do |
 | Run into something, then hold up both hands | The run ends at once, and the next one starts clean |

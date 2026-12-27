@@ -19,8 +19,9 @@ Malaysian worlds, three runners, original music, endless and timed runs, a train
 
 **What nobody has checked yet**
 
-- More than one person in front of a real camera. The first one found the game smooth, but steps to the side were lost.
-  That is mended and was tried with a drawn figure only, like all numbers here. The sensitivity may need tuning.
+- More than one person in front of a real camera. The first one found the game smooth, but steps to the side were lost
+  and ducks came late. Both are mended and were tried with a drawn figure only, like all numbers here. The sensitivity
+  may need tuning.
 - The delay that the camera and the television add.
 - How the music and the sounds feel. They were measured, not judged by ear.
 - The Unity version. It has never been opened in an editor and is not part of the archive.
@@ -84,7 +85,7 @@ There is no public one. The other limits are in the
 
 - The camera picture has three named places, left, middle and right. The runner is in the lane of the place in which the
   player is. Before, the lines went along with the player, which can still be chosen
-  ([#59](https://github.com/muazramzii/MoveRush/issues/59)).
+  ([#60](https://github.com/muazramzii/MoveRush/pull/60)).
 - Coin Sprint has new rules, ruleset 2: the first hit ends the run, and the runner ducks for as long as the
   player does. Results of ruleset 1 keep their own boards
   ([#32](https://github.com/muazramzii/MoveRush/pull/32)).
@@ -92,7 +93,9 @@ There is no public one. The other limits are in the
 ### Fixed
 
 - A duck right after a change of lanes came late, up to 0.6 seconds after a step with a small hop. It is now seen while
-  the body goes down, and bending the back counts too ([#59](https://github.com/muazramzii/MoveRush/issues/59)).
+  the body goes down, and bending the back counts too ([#60](https://github.com/muazramzii/MoveRush/pull/60)).
+- The first result screen stopped the picture and the camera for half a second and more
+  ([#62](https://github.com/muazramzii/MoveRush/pull/62)).
 - Resuming a paused run reset it, the combo bonus never reached the score, and obstacle density never
   rose ([#4](https://github.com/muazramzii/MoveRush/pull/4)).
 - Small steps did not count, feet below the picture were accepted by the calibration, and its advice
