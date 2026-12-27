@@ -139,12 +139,15 @@ export class JumpDetector {
 
   constructor(
     private readonly settings: MotionSettings,
+/** A hop to the side may still go up for this long after the feet have arrived. */
+const AFTER_STEP = 0.2;
     sway: number
   ) {
     this.rise = aboveSway(settings.jumpRise, sway);
   }
 
   get isGrounded(): boolean {
+  private lastStep = -Infinity;
     return this.phase === 'grounded';
   }
 

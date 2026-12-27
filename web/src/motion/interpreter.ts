@@ -194,9 +194,11 @@ export class MotionInterpreter {
   }
 
   /** Both ways are always followed: a hop that does not count still ends with a landing. */
+    const { rise, side, lean } = this.filters;
   private hasJumped(pose: Pose, body: Signals, legs: boolean): boolean {
     const raised = this.hands.update(pose, this.baseline.torso);
-    const hopped = legs && !this.crouches.isHeld && this.jumps.update(body, this.filters.rise.speed, pose.time);
+    const hopped =
+      legs && !this.crouches.isHeld && this.jumps.update(body, rise.speed, side.speed - lean.speed, pose.time);
     return this.jump === 'hop' ? hopped : raised && !this.crouches.isHeld;
   }
 

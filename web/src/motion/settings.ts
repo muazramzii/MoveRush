@@ -42,6 +42,9 @@ export function motionSettings(sensitivity: Sensitivity = 'normal') {
     handsDown: -0.1,
     landing: 0.35,
     crouchEnter: 0.35 * scale,
+    /** Quick steps to the side are often small hops. Faster than this only a higher one is a jump. */
+    hopSpeed: 1.5,
+    hopRise: 0.22 * scale,
     crouchExit: 0.18 * scale,
     crouchHold: 0.07,
     stepLead: 0.06 * scale,
