@@ -14,6 +14,9 @@ const BONES = [
   [Joint.RightShoulder, Joint.RightWrist]
 ] as const;
 const SURE = 0.5;
+const INK = '#102b2b';
+const LIME = '#c4f35c';
+const CREAM = '#f7f4e8';
 /** Everything is drawn in these lengths, whatever the size of the canvas. */
 const HEIGHT = 540;
 /** Thick strokes that together are a standing person, from the middle of the picture, in its height. */
@@ -26,6 +29,8 @@ const FIGURE: readonly (readonly [width: number, ...points: number[]])[] = [
   [0.075, 0.04, 0.55, 0.05, 0.72, 0.055, 0.88]
 ];
 const EDGE = 0.012;
+const LABEL = 62;
+const LABEL_FONT = `800 ${LABEL}px 'Bricolage Grotesque Variable', sans-serif`;
 
 export interface Sight {
   readonly pose: Pose | null;
@@ -36,9 +41,11 @@ export interface Sight {
   /** On a screen with buttons there are no lanes. */
   readonly isPlain?: boolean;
   readonly side: Side;
+  /** Of the places on the left, in the middle and on the right. */
+  readonly names: readonly string[];
 }
 
-/** The player as in a mirror, with the joints that the game uses and the lines that change the lane. */
+/** The player as in a mirror, with the joints that the game uses and the three places between the lines. */
 export class Preview {
   readonly canvas = document.createElement('canvas');
   private readonly pen = this.canvas.getContext('2d')!;
@@ -53,7 +60,7 @@ export class Preview {
     this.canvas.setAttribute('aria-hidden', 'true');
   }
 
-  draw({ pose, isGood, isMirrored, borders, side, isPlain }: Sight): void {
+  draw({ pose, isGood, isMirrored, borders, side, names, isPlain }: Sight): void {
     const { canvas, pen, video, height, last } = this;
     if (!canvas.isConnected || video.videoWidth === 0) return;
     // The screen is drawn more often than the camera takes pictures.
@@ -70,9 +77,15 @@ export class Preview {
     }
     pen.drawImage(video, 0, 0, width, HEIGHT);
     pen.restore();
-    if (!borders && !isPlain) pen.drawImage(this.outline(isGood ? '#c4f35c' : '#f7f4e8'), (width - HEIGHT) / 2, 0);
-    if (!isPlain) borders?.forEach((x, i) => this.line(width / 2 + x * HEIGHT, side === (i === 0 ? -1 : 1)));
-    if (!pose) return;
+    if (!borders && !isPlain) pen.drawImage(this.outline(isGood ? LIME : CREAM), (width - HEIGHT) / 2, 0);
+    const edges = borders && !isPlain ? [0, ...borders.map(x => width / 2 + x * HEIGHT), width] : null;
+    if (edges) this.lines(edges, side + 1);
+    if (pose) this.bones(pose, isGood, width);
+    if (edges) names.forEach((name, i) => this.label(name, (edges[i]! + edges[i + 1]!) / 2, i === side + 1));
+  }
+
+  private bones(pose: Pose, isGood: boolean, width: number): void {
+    const { pen } = this;
     // Poses already have the right of the player on the right, exactly like a mirror.
     const place = (joint: Joint) => {
       const { x, y } = pose.points[joint]!;
@@ -82,7 +95,7 @@ export class Preview {
     pen.lineCap = 'round';
     for (const [color, size] of [
       ['rgba(16,43,43,0.75)', 13],
-      [isGood ? '#c4f35c' : '#f7c943', 7]
+      [isGood ? LIME : '#f7c943', 7]
     ] as const) {
       pen.strokeStyle = color;
       pen.lineWidth = size;
@@ -96,21 +109,40 @@ export class Preview {
     }
   }
 
-  /** Where the next lane begins. It lights up while the player is behind it. */
-  private line(x: number, isCrossed: boolean): void {
+  /** The place in which the player is lights up. */
+  private lines(edges: readonly number[], here: number): void {
     const { pen } = this;
+    pen.fillStyle = 'rgba(196,243,92,0.3)';
+    pen.fillRect(edges[here]!, 0, edges[here + 1]! - edges[here]!, HEIGHT);
     pen.lineCap = 'butt';
     for (const [color, size] of [
-      ['rgba(16,43,43,0.6)', isCrossed ? 18 : 9],
-      [isCrossed ? '#c4f35c' : '#f7f4e8', isCrossed ? 11 : 4]
+      ['rgba(16,43,43,0.6)', 13],
+      [CREAM, 7]
     ] as const) {
       pen.strokeStyle = color;
       pen.lineWidth = size;
       pen.beginPath();
-      pen.moveTo(x, 0);
-      pen.lineTo(x, HEIGHT);
+      for (const x of edges.slice(1, -1)) {
+        pen.moveTo(x, 0);
+        pen.lineTo(x, HEIGHT);
+      }
       pen.stroke();
     }
+  }
+
+  private label(name: string, x: number, isHere: boolean): void {
+    const { pen } = this;
+    pen.font = LABEL_FONT;
+    pen.textAlign = 'center';
+    pen.textBaseline = 'middle';
+    const width = pen.measureText(name).width + LABEL * 0.7;
+    const y = HEIGHT - LABEL * 0.9;
+    pen.fillStyle = isHere ? LIME : 'rgba(16,43,43,0.8)';
+    pen.beginPath();
+    pen.roundRect(x - width / 2, y - LABEL * 0.65, width, LABEL * 1.3, LABEL * 0.3);
+    pen.fill();
+    pen.fillStyle = isHere ? INK : CREAM;
+    pen.fillText(name, x, y);
   }
 
   /** The edge of the figure in one colour, made once. */
