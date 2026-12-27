@@ -45,6 +45,8 @@ export function motionSettings(sensitivity: Sensitivity = 'normal') {
     /** Quick steps to the side are often small hops. Faster than this only a higher one is a jump. */
     hopSpeed: 1.5,
     hopRise: 0.22 * scale,
+    /** A hop to the side may still go up for this long after the feet have arrived. */
+    hopAfter: 0.2,
     handsUp: 0.2 * scale,
     handsDown: -0.1,
     landing: 0.35,

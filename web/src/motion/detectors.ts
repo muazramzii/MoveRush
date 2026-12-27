@@ -139,8 +139,6 @@ export class ZoneDetector {
 const STEADY_RISE = 0.1;
 const STEADY_TIME = 0.08;
 const LONGEST_FLIGHT = 1.2;
-/** A hop to the side may still go up for this long after the feet have arrived. */
-const AFTER_STEP = 0.2;
 
 /** A jump is a quick rise of the hips with both feet off the ground. One jump, one report. */
 export class JumpDetector {
@@ -171,9 +169,9 @@ export class JumpDetector {
 
   /** The speed upwards, and how fast the whole body moves to the side. */
   update(body: Signals, speed: number, sideSpeed: number, time: number): boolean {
-    const { hopRise, hopSpeed, jumpFeet } = this.settings;
+    const { hopAfter, hopRise, hopSpeed, jumpFeet } = this.settings;
     if (Math.abs(sideSpeed) > hopSpeed) this.lastStep = time;
-    const rise = time - this.lastStep <= AFTER_STEP ? Math.max(this.rise, hopRise) : this.rise;
+    const rise = time - this.lastStep <= hopAfter ? Math.max(this.rise, hopRise) : this.rise;
     const hasLeft = body.rise >= rise && body.feetRise >= jumpFeet;
     switch (this.phase) {
       case 'grounded':
