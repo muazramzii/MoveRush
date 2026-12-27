@@ -233,6 +233,8 @@ export class App {
     if (event.type === 'phase' && event.phase === 'countdown') this.quality.judgeAgain();
     if (event.type === 'move' && game.input === 'camera' && this.pose) {
       this.diagnostics.moved(event.command, this.pose.time);
+    } else if (event.type === 'seen') {
+      screens.seen(event.gesture);
     } else if (event.type === 'count') {
       screens.count(event.left);
     } else if (event.type === 'confirm') {

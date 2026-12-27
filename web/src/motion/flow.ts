@@ -87,6 +87,11 @@ export class MotionFlow {
     return this.interpreter?.side ?? 0;
   }
 
+  /** Where the lanes beside the player begin, once the player is measured. */
+  get borders(): readonly [number, number] | null {
+    return this.interpreter?.borders ?? null;
+  }
+
   get canStart(): boolean {
     return this.stage === 'ready' && this.interpreter!.isReady;
   }
@@ -177,6 +182,11 @@ export class MotionFlow {
     }
     this.follow(interpreter, now);
     return this.stage === 'running' ? gesture : null;
+  }
+
+  /** Tells that the game stood still for a moment. Without it the player would seem to be gone. */
+  excuse(seconds: number): void {
+    this.interpreter?.excuse(seconds);
   }
 
   /** Call it for every drawn picture, so that a camera that stops is noticed. */

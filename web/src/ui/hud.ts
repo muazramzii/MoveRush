@@ -1,5 +1,6 @@
 import type { Cue } from '../game/cue';
 import type { Game } from '../game/game';
+import type { Gesture } from '../motion/interpreter';
 import type { PoseTracker } from '../pose/tracker';
 import { Command } from '../sim/rules';
 import type { Session } from '../sim/session';
@@ -9,8 +10,9 @@ import type { Strings } from './strings';
 
 export type Tracking = 'none' | 'good' | 'slow' | 'lost';
 
-/** The keys of the movements, for somebody who plays without a camera. */
-const KEYS = { [Command.Left]: '\u2190', [Command.Right]: '\u2192', [Command.Jump]: '\u2191', [Command.Duck]: '\u2193' } as const;
+/** The way of each movement, which is also its key for somebody who plays without a camera. */
+const ARROWS = { left: '\u2190', right: '\u2192', jump: '\u2191', crouch: '\u2193' } as const satisfies Record<Gesture, string>;
+const KEYS = { [Command.Left]: ARROWS.left, [Command.Right]: ARROWS.right, [Command.Jump]: ARROWS.jump, [Command.Duck]: ARROWS.crouch } as const;
 const LATE = 10;
 /** Coins on their way to the counter at the same time. */
 const FLYING = 5;
@@ -36,7 +38,9 @@ function measureOf({ mode, run, secondsLeft }: Session): string {
 /** The few things that matter during a run. The middle stays free for the track. */
 export class Hud {
   readonly root: HTMLElement;
-  readonly preview = el('div', { class: 'preview' });
+  /** What the camera sees, with the last movement that it recognised. */
+  private readonly move = el('p', { class: 'move', attr: { 'aria-hidden': 'true' } });
+  private readonly view = el('div', { class: 'preview' });
   private readonly coins = el('b', {}, '0');
   private readonly coinBox: HTMLElement;
   private readonly time = el('p', { class: 'time' });
@@ -61,8 +65,22 @@ export class Hud {
     const stop = button(t.pause, pause, 'plain');
     // Arrow keys and the space bar belong to the runner here, so the button takes no focus.
     stop.tabIndex = -1;
-    this.root = el('section', { class: 'hud' }, this.coinBox, el('div', { class: 'right' }, this.time, stop), this.count, this.cue, this.status, this.preview, ...this.flying);
+    this.root = el('section', { class: 'hud' }, this.coinBox, el('div', { class: 'right' }, this.time, stop), this.count, this.cue, this.status, this.view, this.move, ...this.flying);
     this.cue.hidden = true;
+  }
+
+  /** Puts the picture of the camera into the corner, or takes it away. */
+  watch(picture: HTMLCanvasElement | null): void {
+    this.view.replaceChildren(...(picture ? [picture] : []));
+    this.view.hidden = this.move.hidden = !picture;
+  }
+
+  seen(gesture: Gesture): void {
+    const [word, arrow] = [this.t.seen[gesture], ARROWS[gesture]];
+    // An arrow to the right stands at the right.
+    this.move.textContent = gesture === 'right' ? `${word} ${arrow}` : `${arrow} ${word}`;
+    this.move.dataset.kind = gesture;
+    replay(this.move, 'fresh');
   }
 
   update(session: Session, tracking: Tracking): void {
@@ -77,7 +95,7 @@ export class Hud {
     this.time.classList.toggle('late', session.secondsLeft <= LATE);
     if (tracking === this.tracking) return;
     this.tracking = tracking;
-    this.status.dataset.state = tracking;
+    this.status.dataset.state = this.view.dataset.state = tracking;
     const { t } = this;
     this.status.textContent = { none: '', good: t.tracking, slow: t.trackingSlow, lost: t.trackingLost }[tracking];
   }

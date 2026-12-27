@@ -28,7 +28,7 @@ export interface Choices extends Volumes {
   camera: string;
   quality: Quality | 'auto';
   isCalm: boolean;
-  hasPreview: boolean;
+  showsCamera: boolean;
   hasDiagnostics: boolean;
   /** Whether the camera was set up here before. The place and the movements are explained only once. */
   hasSetUp: boolean;
@@ -93,7 +93,7 @@ export class Store {
       camera: '',
       quality: 'auto',
       isCalm: prefersCalm,
-      hasPreview: false,
+      showsCamera: true,
       hasDiagnostics: false,
       hasSetUp: false
     };

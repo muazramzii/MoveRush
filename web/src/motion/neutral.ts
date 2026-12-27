@@ -30,16 +30,12 @@ export class NeutralStance {
     this.isOverdue = false;
   }
 
-  add(body: Signals, offset: number, time: number): boolean {
+  add(body: Signals, isInside: boolean, time: number): boolean {
     if (!this.isWaiting) this.waitingSince = time;
-    const upright = this.isUpright(body.side + offset, body.lean, body.rise);
-    if (this.isStill(body.side, upright, time) || this.isJogging(body, offset, time)) return true;
+    const upright = isInside && isUpright(body.lean, body.rise);
+    if (this.isStill(body.side, upright, time) || this.isJogging(body, isInside, time)) return true;
     this.isOverdue = !upright && time - this.waitingSince >= this.settings.neutralPatience;
     return false;
-  }
-
-  private isUpright(side: number, lean: number, rise: number): boolean {
-    return Math.abs(lean) <= LEAN && Math.abs(rise) <= HEIGHT && Math.abs(side) <= this.settings.driftLimit;
   }
 
   private isStill(side: number, upright: boolean, time: number): boolean {
@@ -56,7 +52,7 @@ export class NeutralStance {
     return time - this.stillSince >= this.settings.neutralHold;
   }
 
-  private isJogging(body: Signals, offset: number, time: number): boolean {
+  private isJogging(body: Signals, isInside: boolean, time: number): boolean {
     if (Math.abs(body.lean) > LEAN * SWING || Math.abs(body.rise) > HEIGHT * SWING) {
       this.averageSince = NaN;
       return false;
@@ -74,6 +70,8 @@ export class NeutralStance {
     if (time - this.averageSince < this.settings.neutralAverage) return false;
     this.averageSince = NaN;
     this.side = sums.side / sums.poses;
-    return this.isUpright(this.side + offset, sums.lean / sums.poses, sums.rise / sums.poses);
+    return isInside && isUpright(sums.lean / sums.poses, sums.rise / sums.poses);
   }
 }
+
+const isUpright = (lean: number, rise: number) => Math.abs(lean) <= LEAN && Math.abs(rise) <= HEIGHT;

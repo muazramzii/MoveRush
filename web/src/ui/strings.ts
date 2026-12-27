@@ -6,6 +6,7 @@ import { setupStrings } from './setup-strings';
 import { worldStrings } from './world-strings';
 import type { PlaceIssue } from '../motion/calibrator';
 import type { PracticeMove } from '../motion/flow';
+import type { Gesture } from '../motion/interpreter';
 import type { CameraProblem } from '../pose/camera';
 
 const ms = {
@@ -58,7 +59,7 @@ const ms = {
   hitBlock: 'Terlanggar kereta sorong. Tukar lorong lebih awal.',
   hitLow: 'Terlanggar palang rendah. Lompat sebelum sampai.',
   hitHigh: 'Terlanggar gerbang. Tunduk sehingga melepasinya.',
-  tracking: 'Kamera sedia',
+  tracking: 'Nampak anda',
   trackingSlow: 'Pengesanan perlahan',
   trackingLost: 'Tidak nampak anda',
   language: 'Bahasa',
@@ -72,8 +73,8 @@ const ms = {
   hop: 'Lompat',
   hands: 'Angkat dua tangan',
   laneStyle: 'Cara tukar lorong',
-  lean: 'Condongkan badan',
-  position: 'Bergerak ke sisi',
+  lean: 'Condong atau langkah',
+  position: 'Ikut tempat',
   running: 'Pelari bergerak',
   always: 'Sentiasa',
   marching: 'Semasa saya melangkah',
@@ -106,15 +107,17 @@ const ms = {
     moving: 'Hampir siap. Berdiri diam.'
   } satisfies Record<PlaceIssue, string>,
   moves: {
-    left: 'Condong ke kiri',
-    right: 'Condong ke kanan',
+    left: 'Condong atau langkah ke kiri',
+    right: 'Condong atau langkah ke kanan',
     jump: 'Lompat',
     crouch: 'Tunduk',
     march: 'Lari setempat'
   } satisfies Record<PracticeMove, string>,
-  stepLeft: 'Bergerak ke kiri',
-  stepRight: 'Bergerak ke kanan',
+  stepLeft: 'Langkah ke kiri',
+  stepRight: 'Langkah ke kanan',
   raise: 'Angkat kedua-dua tangan',
+  /** What the camera has just seen, beside the small picture of the player. */
+  seen: { left: 'Kiri', right: 'Kanan', jump: 'Lompat', crouch: 'Tunduk' } satisfies Record<Gesture, string>,
   problems: {
     denied: 'Kamera tidak dibenarkan. Klik ikon di sebelah alamat halaman, benarkan kamera, kemudian cuba lagi.',
     missing: 'Tiada kamera dijumpai. Sambungkan kamera, kemudian cuba lagi.',
@@ -177,7 +180,7 @@ const en: Strings = {
   hitBlock: 'You ran into a cart. Change lanes earlier.',
   hitLow: 'You ran into a low bar. Jump before you reach it.',
   hitHigh: 'You ran into a gate. Stay down until you are through.',
-  tracking: 'Camera ready',
+  tracking: 'I can see you',
   trackingSlow: 'Tracking is slow',
   trackingLost: 'We cannot see you',
   language: 'Language',
@@ -191,8 +194,8 @@ const en: Strings = {
   hop: 'Jump',
   hands: 'Raise both hands',
   laneStyle: 'How to change lanes',
-  lean: 'Lean',
-  position: 'Step to the side',
+  lean: 'Lean or step',
+  position: 'By position',
   running: 'The runner moves',
   always: 'Always',
   marching: 'While I march',
@@ -225,8 +228,8 @@ const en: Strings = {
     moving: 'Almost there. Stand still.'
   },
   moves: {
-    left: 'Lean left',
-    right: 'Lean right',
+    left: 'Lean or step left',
+    right: 'Lean or step right',
     jump: 'Jump',
     crouch: 'Duck',
     march: 'Run on the spot'
@@ -234,6 +237,7 @@ const en: Strings = {
   stepLeft: 'Step left',
   stepRight: 'Step right',
   raise: 'Raise both hands',
+  seen: { left: 'Left', right: 'Right', jump: 'Jump', crouch: 'Duck' },
   problems: {
     denied: 'The camera is not allowed. Click the icon beside the page address, allow the camera, then try again.',
     missing: 'No camera was found. Connect one, then try again.',

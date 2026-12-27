@@ -19,7 +19,8 @@ Malaysian worlds, three runners, original music, endless and timed runs, a train
 
 **What nobody has checked yet**
 
-- Real people in front of a real camera. All numbers come from a drawn figure, so the sensitivity may need tuning.
+- More than one person in front of a real camera. The first one found the game smooth, but steps to the side were lost.
+  That is mended and was tried with a drawn figure only, like all numbers here. The sensitivity may need tuning.
 - The delay that the camera and the television add.
 - How the music and the sounds feel. They were measured, not judged by ear.
 - The Unity version. It has never been opened in an editor and is not part of the archive.
@@ -74,6 +75,8 @@ There is no public one. The other limits are in the
   podium for the first three of a leaderboard ([#52](https://github.com/muazramzii/MoveRush/pull/52)).
 - Full screen with a button or the key `F`, and a guide for playing on a television
   ([#54](https://github.com/muazramzii/MoveRush/pull/54)).
+- During a run a corner shows the player as the camera sees them, the lines that change the lane, and every movement
+  that was recognised ([#56](https://github.com/muazramzii/MoveRush/pull/56)).
 
 ### Changed
 
@@ -95,10 +98,11 @@ There is no public one. The other limits are in the
 - Arcade rows could demand a move over two lanes, long obstacles took away time to react, and nobody was
   hit inside an obstacle. Every arcade run has a seed now that brings its track back
   ([#28](https://github.com/muazramzii/MoveRush/pull/28)).
-
 - Long names of worlds were cut off in English, the chosen world was out of sight, the numbers of a run were hard to
   read in front of clouds, and the settings took up to a second to open
   ([#54](https://github.com/muazramzii/MoveRush/pull/54)).
+- A step to the side was taken for a lean, so the step back and a second step were lost. A short standstill of the
+  computer no longer looks as if the player had left ([#56](https://github.com/muazramzii/MoveRush/pull/56)).
 
 ### Security
 

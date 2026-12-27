@@ -1,4 +1,5 @@
 import { Joint, type Pose } from '../motion/body';
+import type { Side } from '../motion/detectors';
 
 const BONES = [
   [Joint.LeftShoulder, Joint.RightShoulder],
@@ -13,6 +14,7 @@ const BONES = [
   [Joint.RightShoulder, Joint.RightWrist]
 ] as const;
 const SURE = 0.5;
+/** Everything is drawn in these lengths, whatever the size of the canvas. */
 const HEIGHT = 540;
 /** Thick strokes that together are a standing person, from the middle of the picture, in its height. */
 const FIGURE: readonly (readonly [width: number, ...points: number[]])[] = [
@@ -25,22 +27,40 @@ const FIGURE: readonly (readonly [width: number, ...points: number[]])[] = [
 ];
 const EDGE = 0.012;
 
-/** The player as in a mirror, with the joints that the game uses. */
+export interface Sight {
+  readonly pose: Pose | null;
+  readonly isGood: boolean;
+  readonly isMirrored: boolean;
+  /** Where the lanes beside the player begin. Until the player is measured, an outline shows where to stand. */
+  readonly borders: readonly [number, number] | null;
+  readonly side: Side;
+}
+
+/** The player as in a mirror, with the joints that the game uses and the lines that change the lane. */
 export class Preview {
   readonly canvas = document.createElement('canvas');
   private readonly pen = this.canvas.getContext('2d')!;
   private readonly outlines = new Map<string, HTMLCanvasElement>();
 
-  constructor(private readonly video: HTMLVideoElement) {
+  private last: { time: number; pose: Pose | null } = { time: NaN, pose: null };
+
+  constructor(
+    private readonly video: HTMLVideoElement,
+    private readonly height = HEIGHT
+  ) {
     this.canvas.setAttribute('aria-hidden', 'true');
   }
 
-  /** Until the player is measured, an outline shows where to stand. */
-  draw(pose: Pose | null, isGood: boolean, isMirrored: boolean, isMeasured: boolean): void {
-    const { canvas, pen, video } = this;
+  draw({ pose, isGood, isMirrored, borders, side }: Sight): void {
+    const { canvas, pen, video, height, last } = this;
     if (!canvas.isConnected || video.videoWidth === 0) return;
-    const width = Math.round((HEIGHT * video.videoWidth) / video.videoHeight);
-    if (canvas.width !== width) [canvas.width, canvas.height] = [width, HEIGHT];
+    // The screen is drawn more often than the camera takes pictures.
+    if (last.time === video.currentTime && last.pose === pose) return;
+    this.last = { time: video.currentTime, pose };
+    const width = (HEIGHT * video.videoWidth) / video.videoHeight;
+    const scale = height / HEIGHT;
+    if (canvas.width !== Math.round(width * scale)) [canvas.width, canvas.height] = [Math.round(width * scale), height];
+    pen.setTransform(scale, 0, 0, scale, 0, 0);
     pen.save();
     if (!isMirrored) {
       pen.translate(width, 0);
@@ -48,7 +68,8 @@ export class Preview {
     }
     pen.drawImage(video, 0, 0, width, HEIGHT);
     pen.restore();
-    if (!isMeasured) pen.drawImage(this.outline(isGood ? '#c4f35c' : '#f7f4e8'), (width - HEIGHT) / 2, 0);
+    if (!borders) pen.drawImage(this.outline(isGood ? '#c4f35c' : '#f7f4e8'), (width - HEIGHT) / 2, 0);
+    borders?.forEach((x, i) => this.line(width / 2 + x * HEIGHT, side === (i === 0 ? -1 : 1)));
     if (!pose) return;
     // Poses already have the right of the player on the right, exactly like a mirror.
     const place = (joint: Joint) => {
@@ -69,6 +90,23 @@ export class Preview {
         pen.moveTo(...place(from));
         pen.lineTo(...place(to));
       }
+      pen.stroke();
+    }
+  }
+
+  /** Where the next lane begins. It lights up while the player is behind it. */
+  private line(x: number, isCrossed: boolean): void {
+    const { pen } = this;
+    pen.lineCap = 'butt';
+    for (const [color, size] of [
+      ['rgba(16,43,43,0.6)', isCrossed ? 18 : 9],
+      [isCrossed ? '#c4f35c' : '#f7f4e8', isCrossed ? 11 : 4]
+    ] as const) {
+      pen.strokeStyle = color;
+      pen.lineWidth = size;
+      pen.beginPath();
+      pen.moveTo(x, 0);
+      pen.lineTo(x, HEIGHT);
       pen.stroke();
     }
   }

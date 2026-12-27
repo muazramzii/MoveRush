@@ -50,6 +50,7 @@ the server can be reached.
 | --- | --- |
 | The camera is refused | The camera sign in the address bar, then **Allow**, and `Settings > Privacy & security > Camera` in Windows |
 | The camera is busy | Close video calls and the camera app |
+| The runner goes to the wrong lane | Look at the picture in the lower right corner. Cross one of the two lines with your shoulders. The settings make smaller movements count |
 | "Step back a little" does not go away | Tilt the camera down, or put it lower. The feet have to be in the picture |
 | Left and right are swapped | **Swap left and right** in the settings |
 | Movements come late | Game mode, the charger, fewer programs, then a lower **Graphics quality** in the settings |

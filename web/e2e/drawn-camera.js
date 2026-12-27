@@ -16,9 +16,15 @@
     steps: 0,
     isHidden: false,
     startedAt: 0,
+    walks: [],
     /** left, right, jump, duck or hands. The hold is in seconds. */
     move(name, hold = 0.35) {
       this.moves.push({ name, hold, at: now() });
+      return now();
+    },
+    /** Steps to the side, in upper bodies. First one foot, then the other. */
+    step(by, seconds = 0.45) {
+      this.walks.push({ by, seconds, at: now() });
       return now();
     },
     march(stepsPerMinute) {
@@ -26,6 +32,18 @@
       this.startedAt = now();
     }
   };
+
+  /** Where the body and each foot stand. */
+  function placeOf(time) {
+    const place = { body: 0, left: 0, right: 0 };
+    for (const { by, seconds, at } of person.walks) {
+      const part = (from, to) => by * smooth(((time - at) / seconds - from) / (to - from));
+      place.body += part(0.05, 0.95);
+      place.left += by < 0 ? part(0, 0.55) : part(0.45, 1);
+      place.right += by < 0 ? part(0.45, 1) : part(0, 0.55);
+    }
+    return place;
+  }
 
   function shape(time) {
     const shape = { lean: 0, hips: 0, feet: 0, squat: 0, arms: 0, legs: [0, 0] };
@@ -80,17 +98,20 @@
     const { lean, hips, feet, squat, arms, legs } = shape(time);
     pen.lineCap = pen.lineJoin = 'round';
     // To the right of the person, up from the middle, as heights of the picture. A camera shows it swapped.
-    const at = (x, y) => [width / 2 - x * height, (0.5 - y) * height];
+    const place = placeOf(time);
+    const on = (own, x, y) => [width / 2 - (x + own * TORSO) * height, (0.5 - y) * height];
+    const at = (x, y) => on(place.body, x, y);
     const lower = hips - squat;
     const angle = Math.PI * arms;
     for (const side of [-1, 1]) {
       const lift = legs[side < 0 ? 0 : 1];
       const hip = at(side * 0.05 + lean * 0.3 * TORSO, 0.02 + lower * TORSO);
-      const knee = at(side * (0.052 + squat * 0.05), -0.19 + (feet - squat * 0.4 + lift) * TORSO);
-      const ankle = at(side * 0.05, -0.4 + (feet + lift) * TORSO);
+      const foot = side < 0 ? place.left : place.right;
+      const knee = on((place.body + foot) / 2, side * (0.052 + squat * 0.05), -0.19 + (feet - squat * 0.4 + lift) * TORSO);
+      const ankle = on(foot, side * 0.05, -0.4 + (feet + lift) * TORSO);
       limb(pen, '#28406b', 0.075, [hip, knee]);
       limb(pen, '#28406b', 0.06, [knee, ankle]);
-      limb(pen, '#f4f4f2', 0.045, [at(side * 0.05, -0.42 + (feet + lift) * TORSO), at(side * 0.068, -0.432 + (feet + lift) * TORSO)]);
+      limb(pen, '#f4f4f2', 0.045, [on(foot, side * 0.05, -0.42 + (feet + lift) * TORSO), on(foot, side * 0.068, -0.432 + (feet + lift) * TORSO)]);
     }
     const chest = (x, y) => at(x + lean * TORSO, 0.27 + y + lower * TORSO);
     const waist = (x, y) => at(x + lean * 0.3 * TORSO, 0.02 + y + lower * TORSO);

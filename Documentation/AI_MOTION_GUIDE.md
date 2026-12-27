@@ -112,6 +112,35 @@ distance in centimetres is estimated.
 
 `MotionSettings` holds every threshold. `Gentle` needs 20% less movement and `Firm` 25% more.
 
+### A lean or a step
+
+The first person who tried the browser game stepped to the side instead of leaning. The step was taken for a lean that
+is held, so the step back and a second step to the same side were lost. The browser game now looks at the feet:
+
+- Somebody who leans leaves at least one foot where it was. When **both** ankles are more than 0.25 torso lengths from
+  their old place, it is a step.
+- Once the feet have stayed within 0.1 for 0.13 seconds, that place is the new middle. The step back is then a movement
+  of its own, and a lean counts from there. It also counts when somebody turns back before the feet came to rest.
+- More than 1.6 times the player's last step, and at least one torso length, is a way across two lanes.
+- Whoever steps may end up 2.5 torso lengths beside the first place without being measured again.
+- When the ankles cannot be seen, everything works as before.
+
+Measured with drawn poses, 25 players with 14 steps each, one foot after the other, while marching:
+
+| Steps | Recognised | Added |
+|---|---|---|
+| 0.5 to 1.3 torso lengths, in 0.25 to 0.9 seconds | 350 of 350 in each case | 0 |
+| 15 poses a second, or an error of 0.008 | 350 of 350 | 0 |
+| Three times that of a good picture, an error of 0.014 | 350 of 350 | 1 |
+| Very slow, 1.6 seconds for a step | 350 of 350 | 2 |
+| Without any rest between two steps | 349 of 350 | 1 |
+| Across two lanes at once, with steps of 0.65 and more | 505 of 505 | 0 |
+| Leaning, with both feet shuffling up to 0.3 | 350 of 350 | 0 |
+
+Two small steps of 0.55 at once were taken for one in 44 of 505 cases. Both feet that shuffle 0.4 to a side and back are
+two steps, even if a lean was meant. The recognition in C# does not know steps yet
+([known issues](KNOWN_ISSUES.md)).
+
 ### Jumping without leaving the floor
 
 Some obstacles can only be jumped. For players who cannot jump, or do not want to, `JumpStyle.RaisedHands`

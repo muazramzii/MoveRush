@@ -58,6 +58,8 @@ export interface Posture {
   rightLeg: number;
   leftFoot: number;
   rightFoot: number;
+  leftFootX: number;
+  rightFootX: number;
 }
 export const POSTURE_KEYS = [
   'hipX',
@@ -67,7 +69,9 @@ export const POSTURE_KEYS = [
   'leftLeg',
   'rightLeg',
   'leftFoot',
-  'rightFoot'
+  'rightFoot',
+  'leftFootX',
+  'rightFootX'
 ] as const satisfies readonly (keyof Posture)[];
 
 export function postureOf(pose: Pose): Posture {
@@ -83,7 +87,9 @@ export function postureOf(pose: Pose): Posture {
     leftLeg: (at(pose, Joint.LeftKnee).y + leftFoot) / 2 - hipY,
     rightLeg: (at(pose, Joint.RightKnee).y + rightFoot) / 2 - hipY,
     leftFoot,
-    rightFoot
+    rightFoot,
+    leftFootX: at(pose, Joint.LeftAnkle).x,
+    rightFootX: at(pose, Joint.RightAnkle).x
   };
 }
 
@@ -110,18 +116,23 @@ export interface Signals {
   shoulderRise: number;
   feetRise: number;
   legLead: number;
+  /** How far each foot stands beside its old place. */
+  leftStep: number;
+  rightStep: number;
 }
 
-export function compare(now: Posture, base: Baseline, sideShift: number, heightShift: number): Signals {
+export function compare(now: Posture, base: Baseline, heightShift: number): Signals {
   const { posture: normal, torso } = base;
   const left = now.leftFoot - normal.leftFoot;
   const right = now.rightFoot - normal.rightFoot;
   return {
-    side: (now.shoulderX - normal.shoulderX - sideShift) / torso,
+    side: (now.shoulderX - normal.shoulderX) / torso,
     lean: (now.shoulderX - now.hipX - (normal.shoulderX - normal.hipX)) / torso,
     rise: (now.hipY - normal.hipY - heightShift) / torso,
     shoulderRise: (now.shoulderY - normal.shoulderY - heightShift) / torso,
     feetRise: (Math.min(left, right) - heightShift) / torso,
-    legLead: (now.leftLeg - normal.leftLeg - (now.rightLeg - normal.rightLeg)) / torso
+    legLead: (now.leftLeg - normal.leftLeg - (now.rightLeg - normal.rightLeg)) / torso,
+    leftStep: (now.leftFootX - normal.leftFootX) / torso,
+    rightStep: (now.rightFootX - normal.rightFootX) / torso
   };
 }

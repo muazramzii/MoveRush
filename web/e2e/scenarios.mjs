@@ -143,6 +143,34 @@ export async function camera({ open, out, isWithoutCard }) {
   assert.deepEqual(page.problems, []);
 }
 
+/** Somebody who steps to the side instead of leaning takes the runner along, there and back, and sees that the camera noticed. */
+export async function steps({ open, out, isWithoutCard }) {
+  const page = await open({ hasCamera: true, ...(isWithoutCard ? {} : { viewport: SCREEN }) });
+  await startWithCamera(page);
+  await press(page, 'Langkau latihan');
+  await press(page, 'Mula');
+  await phase(page, 'playing');
+  await makeHarmless(page);
+  await page.evaluate(() => window.drawn.person.march(130));
+  const picture = page.locator('.preview');
+  assert.equal(await picture.locator('canvas').isVisible(), true);
+  // A busy computer may read the camera slowly, and says so.
+  assert.match(await picture.getAttribute('data-state'), /^(good|slow)$/);
+  const lane = () => page.evaluate(() => window.moverush.game.session.run.targetLane - 1);
+  for (const [by, wanted, word] of [[0.9, 1, 'Kanan'], [-0.9, 0, 'Kiri'], [-0.9, -1, 'Kiri'], [1.8, 1, 'Kanan'], [-0.9, 0, 'Kiri']]) {
+    await page.evaluate(way => window.drawn.person.step(way, Math.abs(way) * 0.5), by);
+    await page.waitForFunction(to => window.moverush.game.session.run.targetLane - 1 === to, wanted, { timeout: 3000 });
+    assert.match(await page.locator('.hud .move').textContent(), new RegExp(word));
+    if (word === 'Kanan') await page.screenshot({ path: `${out}step-${wanted}-${by}.png` });
+    await page.waitForTimeout(1300);
+    assert.equal(await lane(), wanted, 'the runner stays where the player stands');
+  }
+  await page.evaluate(() => (window.drawn.person.isHidden = true));
+  await phase(page, 'lost', 5000);
+  assert.equal(await picture.getAttribute('data-state'), 'lost');
+  assert.deepEqual(page.problems, []);
+}
+
 /** The setup is explained once. Afterwards the way leads straight to a run, and the movements can be tried on request. */
 export async function setup({ open }) {
   const page = await open({ hasCamera: true, viewport: { width: 1280, height: 720 }, choices: { quality: 'low' } });
@@ -151,7 +179,7 @@ export async function setup({ open }) {
   const learnt = () => page.evaluate(() => [...window.moverush.game.flow.practised]);
   await press(page, 'Mula lari');
   await step('Sediakan ruang');
-  await press(page, 'Bergerak ke sisi');
+  await press(page, 'Ikut tempat');
   assert.equal(await isOpen(), false, 'the camera waits for the player');
   await page.evaluate(() => (window.drawn.person.isHidden = true));
   await press(page, 'Buka kamera');
@@ -163,7 +191,7 @@ export async function setup({ open }) {
   await press(page, 'Langkau latihan');
   await page.getByRole('heading', { name: 'Sedia?' }).waitFor();
   await press(page, 'Uji gerakan');
-  await page.getByText('Bergerak ke kiri', { exact: true }).first().waitFor();
+  await page.getByText('Langkah ke kiri', { exact: true }).first().waitFor();
   await press(page, 'Menu utama');
   assert.equal(await isOpen(), false);
 
@@ -451,7 +479,7 @@ export async function training({ open, out, isWithoutCard }) {
   await startWithCamera(page, 'Latihan');
   await press(page, 'Langkau latihan');
   await page.evaluate(() => {
-    const moves = { 'Condong ke kiri': 'left', 'Condong ke kanan': 'right', Lompat: 'jump', Tunduk: 'duck' };
+    const moves = { 'Condong atau langkah ke kiri': 'left', 'Condong atau langkah ke kanan': 'right', Lompat: 'jump', Tunduk: 'duck' };
     let last = '';
     window.told = [];
     window.setInterval(() => {
