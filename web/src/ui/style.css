@@ -655,22 +655,6 @@ kbd {
   text-align: right;
 }
 
-.move[data-kind='left']::before {
-  content: '\2190  ';
-}
-
-.move[data-kind='right']::after {
-  content: '  \2192';
-}
-
-.move[data-kind='jump']::before {
-  content: '\2191  ';
-}
-
-.move[data-kind='crouch']::before {
-  content: '\2193  ';
-}
-
 .move.fresh {
   animation: noticed 900ms ease-out;
 }

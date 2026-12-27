@@ -10,8 +10,9 @@ import type { Strings } from './strings';
 
 export type Tracking = 'none' | 'good' | 'slow' | 'lost';
 
-/** The keys of the movements, for somebody who plays without a camera. */
-const KEYS = { [Command.Left]: '\u2190', [Command.Right]: '\u2192', [Command.Jump]: '\u2191', [Command.Duck]: '\u2193' } as const;
+/** The way of each movement, which is also its key for somebody who plays without a camera. */
+const ARROWS = { left: '\u2190', right: '\u2192', jump: '\u2191', crouch: '\u2193' } as const satisfies Record<Gesture, string>;
+const KEYS = { [Command.Left]: ARROWS.left, [Command.Right]: ARROWS.right, [Command.Jump]: ARROWS.jump, [Command.Duck]: ARROWS.crouch } as const;
 const LATE = 10;
 /** Coins on their way to the counter at the same time. */
 const FLYING = 5;
@@ -75,7 +76,9 @@ export class Hud {
   }
 
   seen(gesture: Gesture): void {
-    this.move.textContent = this.t.seen[gesture];
+    const [word, arrow] = [this.t.seen[gesture], ARROWS[gesture]];
+    // An arrow to the right stands at the right.
+    this.move.textContent = gesture === 'right' ? `${word} ${arrow}` : `${arrow} ${word}`;
     this.move.dataset.kind = gesture;
     replay(this.move, 'fresh');
   }

@@ -160,7 +160,7 @@ export async function steps({ open, out, isWithoutCard }) {
   for (const [by, wanted, word] of [[0.9, 1, 'Kanan'], [-0.9, 0, 'Kiri'], [-0.9, -1, 'Kiri'], [1.8, 1, 'Kanan'], [-0.9, 0, 'Kiri']]) {
     await page.evaluate(way => window.drawn.person.step(way, Math.abs(way) * 0.5), by);
     await page.waitForFunction(to => window.moverush.game.session.run.targetLane - 1 === to, wanted, { timeout: 3000 });
-    assert.equal(await page.locator('.hud .move').textContent(), word);
+    assert.match(await page.locator('.hud .move').textContent(), new RegExp(word));
     if (word === 'Kanan') await page.screenshot({ path: `${out}step-${wanted}-${by}.png` });
     await page.waitForTimeout(1300);
     assert.equal(await lane(), wanted, 'the runner stays where the player stands');
