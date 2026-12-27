@@ -17,6 +17,16 @@ export function el<K extends keyof HTMLElementTagNameMap>(
   return element;
 }
 
+const SVG = 'http://www.w3.org/2000/svg';
+
+/** Makes a part of a drawing. */
+export function shape(tag: string, attributes: Record<string, string | number>, ...children: (Node | string)[]): SVGElement {
+  const element = document.createElementNS(SVG, tag);
+  for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, String(value));
+  element.append(...children);
+  return element;
+}
+
 /** `plain back` leads out of a screen and sounds like it. */
 export const button = (text: string, press: () => void, kind: 'main' | 'side' | 'plain' | 'plain back' = 'side') =>
   el('button', { class: `button ${kind}`, attr: { type: 'button' }, on: { click: press } }, text);

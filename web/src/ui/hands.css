@@ -52,6 +52,25 @@
   height: max(calc(var(--u) * 96), 44px);
 }
 
+.hand-menu .hold > *,
+.hand-menu .hold::before {
+  grid-area: 1 / 1;
+}
+
+.hand-menu .hold circle {
+  fill: none;
+  stroke: var(--forest);
+  stroke-width: 10;
+}
+
+.hand-menu .hold .held {
+  stroke: var(--lime);
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transform: rotate(-90deg);
+  transform-origin: center;
+}
+
 .hand-menu .hold::before {
   margin: 9%;
   border-radius: 50%;

@@ -841,7 +841,7 @@ export const laptop = tools => sizes(tools, 1366, 768);
 export const television = tools => sizes(tools, 3840, 2160);
 
 /** A quarter of an hour of runs with the camera. Only on request: node e2e/run.mjs longSession */
-export async function longSession({ open }, minutes = 15) {
+export async function longSession({ open }, minutes = Number(process.env.MINUTES ?? 15)) {
   const page = await open({ hasCamera: true, viewport: SCREEN });
   await startRun(page);
   await page.evaluate(() => window.drawn.person.march(150));
@@ -853,7 +853,8 @@ export async function longSession({ open }, minutes = 15) {
       return { phase: game.phase, posesPerSecond, poseAgeP95, responseP95, frameP95, frameP99, heap, ...diagnostics.memory };
     });
   const names = ['left', 'right', 'jump', 'duck'];
-  const end = Date.now() + minutes * 60000;
+  const start = Date.now();
+  const end = start + minutes * 60000;
   const looks = [];
   let runs = 1;
   for (let i = 0; Date.now() < end; i++) {
@@ -864,13 +865,38 @@ export async function longSession({ open }, minutes = 15) {
       await phase(page, 'playing', 15000);
       runs++;
     }
-    if (i % 40 === 20) looks.push(await look());
+    if (i % 10 === 0) looks.push({ minute: +((Date.now() - start) / 60000).toFixed(1), ...(await look()) });
   }
   assert.deepEqual(page.problems, []);
-  assert.ok(looks.every(item => item.posesPerSecond >= 25), 'keeps at least 25 poses per second');
-  assert.ok(looks.at(-1).heap < looks[1].heap + 60, 'the memory does not grow');
-  assert.equal(looks.at(-1).geometries, looks[1].geometries);
-  return `  ${runs} runs\n${looks.map(item => `  ${JSON.stringify(item)}`).join('\n')}`;
+  const list = `  ${runs} runs\n${looks.map(item => `  ${JSON.stringify(item)}`).join('\n')}`;
+  // The first minutes load the sounds and the shapes of the world.
+  const settled = looks[Math.min(6, looks.length - 1)];
+  assert.ok(looks.every(item => item.posesPerSecond >= 25), `keeps at least 25 poses per second\n${list}`);
+  assert.ok(looks.at(-1).heap < settled.heap + 60, `the memory does not grow\n${list}`);
+  assert.equal(looks.at(-1).geometries, settled.geometries, list);
+  return list;
+}
+
+/** The first result has effects that the graphics card has never drawn. The camera must not wait for them for long. */
+export async function measureFirstResult({ open, isWithoutCard }) {
+  const page = await open({ hasCamera: true });
+  await startRun(page);
+  await page.evaluate(() => {
+    const { game } = window.moverush;
+    const see = game.see.bind(game);
+    window.poses = [];
+    game.see = (pose, now) => {
+      window.poses.push(performance.now());
+      see(pose, now);
+    };
+  });
+  await phase(page, 'crashed', 60000);
+  await phase(page, 'result');
+  await page.waitForTimeout(1500);
+  const longest = await page.evaluate(() => Math.round(Math.max(...window.poses.slice(1).map((time, i) => time - window.poses[i]))));
+  if (!isWithoutCard) assert.ok(longest < 400, `no pose for ${longest} ms`);
+  assert.deepEqual(page.problems, []);
+  return `  longest time without a pose ${longest} ms`;
 }
 
 /** Thirty-two movements in a mixed order through the real model while the player marches. */
