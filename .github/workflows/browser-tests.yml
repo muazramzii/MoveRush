@@ -1,0 +1,37 @@
+name: browser-tests
+
+# Called by web-ci for every change and by release before a draft. One computer needs more than a quarter of an hour.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: web
+
+jobs:
+  play:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      # The runner has Chrome but no graphics card, so speed is not judged here.
+      - name: Play in Chrome with a drawn person as the camera
+        run: npm run e2e -- --cpu --part=${{ matrix.part }}/3
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: browser-screenshots-${{ matrix.part }}
+          path: web/e2e/out
+          if-no-files-found: ignore
