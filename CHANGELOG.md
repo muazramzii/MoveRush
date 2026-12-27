@@ -7,6 +7,10 @@ Each entry links the pull request with the details.
 The first version to try: MoveRush in the browser, played with the body in front of a webcam or with the keyboard. Eight
 Malaysian worlds, three runners, original music, endless and timed runs, a training and a challenge of the week.
 
+![A training run. The corner shows a drawn player between the lines for left, middle and right](https://raw.githubusercontent.com/muazramzii/MoveRush/v0.1.0/Documentation/images/camera.jpg)
+
+![Choosing between the worlds](https://raw.githubusercontent.com/muazramzii/MoveRush/v0.1.0/Documentation/images/worlds.jpg)
+
 **To play**, unpack the archive and follow `START.txt`. For a television and the place of the camera, see
 [Playing on a television](https://github.com/muazramzii/MoveRush/blob/v0.1.0/Documentation/TV_SETUP.md).
 
