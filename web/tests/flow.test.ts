@@ -16,14 +16,14 @@ describe('sensitivity', () => {
     session.until(() => session.flow.canStart);
     session.flow.startRun(session.now);
     session.until(() => session.flow.stage === 'running');
-    player.lean = pulse(session.now + 0.3, 0.5, -0.31);
+    player.lean = pulse(session.now + 0.3, 0.5, -0.34);
     session.until(session.now + 1.5);
     return session.gestures.map(({ gesture }) => gesture);
   };
 
   it('changes for a player who is measured already', () => {
     expect(leansAfter('normal')).toEqual([]);
-    expect(leansAfter('gentle')).toEqual(['left']);
+    expect(leansAfter('gentle')).toEqual(['left', 'right']);
   });
 
   it('does not ask for another measuring', () => {
@@ -122,9 +122,17 @@ describe('the practice', () => {
 
   it('tells of every movement, also of one that was seen before', () => {
     const { player, session, flow } = measured(true);
-    player.lean = sum(pulse(session.now + 0.3, 0.3, -0.55), pulse(session.now + 1.8, 0.3, -0.55));
+    player.lean = sum(pulse(session.now + 0.3, 0.3, -0.8), pulse(session.now + 1.8, 0.3, -0.8));
     session.until(session.now + 3.2);
-    expect([flow.seen, flow.seenCount, flow.practised.size]).toEqual(['left', 2, 1]);
+    // There and back, twice.
+    expect([flow.seen, flow.seenCount, flow.practised.size]).toEqual(['right', 4, 1]);
+  });
+
+  it('tells only once of somebody who stays beside a line', () => {
+    const { player, session, flow } = measured(true);
+    player.stepTo(session.now + 0.3, -0.9);
+    session.until(session.now + 3);
+    expect([flow.seen, flow.seenCount]).toEqual(['left', 1]);
   });
 
   it('never begins in the middle of a run', () => {
@@ -163,10 +171,10 @@ describe('a player who leaves the picture', () => {
     const session = new FlowSession(player).start();
     const { now } = session;
     player.areLegsHidden = time => time > now;
-    player.lean = pulse(now + 5, 0.2, 0.6);
+    player.lean = pulse(now + 5, 0.2, 0.8);
     session.until(now + 10);
     expect(session.flow.stage).toBe('running');
-    expect(session.gestures.map(item => item.gesture)).toEqual(['right']);
+    expect(session.gestures.map(item => item.gesture)).toEqual(['right', 'left']);
   });
 
   it('is noticed when the camera delivers nothing any more', () => {
