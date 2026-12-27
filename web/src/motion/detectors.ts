@@ -152,8 +152,17 @@ export class JumpDetector {
     this.phase = 'grounded';
   }
 
-  update(body: Signals, speed: number, time: number): boolean {
-    const hasLeft = body.rise >= this.rise && body.feetRise >= this.settings.jumpFeet;
+  /** The hips are down again, although the knees may still bend. */
+  get isLanding(): boolean {
+    return this.phase === 'landing';
+  }
+
+  /** The speed upwards, and how fast the whole body moves to the side. */
+  update(body: Signals, speed: number, sideSpeed: number, time: number): boolean {
+    const { hopRise, hopSpeed, jumpFeet } = this.settings;
+    if (Math.abs(sideSpeed) > hopSpeed) this.lastStep = time;
+    const rise = time - this.lastStep <= AFTER_STEP ? Math.max(this.rise, hopRise) : this.rise;
+    const hasLeft = body.rise >= rise && body.feetRise >= jumpFeet;
     switch (this.phase) {
       case 'grounded':
         if (hasLeft && speed >= this.settings.jumpSpeed) this.enter('leaving', time);
@@ -212,46 +221,5 @@ export class HandsDetector {
     this.isChanging = false;
     this.isUp = !this.isUp;
     return this.isUp;
-  }
-}
-
-const SHOULDER_SHARE = 0.6;
-
-/** Down from the moment the hips and shoulders sink until the hips are up again, however long. */
-export class CrouchDetector {
-  isHeld = false;
-  private readonly enter: number;
-  private lowSince = NaN;
-
-  constructor(
-    private readonly settings: MotionSettings,
-    sway: number
-  ) {
-    this.enter = aboveSway(settings.crouchEnter, sway);
-  }
-
-  reset(): void {
-    this.isHeld = false;
-    this.interrupt();
-  }
-
-  interrupt(): void {
-    this.lowSince = NaN;
-  }
-
-  /** The hips are enough to see the end, so call it for every pose. */
-  release(body: Signals): void {
-    if (this.isHeld && -body.rise <= this.settings.crouchExit) this.reset();
-  }
-
-  update(body: Signals, time: number): boolean {
-    if (this.isHeld) return false;
-    if (-body.rise < this.enter || -body.shoulderRise < this.enter * SHOULDER_SHARE) {
-      this.interrupt();
-      return false;
-    }
-    if (Number.isNaN(this.lowSince)) this.lowSince = time;
-    this.isHeld = time - this.lowSince >= this.settings.crouchHold;
-    return this.isHeld;
   }
 }

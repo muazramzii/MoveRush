@@ -1,5 +1,6 @@
 import { compare, postureOf, type Baseline, type Pose, type Signals } from './body';
-import { CrouchDetector, HandsDetector, JumpDetector, SideDetector, ZoneDetector, type Side } from './detectors';
+import { CrouchDetector } from './crouch';
+import { HandsDetector, JumpDetector, SideDetector, ZoneDetector, type Side } from './detectors';
 import { OneEuroFilter } from './filter';
 import { MarchDetector } from './march';
 import { NeutralStance } from './neutral';
@@ -163,9 +164,7 @@ export class MotionInterpreter {
       this.march.bridge(time);
       return 'jump';
     }
-    if (!this.jumps.isGrounded) {
-      this.crouches.interrupt();
-    } else if (this.crouches.update(body, time)) {
+    if (this.hasDucked(body, time)) {
       this.march.bridge(time);
       return 'crouch';
     }
@@ -201,7 +200,19 @@ export class MotionInterpreter {
     return this.jump === 'hop' ? hopped : raised && !this.crouches.isHeld;
   }
 
-  /** Nobody finds the exact spot of the calibration again, so the place of the neutral stance is the new middle. */
+  /** Knees that catch a landing are no duck yet, but nobody has to wait for the end of it to duck. */
+  private hasDucked(body: Signals, time: number): boolean {
+    const { crouches, jumps, filters } = this;
+    if (!jumps.isGrounded && !jumps.isLanding) {
+      crouches.interrupt();
+      return false;
+    }
+    const climb = { hips: filters.rise.speed, shoulders: filters.shoulderRise.speed };
+    const isEarly = jumps.isGrounded && crouches.foresee(body, climb, time);
+    return isEarly || crouches.update(body, time);
+  }
+
+  /** Nobody finds the exact spot of the calibration again. For leans the place of the neutral stance is the new middle. */
   private waitForNeutral(body: Signals, time: number): void {
     if (this.isPlaced) {
       this.zones.locate(placeOf(body));

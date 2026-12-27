@@ -51,6 +51,15 @@ export function motionSettings(sensitivity: Sensitivity = 'normal') {
     longestPause: 1.5,
     standingStill: 1,
     firstStepPace: 0.4,
+    /** A duck counts on the way down, once it will be this deep after `sinkAhead` seconds at the same speed. */
+    sinkEnter: 0.5 * scale,
+    sinkStart: 0.12 * scale,
+    sinkAhead: 0.08,
+    /** Two pictures of an ordinary camera, or three of a fast one, have to agree. */
+    sinkHold: 0.03,
+    /** How far the shoulders sink when somebody only bends forward. */
+    bowEnter: 0.4 * scale,
+    bowExit: 0.25 * scale,
     easyCadence: 80,
     fullCadence: 150,
     paceGain: 3,

@@ -1,0 +1,76 @@
+import type { Signals } from './body';
+import { aboveSway, type MotionSettings } from './settings';
+
+const SHOULDER_SHARE = 0.6;
+
+/** How fast the hips and the shoulders go up, in upper bodies per second. */
+export interface Climb {
+  readonly hips: number;
+  readonly shoulders: number;
+}
+
+/** Down from the moment the body sinks until it is up again, however long. Bending the knees or the back both count. */
+export class CrouchDetector {
+  isHeld = false;
+  private readonly enter: number;
+  private lowSince = NaN;
+  private sinkingSince = NaN;
+
+  constructor(
+    private readonly settings: MotionSettings,
+    sway: number
+  ) {
+    this.enter = aboveSway(settings.crouchEnter, sway);
+  }
+
+  reset(): void {
+    this.isHeld = false;
+    this.interrupt();
+  }
+
+  interrupt(): void {
+    this.lowSince = this.sinkingSince = NaN;
+  }
+
+  /** Call it for every pose, also when nothing else can begin. */
+  release(body: Signals): void {
+    const { crouchExit, bowExit } = this.settings;
+    if (this.isHeld && -body.rise <= crouchExit && bowOf(body) <= bowExit) this.reset();
+  }
+
+  /** Low enough for long enough. */
+  update(body: Signals, time: number): boolean {
+    if (this.isHeld) return false;
+    const isBent = -body.rise >= this.enter && -body.shoulderRise >= this.enter * SHOULDER_SHARE;
+    if (!isBent && bowOf(body) < this.settings.bowEnter) {
+      this.lowSince = NaN;
+      return false;
+    }
+    if (Number.isNaN(this.lowSince)) this.lowSince = time;
+    this.isHeld = time - this.lowSince >= this.settings.crouchHold;
+    return this.isHeld;
+  }
+
+  /**
+   * On the way down already. Knees that bend for a jump stop earlier, so the speed is what tells them apart.
+   */
+  foresee(body: Signals, { hips, shoulders }: Climb, time: number): boolean {
+    if (this.isHeld) return false;
+    const { sinkAhead, sinkEnter, sinkHold, sinkStart } = this.settings;
+    const deepest = Math.min(-body.rise - hips * sinkAhead, -body.shoulderRise - shoulders * sinkAhead);
+    const bow = bowOf(body) - shoulders * sinkAhead;
+    if (bowOf(body) < sinkStart || Math.max(deepest, bow) < sinkEnter) {
+      this.sinkingSince = NaN;
+      return false;
+    }
+    if (Number.isNaN(this.sinkingSince)) this.sinkingSince = time;
+    this.isHeld = time - this.sinkingSince >= sinkHold;
+    return this.isHeld;
+  }
+}
+
+/** How far the shoulders are down, without what a lean to the side takes away. */
+function bowOf({ shoulderRise, lean }: Signals): number {
+  const upright = Math.sqrt(Math.max(1 - lean * lean, 0));
+  return -shoulderRise - (1 - upright);
+}
