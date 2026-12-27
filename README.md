@@ -86,8 +86,8 @@ player was drawn.
 | | Measured |
 | --- | --- |
 | Poses a second | 30, as many as the camera gives |
-| Pictures a second | 60. Even the slowest five in a hundred took less than 18 ms |
-| From the camera picture to the drawn answer | 18 ms in the middle, 36 ms at worst in 95 of 100 looks. **The camera and the television add their own delay, which was not measured** |
+| Pictures a second | 60. 95 of 100 took 18 ms or less |
+| From the camera picture to the drawn answer | 18 ms in the middle, 36 ms or less for 95 of 100. **The camera and the television add their own delay, which was not measured** |
 | Movements recognised | 32 of 32, none added |
 
 The same laptop on its small Intel chip keeps 60 pictures a second at low quality. How this was measured, and how other

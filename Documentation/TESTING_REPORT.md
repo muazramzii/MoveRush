@@ -1,14 +1,14 @@
 # Testing report
 
-State on 26 December 2026. Nothing here was tested in Unity or with a person in front of a real camera. The newest
+State on 27 December 2026. Nothing here was tested in Unity or with a person in front of a real camera. The newest
 runs are on the [Actions page](https://github.com/muazramzii/MoveRush/actions). Those of the C# part at `f50d46c`: [rules-ci](https://github.com/muazramzii/MoveRush/actions/runs/51889073271), [backend-ci](https://github.com/muazramzii/MoveRush/actions/runs/51889073204),
 [security](https://github.com/muazramzii/MoveRush/actions/runs/51889073260). The Docker stack did not change since its last run at `405215c`:
 [compose-smoke](https://github.com/muazramzii/MoveRush/actions/runs/51812605661).
 
 | Suite | Tests | Result | Runs in |
 | --- | --- | --- | --- |
-| Browser game: rules, recognition, run, camera attempts, storage, accounts, waiting runs, way to the server | 145 | Passed | `web-ci` |
-| Browser game in Chrome: crash and result, 20 restarts, camera to run, refused camera, privacy, phone to 4K | 8 scenarios | Passed | `web-ci` without, by hand with a graphics card |
+| Browser game: rules, recognition, runs of every kind, worlds, runners, sound, stamps, storage, accounts, waiting runs | 391 | Passed | `web-ci` |
+| Browser game in Chrome: crash and result, 20 restarts, camera setup and run, refused camera, privacy, worlds, runners, training, timed runs, stamps, sound, full screen, both languages from phone to 4K | 19 scenarios | Passed | `web-ci` without, by hand with a graphics card |
 | Ranked runs in Chrome: new account, keys and drawn camera, lost connection, board, deleted account, server away | 3 scenarios | Passed | `compose-smoke` through the Docker stack |
 | 15 minutes of runs with the drawn camera ([numbers](POSE_BENCHMARK.md#a-quarter-of-an-hour)) | 84 runs | Passed | By hand |
 | Motion | 507 | Passed | `rules-ci` |

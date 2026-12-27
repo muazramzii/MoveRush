@@ -16,6 +16,8 @@
 | Drawn poses are recognised reliably up to 8% point error; at 12% every fifth calibration is refused, at 16% every second | A poor camera or bad light may not be playable |
 | A computer that manages fewer than about 10 pictures a second misses quick movements | The game says so on the screen. On the measured laptop it sees 30 a second with a graphics card and 24 to 28 without one. A laptop on battery power is slower |
 | Nobody has played the browser game in front of a camera for these tests | Everything about recognition and delay comes from drawn figures. The delay of the camera and the display is not measured |
+| Nobody has connected a television | The [guide](TV_SETUP.md) was written from settings and not from trying. The game was drawn in 1080p and 4K |
+| Tried in Chrome only | Edge uses the same engine. Firefox and Safari may read the camera more slowly or not at all |
 | Two tabs of one browser that both hold waiting runs can hand in the same run | The server counts it once and gives both tabs the same answer |
 | Somebody very close to the camera, at least 2.5 times as large as the player in the picture, hides the feet before they are noticed | The game can report a jump ([guide](AI_MOTION_GUIDE.md#measured-with-the-real-networks)) |
 | Somebody of similar size who stays in front of the player for about 6 seconds is taken for the player | They control the run until they leave |
