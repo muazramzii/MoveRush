@@ -31,7 +31,7 @@ surprise.
 1. Start the game on the laptop ([how](../README.md#play)) and open its address in Chrome or Edge.
 2. Press `F`, or the button with the four corners on the home screen. The settings have it too. `F` or `Esc` brings the
    browser back, and a run waits for you then.
-3. Choose **Start run** and allow the camera.
+3. Choose **Mula lari** (Start run) and allow the camera. The game speaks Malay at first, and **Tetapan** (Settings) has English.
 4. Follow the three steps on the screen. To start and to play again, hold up both hands. Nobody has to go to the laptop.
 
 A browser gives the camera only to `localhost` and to HTTPS addresses. The browser inside a television would reach the
