@@ -90,11 +90,13 @@ distance in centimetres is estimated.
 
 | Gesture | Asked for by | Not triggered by |
 | --- | --- | --- |
-| Lane | Shoulders 0.35 torso lengths to a side, by leaning or stepping | Holding it, returning, swaying |
-| Lane, if chosen | Hips in another third of the floor, 0.6 torso lengths beside the middle | Leaning, swaying on a border |
+| Lane, C# and "lean or step" | Shoulders 0.35 torso lengths to a side, by leaning or stepping | Holding it, returning, swaying |
+| Lane by position, C# | Hips in another third of the floor, 0.6 torso lengths beside the middle | Leaning, swaying on a border |
+| Lane by the lines, the usual way in the browser | [Chest beyond a line](#three-places-between-two-lines), 0.5 beside the middle | Swaying up to 0.35 |
 | Jump | Hips and both feet rising in two poses in a row | Marching, standing up, one wrong pose, slow rise |
 | Jump, if chosen | Both wrists 0.2 above the shoulders in two poses in a row | One hand, swinging arms, holding the hands up, a hop |
-| Crouch | Hips and shoulders 0.35 lower for 0.1 s | Bowing, bending before a jump, landing |
+| Crouch, C# | Hips and shoulders 0.35 lower for 0.1 s | Bowing, bending before a jump, landing |
+| Crouch, browser | [On the way down](#a-duck-right-after-a-change-of-lanes), with bent knees or a bent back | Short dips, landing |
 | Pace | Legs taking turns | Leaning, shaking one leg, bouncing, more than 330 steps a minute |
 
 - One pose reports one gesture at most: jump before crouch before lane.
@@ -140,6 +142,44 @@ Measured with drawn poses, 25 players with 14 steps each, one foot after the oth
 Two small steps of 0.55 at once were taken for one in 44 of 505 cases. Both feet that shuffle 0.4 to a side and back are
 two steps, even if a lean was meant. The recognition in C# does not know steps yet
 ([known issues](KNOWN_ISSUES.md)).
+
+### Three places between two lines
+
+The same person then asked for lines in the picture, and to be on the left as soon as they stand there. This is now the
+usual way to steer in the browser. "Lean or step" from above can still be chosen.
+
+- The lines are 0.5 torso lengths to both sides of where the player was measured, and stay there. The chest decides,
+  because it moves first in a step as well as in a lean. Whoever leans across a line is back in the middle when upright.
+- The runner is asked to change lanes until it is where the player is. A missed movement repairs itself.
+- Somebody on the way to a line is counted 0.06 seconds earlier than their speed says, at most 0.15 torso lengths.
+- A line that was crossed waits at 0.35 for the way back, so nobody flickers on it. The picture shows it there.
+
+### A duck right after a change of lanes
+
+A vehicle in one lane and a high gate in the next one ask for both movements within a quarter of a second. Three things
+made the duck late:
+
+- It counted only after 0.1 seconds in the low position. Now it counts on the way down, when the body will be 0.5 lower
+  after 0.08 more seconds at the same speed.
+- Quick steps are often small hops. They were taken for jumps, and a jump has to end before a duck. While the body moves
+  to the side at more than 1.5 torso lengths per second, and 0.2 seconds longer, a jump has to rise 0.22 instead of 0.16.
+- Bending the back did not count at all, because the hips stay up. Shoulders that sink 0.4 now count too, without what a
+  lean to the side takes away from their height.
+
+Measured with 40 drawn players at 30 poses a second, from the start of a duck of 0.45 and 0.65 torso lengths, p50:
+
+| Duck | Before | Now |
+|---|---|---|
+| Alone | 272 and 234 ms | 170 and 140 ms |
+| 0.3 s after the start of a step | 274 and 236 ms | 172 and 143 ms |
+| 0.3 s after a step with a hop of 0.16 | 456 ms, 22 of 40 taken for a jump | 138 and 121 ms, none taken for a jump |
+| Bending the back by 0.55 | 0 of 25 seen | 25 of 25, 170 ms |
+
+Through the camera picture and the real pose model the runner was low 173 to 258 ms after a drawn player began to bend,
+in 16 tries, each 0.25 seconds after the start of a step (`quickDuck` in the browser tests).
+
+The price: whoever bends the knees 0.35 or more before a jump is shown as ducking for a moment. The jump counts as early
+as before. A hop of 0.25 during a step is still a jump.
 
 ### Jumping without leaving the floor
 

@@ -53,7 +53,7 @@ the server can be reached.
 | --- | --- |
 | The camera is refused | The camera sign in the address bar, then **Allow**, and `Settings > Privacy & security > Camera` in Windows |
 | The camera is busy | Close video calls and the camera app |
-| The runner goes to the wrong lane | Look at the picture in the lower right corner. Cross one of the two lines with your shoulders. The settings make smaller movements count |
+| The runner goes to the wrong lane | Look at the picture in the lower right corner. The runner is in the lane of the place that is lit, and your chest decides which one that is. If the middle is not where you stand, measure again. The settings make smaller movements count, or take the lines along with you |
 | A swipe does not count | Let the other hand hang down. Move the hand from one side of the body to the other, between hip and eyes, in about half a second |
 | "Step back a little" does not go away | Tilt the camera down, or put it lower. The feet have to be in the picture |
 | Left and right are swapped | **Swap left and right** in the settings |
