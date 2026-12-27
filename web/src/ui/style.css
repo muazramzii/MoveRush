@@ -738,13 +738,6 @@ dd {
   font-variant-numeric: tabular-nums;
 }
 
-.hold {
-  width: 1.4em;
-  height: 1.4em;
-  border-radius: 50%;
-  background: conic-gradient(var(--lime) calc(var(--held, 0) * 1turn), var(--forest) 0);
-}
-
 /* The challenge of the week and the account */
 
 #screen > .challenge {

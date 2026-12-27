@@ -1,9 +1,12 @@
 import type { Side } from '../motion/detectors';
-import { el, replay } from './dom';
+import { el, replay, shape } from './dom';
 import type { HandStrings } from './hand-strings';
 
 /** Buttons that only help somebody who stands at the computer. */
 const NEAR = '.near';
+
+/** Its length counts as one. A conic gradient looks the same, but Chrome needs half a second to prepare the first one. */
+const ring = (name: string) => shape('circle', { cx: 50, cy: 50, r: 45, pathLength: 1, class: name });
 
 /**
  * Lets a player press the buttons of a screen from across the room. A swipe moves the choice, and both hands up
@@ -16,7 +19,7 @@ export class HandMenu {
   private readonly view = el('div', { class: 'view' });
   private readonly goal = el('b');
   private readonly hint = el('span');
-  private readonly ring = el('i', { class: 'hold' });
+  private readonly held = ring('held');
   private readonly swipe: HTMLElement;
   private items: HTMLElement[] = [];
   private chosen = 0;
@@ -25,7 +28,7 @@ export class HandMenu {
 
   constructor(private readonly t: HandStrings) {
     this.swipe = el('p', { class: 'swipe' }, el('i', { class: 'arrow', attr: { 'data-side': 'left' } }), this.hint, el('i', { class: 'arrow', attr: { 'data-side': 'right' } }));
-    this.root = el('aside', { class: 'hand-menu' }, this.view, el('p', { class: 'raise' }, this.ring, el('span', {}, t.raise), this.goal), this.swipe);
+    this.root = el('aside', { class: 'hand-menu' }, this.view, el('p', { class: 'raise' }, el('i', { class: 'hold' }, shape('svg', { viewBox: '0 0 100 100', 'aria-hidden': 'true' }, ring('all'), this.held)), el('span', {}, t.raise), this.goal), this.swipe);
   }
 
   /** Takes over the buttons of a screen. */
@@ -77,7 +80,7 @@ export class HandMenu {
   /** How long the hands have been up, from zero to one, and whether the player is in the picture. */
   update(progress: number, isSeen: boolean): void {
     if (this.items.length === 0) return;
-    this.ring.style.setProperty('--held', progress.toFixed(2));
+    this.held.style.strokeDashoffset = (1 - progress).toFixed(2);
     this.root.dataset.state = isSeen ? 'good' : 'lost';
     const text = isSeen ? (this.main ?? this.items[this.chosen])!.textContent : this.t.unseen;
     if (this.goal.textContent !== text) this.goal.textContent = text;
