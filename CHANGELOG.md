@@ -17,6 +17,7 @@ Malaysian worlds, three runners, original music, endless and timed runs, a train
 | Tried on | Result |
 | --- | --- |
 | Windows 11, Chrome 159, GTX 1650 Max-Q | 30 poses and 60 pictures a second in 1080p, 32 of 32 movements of a drawn player |
+| The same for 15 minutes, twice | Once 28.5 to 30.5 poses a second all the time, once with a dip below 25 whose cause is not known |
 | The same on Intel UHD | 60 pictures a second at low quality |
 | Linux, Chrome, no graphics card | Every automatic test passes, the picture is slow |
 | Edge, Firefox, Safari, macOS, phones with a camera, television sets | Not tried |
