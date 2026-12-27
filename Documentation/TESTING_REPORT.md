@@ -1,6 +1,6 @@
 # Testing report
 
-State on 27 December 2026. Nothing here was tested in Unity. One person has played in front of a real camera
+State on 28 December 2026. Nothing here was tested in Unity. One person has played in front of a real camera
 ([what they found](STATUS.md#the-first-player)); every number below comes from a drawn figure. The newest
 runs are on the [Actions page](https://github.com/muazramzii/MoveRush/actions). Those of the C# part at `f50d46c`: [rules-ci](https://github.com/muazramzii/MoveRush/actions/runs/51889073271), [backend-ci](https://github.com/muazramzii/MoveRush/actions/runs/51889073204),
 [security](https://github.com/muazramzii/MoveRush/actions/runs/51889073260). The Docker stack did not change since its last run at `405215c`:
@@ -9,9 +9,9 @@ runs are on the [Actions page](https://github.com/muazramzii/MoveRush/actions). 
 | Suite | Tests | Result | Runs in |
 | --- | --- | --- | --- |
 | Browser game: rules, recognition, runs of every kind, worlds, runners, sound, stamps, storage, accounts, waiting runs, steps, places, quick ducks, swipes | 468 | Passed | `web-ci` |
-| Browser game in Chrome: crash and result, 20 restarts, camera setup and run, refused camera, privacy, worlds, runners, training, timed runs, stamps, sound, full screen, steps to the side, a duck right after a step, from run to run by hand, an empty room, both languages from phone to 4K | 23 scenarios | Passed | `web-ci` without, by hand with a graphics card |
+| Browser game in Chrome: crash and result, 20 restarts, camera setup and run, refused camera, privacy, worlds, runners, training, timed runs, stamps, sound, full screen, steps to the side, a duck right after a step, from run to run by hand, an empty room, the first result without a stop of the camera, both languages from phone to 4K | 24 scenarios | Passed | `web-ci` without, by hand with a graphics card |
 | Ranked runs in Chrome: new account, keys and drawn camera, lost connection, board, deleted account, server away | 3 scenarios | Passed | `compose-smoke` through the Docker stack |
-| 15 minutes of runs with the drawn camera ([numbers](POSE_BENCHMARK.md#a-quarter-of-an-hour)) | 84 runs | Passed | By hand |
+| 15 minutes of runs with the drawn camera ([numbers](POSE_BENCHMARK.md#a-quarter-of-an-hour)) | 94 runs | Passed at the second try, [the first had a dip](POSE_BENCHMARK.md#a-quarter-of-an-hour) | By hand |
 | Motion | 507 | Passed | `rules-ci` |
 | Real pose networks with a drawn figure ([PoseCheck](../tools/PoseCheck/README.md)) | 25 scenarios | Passed | By hand |
 | The same with a second figure in front, 0.6 to 2.4 times as large as the player | 42 tries | Passed | By hand |
