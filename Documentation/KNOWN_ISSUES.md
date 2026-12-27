@@ -27,6 +27,7 @@
 | Some steps of a distant player are missed when the camera lies on its side | The runner paused once for about half a second in about ten seconds ([guide](AI_MOTION_GUIDE.md#measured-with-the-real-networks)) |
 | Lanes by position leave little choice of the distance when the camera lies on its side | The calibration accepts only players whose shoulders and feet are 35% to 42% of the picture height apart. A camera in its usual position has no such problem |
 | Only for "while I march": a jump or crouch keeps the runner going for 1.5 seconds, once until the next step ([guide](AI_MOTION_GUIDE.md#gestures)) | Whoever stops after a jump runs that much further. Two movements without a step in between stop the runner until the next step |
+| The C# recognition takes a step to the side for a lean that is held | The step back does not change the lane in the Unity version. The browser game knows steps ([guide](AI_MOTION_GUIDE.md#a-lean-or-a-step)) |
 | A mirrored camera swaps left and right, and a program cannot tell | The practice offers to swap the sides after two leans to the wrong one, and the settings have a switch |
 | Feet exactly at the lower edge of the picture change between "good" and "not visible" | The advice alternates every one to two seconds until the player steps back |
 | Players sign in again after every restart | Tokens are not stored yet ([D12](DECISIONS.md)) |

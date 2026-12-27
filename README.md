@@ -1,7 +1,7 @@
 # MoveRush
 
 An original three-lane arcade runner for the living room, with a webcam as the controller: run on the
-spot, lean to change lanes, jump, crouch, and collect more coins than everyone else.
+spot, lean or step aside to change lanes, jump, crouch, and collect more coins than everyone else.
 
 ![A run through Coastal Rush, with palms on the left and the sea on the right](Documentation/images/run.jpg)
 
