@@ -1,4 +1,4 @@
-// Browser tests in the installed Chrome. Usage: node e2e/run.mjs [name ...] [--cpu]
+// Browser tests in the installed Chrome. Usage: node e2e/run.mjs [name ...] [--cpu] [--part=1/3]
 // The tests of ranked runs need a game server: its address in API_URL, or in PAGE_URL that of a page that has one.
 import { mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -9,6 +9,8 @@ import * as scenarios from './scenarios.mjs';
 const here = path => fileURLToPath(new URL(path, import.meta.url));
 const names = process.argv.slice(2).filter(argument => !argument.startsWith('--'));
 const isWithoutCard = process.argv.includes('--cpu');
+/** Several computers share the tests: which part this one takes, and of how many. */
+const [part, parts] = (process.argv.find(argument => argument.startsWith('--part='))?.slice(7) ?? '1/1').split('/').map(Number);
 const out = here('./out/');
 mkdirSync(out, { recursive: true });
 
@@ -84,7 +86,9 @@ async function run(name) {
   }
 }
 
-const chosen = names.length > 0 ? names : Object.keys(scenarios).filter(name => name !== 'longSession' && (hasServer || !name.startsWith('ranked')));
+const all = Object.keys(scenarios).filter(name => name !== 'longSession' && (hasServer || !name.startsWith('ranked')));
+const chosen = (names.length > 0 ? names : all).filter((_, i) => i % parts === part - 1);
+if (chosen.length === 0) throw new Error('No test was chosen.');
 // Whatever measures time has the computer for itself, and without a graphics card everything does.
 const isAlone = name => isWithoutCard || name.startsWith('measure');
 // More pages at once would starve each other of the graphics card, and then the game rightly calls the computer slow.

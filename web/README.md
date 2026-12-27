@@ -92,6 +92,7 @@ description into shapes, and `runner.ts` moves every one of them with the same j
 | `npm test` | Rules, recognition and game without a browser |
 | `npm run e2e` | Plays in the installed Chrome. Add names from `e2e/scenarios.mjs` to run only those |
 | `npm run e2e -- --cpu` | The same without the graphics card, as in CI. It does not judge the speed |
+| `npm run e2e -- --part=1/3` | The first third of them. In CI three computers share the tests |
 | `npm run e2e -- longSession` | A quarter of an hour of runs |
 
 Settings, "Show technical measurements", puts the numbers of the running game on the screen. `H` then shows the
