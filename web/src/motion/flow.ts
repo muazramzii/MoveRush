@@ -184,6 +184,11 @@ export class MotionFlow {
     if (this.stage === 'no-camera') return;
     if (this.interpreter) {
       this.interpreter.advance(now);
+  /** Tells that the game stood still for a moment. Without it the player would seem to be gone. */
+  excuse(seconds: number): void {
+    this.interpreter?.excuse(seconds);
+  }
+
       if (this.stage !== 'practice') this.follow(this.interpreter, now);
     } else if (this.stage !== 'searching' && now - this.lastPose >= this.settings.lostAfter) {
       this.restartSearch();

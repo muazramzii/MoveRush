@@ -240,3 +240,28 @@ describe('going back to the movements', () => {
     expect([table.game.phase, table.game.isWaitingForPlayer]).toEqual(['setup', true]);
   });
 });
+
+describe('a computer that stands still for a moment', () => {
+  /** No picture is drawn and no pose arrives for a while. */
+  const stall = (table: Table, seconds: number) => {
+    table.now += seconds;
+    table.game.update(table.now);
+  };
+
+  it('does not take the player for lost', () => {
+    const table = new Table().withCamera();
+    stall(table, 0.7);
+    expect(table.game.phase).toBe('playing');
+    table.until(table.now + 1);
+    expect(table.phases).not.toContain('lost');
+  });
+
+  it('still notices that nobody is there afterwards', () => {
+    const table = new Table().withCamera();
+    const { now } = table;
+    table.player.isHidden = time => time > now;
+    stall(table, 0.7);
+    table.until(() => table.game.phase === 'lost', 1);
+    expect(table.game.phase).toBe('lost');
+  });
+});

@@ -37,6 +37,8 @@ const CRASH_SECONDS = 1.3;
 const LONGEST_FRAME = 1;
 
 const COMMANDS: Record<Gesture, Command> = {
+/** A picture that takes this long holds up the poses as well. */
+const STALL = 0.15;
   left: Command.Left,
   right: Command.Right,
   jump: Command.Jump,
@@ -173,6 +175,7 @@ export class Game {
     if (this.phase === 'crashed' && now - this.endedAt >= CRASH_SECONDS) this.enter('result');
     if (!this.session || this.isRunOver || this.phase === 'idle') return;
     if (this.input === 'camera') this.followPlayer(now);
+    if (seconds > STALL) this.flow.excuse(seconds);
     else if (this.phase === 'countdown') this.countDown(this.countdownEnd - now, 'playing');
     this.session.isPaused = this.phase !== 'playing';
     if (this.isStarted) this.advance(this.session, seconds, now);

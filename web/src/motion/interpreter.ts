@@ -131,6 +131,10 @@ export class MotionInterpreter {
     const { time } = pose;
     const legs = this.tracking.seesLegs;
     const bodySeconds = elapsed(this.lastBody, time);
+  excuse(seconds: number): void {
+    this.tracking.excuse(seconds);
+  }
+
     const body = this.smooth(pose, legs, bodySeconds);
     if (!this.isReady) {
       this.waitForNeutral(body, time);
