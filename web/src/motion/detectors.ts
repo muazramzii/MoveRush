@@ -97,7 +97,7 @@ export class SideDetector {
 /** From the middle of the body to the end of a swinging arm. */
 const BODY = 0.8;
 
-/** Three lanes on the floor. Asks until the runner is in the lane in which the player stands. */
+/** Three places with fixed lines between them. Asks until the runner is in the lane in which the player is. */
 export class ZoneDetector {
   zone: Side = 0;
   private readonly enter: number;
@@ -114,14 +114,23 @@ export class ZoneDetector {
     return room >= settings.zoneWidth + BODY;
   }
 
-  locate(place: number): void {
-    const stays = this.zone !== 0 && place * this.zone > this.settings.zoneExit;
-    if (!stays) this.zone = Math.abs(place) < this.enter ? 0 : sideOf(place);
+  /** The lines to the left and to the right. Whoever has crossed one has to come back a little further. */
+  get borders(): readonly [number, number] {
+    const { zoneExit } = this.settings;
+    return [this.zone < 0 ? -zoneExit : -this.enter, this.zone > 0 ? zoneExit : this.enter];
   }
 
-  update(place: number, runner: number, time: number): Side {
-    this.locate(place);
-    if (this.zone === runner || time - this.last < this.settings.zoneRest) return 0;
+  locate(place: number): void {
+    const [left, right] = this.borders;
+    this.zone = place < left ? -1 : place > right ? 1 : 0;
+  }
+
+  /** The place of the chest, which moves first in a step as well as in a lean, and its speed. */
+  update(place: number, speed: number, runner: number, time: number): Side {
+    const { zoneAhead, zoneFurthest, zoneRest } = this.settings;
+    const ahead = Math.min(Math.abs(speed) * zoneAhead, zoneFurthest) * Math.sign(speed);
+    this.locate(place + ahead);
+    if (this.zone === runner || time - this.last < zoneRest) return 0;
     this.last = time;
     return this.zone > runner ? 1 : -1;
   }
@@ -130,24 +139,24 @@ export class ZoneDetector {
 const STEADY_RISE = 0.1;
 const STEADY_TIME = 0.08;
 const LONGEST_FLIGHT = 1.2;
+/** A hop to the side may still go up for this long after the feet have arrived. */
+const AFTER_STEP = 0.2;
 
 /** A jump is a quick rise of the hips with both feet off the ground. One jump, one report. */
 export class JumpDetector {
   private readonly rise: number;
   private phase: 'grounded' | 'leaving' | 'airborne' | 'landing' = 'grounded';
   private since = 0;
+  private lastStep = -Infinity;
 
   constructor(
     private readonly settings: MotionSettings,
-/** A hop to the side may still go up for this long after the feet have arrived. */
-const AFTER_STEP = 0.2;
     sway: number
   ) {
     this.rise = aboveSway(settings.jumpRise, sway);
   }
 
   get isGrounded(): boolean {
-  private lastStep = -Infinity;
     return this.phase === 'grounded';
   }
 
