@@ -1,13 +1,15 @@
 import type { Choices } from '../game/store';
+import type { CameraName } from '../pose/camera';
 import { LOUDEST } from '../sound/mixer';
 import { button, el, optionRow } from './dom';
+import { fullScreenButton } from './full-screen';
 import type { Strings } from './strings';
 
 /** All choices on one page. Each takes effect at once or with the next run, and is kept in the browser. */
 export function settingsScreen(
   t: Strings,
   choices: Choices,
-  cameras: readonly { id: string; name: string }[],
+  cameras: readonly CameraName[],
   change: (choices: Partial<Choices>) => void,
   close: () => void,
   /** Tries the movements in front of the camera, or null while a run is waiting. */
@@ -75,6 +77,7 @@ export function settingsScreen(
       ),
       group(
         t.picture,
+        fullScreenButton(t),
         pick(t.quality, 'quality', [
           ['auto', t.auto],
           ['low', t.low],

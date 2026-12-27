@@ -3,13 +3,13 @@ import { cueOf, type CueCommand } from '../game/cue';
 import { NOTHING, type Choices, type Finish, type Store } from '../game/store';
 import type { PracticeMove } from '../motion/flow';
 import type { Pose } from '../motion/body';
-import type { CameraProblem } from '../pose/camera';
+import type { CameraName, CameraProblem } from '../pose/camera';
 import type { OpenMode } from '../sim/modes';
 import { Command } from '../sim/rules';
 import type { Run } from '../sim/run';
 import type { LookChoice } from '../view/characters/cast';
 import type { WorldId } from '../view/worlds/plan';
-import { el, showMute } from './dom';
+import { el, placeIn, showMute } from './dom';
 import { Hud, type Tracking } from './hud';
 import { Preview } from './preview';
 import { homeScreen, worldScreen } from './home-screen';
@@ -87,10 +87,12 @@ export class Presenter {
     this.show('runners', runnerScreen(this.t, this.choices, stamps, change, this.wishes.home));
   }
 
-  settings(cameras: readonly { id: string; name: string }[], change: (part: Partial<Choices>) => void, close: () => void): void {
+  settings(cameras: readonly CameraName[], change: (part: Partial<Choices>) => void, close: () => void): void {
     // Somebody in a pause would lose the run with it.
     const test = this.game.phase === 'idle' ? this.wishes.testMoves : null;
+    const goBack = this.root.querySelector('.settings') ? placeIn(this.root, '.choices') : null;
     this.show('settings', settingsScreen(this.t, this.choices, cameras, change, close, test));
+    goBack?.();
   }
 
   /** Where to stand and how to move, before the browser asks for the camera. */

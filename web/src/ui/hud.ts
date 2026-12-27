@@ -86,8 +86,8 @@ export class Hud {
   private counter(): { x: number; y: number } {
     const size = `${innerWidth} ${innerHeight}`;
     if (size !== this.goal.size) {
-      const { left, top, height } = this.coinBox.getBoundingClientRect();
-      this.goal = { size, x: left + height / 2, y: top + height / 2 };
+      const { left, top, width, height } = this.coinBox.firstElementChild!.getBoundingClientRect();
+      this.goal = { size, x: left + width / 2, y: top + height / 2 };
     }
     return this.goal;
   }

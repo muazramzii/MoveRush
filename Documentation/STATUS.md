@@ -9,10 +9,10 @@ Live handoff. Update it with every pull request. States: **Verified** (evidence 
 | --- | --- | --- |
 | A — Working build | Browser game verified, Unity **blocked** | [Browser game](../web/README.md): `web-ci` plays it in Chrome from the camera to the result. No Unity Editor or licence on the development machine |
 | B — Motion slice | Verified in the browser with a drawn figure, not with a person | Camera to picture in 51 ms (p95) at 30 poses and 60 pictures a second, 32 of 32 movements ([numbers](POSE_BENCHMARK.md)). Refused, missing, busy and unplugged cameras are tested, and so is somebody who leaves the picture. The recognition in C# has its own tests in `rules-ci` ([guide](AI_MOTION_GUIDE.md)). Nothing runs in Unity |
-| C — Original game experience | Begun in the browser | Eight worlds, each with at least six segments, its own light, props, obstacles and song, home screen and choice of worlds, three runners to choose from, obstacles, coins, crash and result screens. Checked in 1080p by eye, 60 pictures a second. Endless, timed and training runs, each with rules of its own. A drawn figure passed 12 of 12 obstacles of the training by following the words on the screen. The camera is set up in three steps, and the runner shows each movement. Stamps, new clothes and a podium reward good runs |
+| C — Original game experience | Verified in the browser by eye and by tests, not by players | Eight worlds, each with at least six segments, its own light, props, obstacles and song, home screen and choice of worlds, three runners to choose from, obstacles, coins, crash and result screens. Checked in 1080p by eye, 60 pictures a second. Endless, timed and training runs, each with rules of its own. A drawn figure passed 12 of 12 obstacles of the training by following the words on the screen. The camera is set up in three steps, and the runner shows each movement. Stamps, new clothes and a podium reward good runs. Every screen was looked at in Malay and English. Tests check that nothing is cut off, from a phone to 4K |
 | D — Audio and competition rules | Rules verified, sound built in the browser | [COIN_SPRINT_RULES.md](COIN_SPRINT_RULES.md): 1,000 courses proven reachable and 40 stored runs, both in `rules-ci`. Real time, pauses and trace recording are tested too. The browser game counts the same 40 runs identically (`web-ci`). Original music and sounds for every moment ([SOUND.md](SOUND.md)), measured and tested in Chrome, but nobody has judged them by ear yet |
 | E — Backend, online, Docker | Verified on one computer, no public server | 156 server tests against PostgreSQL. In the browser a new account plays ranked runs with keys and with the drawn camera, loses its connection, finds itself on the board and is deleted, all through the Docker stack (`compose-smoke`). The C# client has 110 tests and played a ranked run against the Docker stack, with a lost connection in between, and both sides counted the same coins; `smoke --full`, restart, backup and restore run on Docker. No public server. [API](API_DOCUMENTATION.md), [Docker](DOCKER_DEPLOYMENT.md), [security](SECURITY_REPORT.md) |
-| F — Release candidate | Not started | Depends on A to E |
+| F — Release candidate | Ready to be tried | Version 0.1.0 of the browser game: a tag builds the archive, tests it, starts it and makes a draft. The owner tries it in front of a real camera and publishes it. Unity is not part of it |
 | G — Expansion | Not started | After F |
 
 ## Gate A detail
@@ -42,7 +42,15 @@ prefabs, config assets and `.meta` files, then add the PlayMode smoke test. Afte
 camera access, running the BlazePose networks for `PoseTracker` ([D14](DECISIONS.md)) and screens for the
 stages of `MotionFlow`.
 
-Without the editor: a last check of every screen, new pictures for the README, a guide for a television, and the first
-draft release. People have to try the thresholds and the words of the setup.
+Without the editor: people have to try the browser game. This list takes about half an hour with a webcam and, if there
+is one, a television ([guide](TV_SETUP.md)).
 
-Not written because there is nothing true to say yet: TV setup and release documents.
+| Try | Good when |
+| --- | --- |
+| Set up the camera, 2 to 3 metres away | The game measures you at the first or second attempt |
+| 20 times each: left, right, jump, duck | At least 19 of 20 count, and nothing counts that you did not do |
+| Stay down for 5 seconds | The runner stays down as long as you do |
+| Run into something, then hold up both hands | The run ends at once, and the next one starts clean |
+| Pull out the camera during a run, or leave the picture | The run waits, and goes on after a countdown |
+| Play for 15 minutes | Movements still arrive as quickly as at the start |
+| Listen to the music of two or three worlds | It lifts the run and does not get on your nerves |

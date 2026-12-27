@@ -54,21 +54,21 @@ still works on the small Intel card. MoveNet Lightning on WebGPU is 2 ms faster,
 
 ## In the finished game
 
-One run of `node e2e/run.mjs measureMovements`: the game in 1920 × 1080, the drawn player marching in front of the
-camera, 32 leans, jumps and squats in mixed order through the real model.
+The last full run of `node e2e/run.mjs measureMovements`, with all worlds, runners and sounds in the game: 1920 × 1080,
+the drawn player marching in front of the camera, 32 leans, jumps and squats in mixed order through the real model.
 
 | Target | Result |
 | --- | --- |
 | 25 to 30 poses a second | 30 |
-| 60 pictures a second | 16.6 ms p50, 18.6 ms p99 |
-| Below 100 ms from input to screen, p95 | 51 ms from the camera picture to the drawn answer. **The camera itself and the display are not in it.** They usually add several pictures and could not be measured here |
+| 60 pictures a second | 95 of 100 took 17.7 ms or less |
+| Below 100 ms from input to screen, p95 | 36 ms (p50 18 ms) from the camera picture to the drawn answer. **The camera itself and the display are not in it.** They usually add several pictures and could not be measured here |
 | At least 95% of the movements | 32 of 32, none added |
 
 From the start of a movement to its recognition 279 ms pass (p50). Most of it is the body: a lean needs time to become
 a lean.
 
-Measured in the world Sawah Sprint. On the bare practice track before it the drawn answer took 38 ms: the model and
-the picture share one graphics card, and the picture has become richer.
+Measured in the world Sawah Sprint. Earlier runs of the same day gave 38 to 51 ms (p95): the model and the picture share
+one graphics card, and whatever else the computer does counts too.
 
 ### The picture alone
 

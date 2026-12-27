@@ -1,8 +1,32 @@
 # Changelog
 
-Nothing has been released yet. Each entry links the pull request with the details.
+Each entry links the pull request with the details.
 
-## Unreleased
+## 0.1.0
+
+The first version to try: MoveRush in the browser, played with the body in front of a webcam or with the keyboard. Eight
+Malaysian worlds, three runners, original music, endless and timed runs, a training and a challenge of the week.
+
+**To play**, unpack the archive and follow `START.txt`. For a television and the place of the camera, see
+[Playing on a television](https://github.com/muazramzii/MoveRush/blob/v0.1.0/Documentation/TV_SETUP.md).
+
+| Tried on | Result |
+| --- | --- |
+| Windows 11, Chrome 159, GTX 1650 Max-Q | 30 poses and 60 pictures a second in 1080p, 32 of 32 movements of a drawn player |
+| The same on Intel UHD | 60 pictures a second at low quality |
+| Linux, Chrome, no graphics card | Every automatic test passes, the picture is slow |
+| Edge, Firefox, Safari, macOS, phones with a camera, television sets | Not tried |
+
+**What nobody has checked yet**
+
+- Real people in front of a real camera. All numbers come from a drawn figure, so the sensitivity may need tuning.
+- The delay that the camera and the television add.
+- How the music and the sounds feel. They were measured, not judged by ear.
+- The Unity version. It has never been opened in an editor and is not part of the archive.
+
+The challenge of the week needs [a server of your own](https://github.com/muazramzii/MoveRush/blob/v0.1.0/Documentation/DOCKER_DEPLOYMENT.md).
+There is no public one. The other limits are in the
+[known issues](https://github.com/muazramzii/MoveRush/blob/v0.1.0/Documentation/KNOWN_ISSUES.md).
 
 ### Added
 
@@ -48,6 +72,8 @@ Nothing has been released yet. Each entry links the pull request with the detail
   ([#51](https://github.com/muazramzii/MoveRush/pull/51)).
 - A stamp for every world, clothes that the stamps open, confetti at the finish, coins that fly to the counter, and a
   podium for the first three of a leaderboard ([#52](https://github.com/muazramzii/MoveRush/pull/52)).
+- Full screen with a button or the key `F`, and a guide for playing on a television
+  ([#54](https://github.com/muazramzii/MoveRush/pull/54)).
 
 ### Changed
 
@@ -69,6 +95,10 @@ Nothing has been released yet. Each entry links the pull request with the detail
 - Arcade rows could demand a move over two lanes, long obstacles took away time to react, and nobody was
   hit inside an obstacle. Every arcade run has a seed now that brings its track back
   ([#28](https://github.com/muazramzii/MoveRush/pull/28)).
+
+- Long names of worlds were cut off in English, the chosen world was out of sight, the numbers of a run were hard to
+  read in front of clouds, and the settings took up to a second to open
+  ([#54](https://github.com/muazramzii/MoveRush/pull/54)).
 
 ### Security
 

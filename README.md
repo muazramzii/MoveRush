@@ -3,16 +3,20 @@
 An original three-lane arcade runner for the living room, with a webcam as the controller: run on the
 spot, lean to change lanes, jump, crouch, and collect more coins than everyone else.
 
-![The runner between two obstacles](Documentation/images/run.jpg)
+![A run through Coastal Rush, with palms on the left and the sea on the right](Documentation/images/run.jpg)
 
-The game runs in the browser. It has eight Malaysian worlds, three runners and original music, and is still under construction.
-[STATUS.md](Documentation/STATUS.md) says what is proven and what is not.
+The game runs in the browser, on a laptop that is connected to a television. It has eight Malaysian worlds, three
+runners and original music, in Malay and English. **It was tested with a drawn figure in front of a drawn camera, not
+yet with people** ([what is proven](Documentation/STATUS.md)). There is no public server and no published release.
 
 | | |
 | --- | --- |
-| ![Choosing a runner, a skin tone and something for the head](Documentation/images/runners.jpg) | ![Choosing between the worlds](Documentation/images/worlds.jpg) |
+| ![The home screen](Documentation/images/home.jpg) | ![The third step of the camera setup, with a drawn player: the runner shows the movement](Documentation/images/setup.jpg) |
+| ![Choosing between the worlds](Documentation/images/worlds.jpg) | ![Choosing a runner, clothes, a skin tone and something for the head](Documentation/images/runners.jpg) |
+| ![The end of a run that earned a stamp](Documentation/images/result.jpg) | ![The leaderboard of the week. The names and numbers were made up for this picture](Documentation/images/board.jpg) |
+| ![The settings](Documentation/images/settings.jpg) | ![The moment of a hit](Documentation/images/hit.jpg) |
 
-![All eight worlds during a run: rice fields, a village, a city at dusk, old shops by a river, a beach, a forest, painted streets and a river](Documentation/images/places.jpg)
+![All eight worlds during a run: rice fields, a village, a city at dusk, old shops by a river, a beach, a forest, a street by the harbour and a river](Documentation/images/places.jpg)
 
 ## Play
 
@@ -24,7 +28,8 @@ npm --prefix web run dev
 ```
 
 Then open <http://localhost:5180> in Chrome or Edge. The first start fetches the pose model from Google, 6 MB.
-[With Docker](Documentation/DOCKER_DEPLOYMENT.md) nothing else has to be installed.
+[With Docker](Documentation/DOCKER_DEPLOYMENT.md) nothing else has to be installed. For a television, a webcam and what
+to do when something is wrong, see [Playing on a television](Documentation/TV_SETUP.md).
 
 The first time, the game sets up the camera with you in three steps: clear a space, stand inside the outline 2 to 3
 metres from the webcam, and try every movement while the runner shows it. A run starts when you hold up both hands.
@@ -36,6 +41,7 @@ After that the game only measures you. **The camera pictures stay in the browser
 | Jump | Small jump, or raise both hands | Up, `W` or `Space` |
 | Duck | Squat for as long as the gate lasts | Hold down or `S` |
 | Pause | Leave the picture | `Esc` or `P` |
+| Full screen, sound | | `F`, `M` |
 
 | Way to play | Ends with |
 | --- | --- |
@@ -49,6 +55,59 @@ Everything else is open from the start.
 
 Settings has the sensitivity, which can be tried in front of the camera, a switch for mirrored cameras, and less
 movement on the screen.
+
+## How it works
+
+```mermaid
+flowchart LR
+    CAM[Webcam] --> POSE[Pose model<br>in a worker]
+    POSE --> MOVE[Movements<br>measured against the body of the player]
+    KEYS[Keyboard] --> RUN
+    MOVE --> RUN[Run<br>50 steps a second]
+    RUN --> VIEW[3D picture<br>and sound]
+    RUN -. only the challenge of the week .-> API[Server<br>replays the run]
+    API --> DB[(PostgreSQL)]
+```
+
+Everything up to the picture happens in the browser. The server gets the commands of a run, plays them again on its own
+copy of the course and counts itself. More: [the browser game](web/README.md) and [Architecture](Documentation/ARCHITECTURE.md).
+
+| Part | Made with |
+| --- | --- |
+| Browser game | TypeScript, three.js, MediaPipe Pose Landmarker Lite, Vite. Figures, worlds, music and sounds are made by the code of this repository |
+| Server | Python, FastAPI, PostgreSQL, Docker |
+| Unity project, waiting for an editor | Unity 6, URP, C# |
+
+## How fast it is
+
+One laptop with an Intel i5-11400H and a GTX 1650 Max-Q, Windows 11, Chrome 159, 1920 × 1080, 26 December 2026. The
+player was drawn.
+
+| | Measured |
+| --- | --- |
+| Poses a second | 30, as many as the camera gives |
+| Pictures a second | 60. 95 of 100 took 18 ms or less |
+| From the camera picture to the drawn answer | 18 ms in the middle, 36 ms or less for 95 of 100. **The camera and the television add their own delay, which was not measured** |
+| Movements recognised | 32 of 32, none added |
+
+The same laptop on its small Intel chip keeps 60 pictures a second at low quality. How this was measured, and how other
+models did: [Choosing the pose model](Documentation/POSE_BENCHMARK.md).
+
+| Tried on | Result |
+| --- | --- |
+| Windows 11, Chrome 159, with a graphics card and with an Intel chip | Works |
+| Linux without a graphics card, Chrome, on GitHub | Works. The picture is slow there |
+| Edge, Firefox, Safari, macOS, phones with a camera, television sets | Not tried. Only the size of phones and of a 4K screen was checked |
+
+## Privacy
+
+- The camera starts after a click and the question of the browser, and goes off with the main menu.
+- Pictures and body points stay in the memory of the page. Nothing is recorded, stored or sent.
+- Records, stamps and settings stay in the browser.
+- Only who joins the challenge of the week has an account: a user name, a display name and a password, no email address.
+  It can be deleted in the game. The server gets the commands of a run and never a picture.
+
+More in the [security report](Documentation/SECURITY_REPORT.md).
 
 ## What exists
 
@@ -115,6 +174,7 @@ Tests that need Unity run in `Window > General > Test Runner > EditMode`. Result
 
 ## Documents
 
+[Television](Documentation/TV_SETUP.md) ·
 [Status](Documentation/STATUS.md) ·
 [Architecture](Documentation/ARCHITECTURE.md) ·
 [Decisions](Documentation/DECISIONS.md) ·
@@ -129,4 +189,17 @@ Tests that need Unity run in `Window > General > Test Runner > EditMode`. Result
 [Changes](CHANGELOG.md) ·
 [Third-party notices](THIRD_PARTY_NOTICES.md)
 
-The repository has no licence yet, so all rights stay with the owner.
+## What is missing
+
+- Nobody has played in front of a real camera for the tests, and nobody has judged the music by ear. The limits for the
+  movements may need tuning with people.
+- The Unity version has never been opened in an editor.
+- There is no public server, so everybody who wants the challenge of the week runs [their own](Documentation/DOCKER_DEPLOYMENT.md).
+
+The whole list: [Known issues](Documentation/KNOWN_ISSUES.md). Releases appear on the
+[release page](https://github.com/muazramzii/MoveRush/releases) once the owner publishes one.
+
+## Licence
+
+The repository has no licence yet, so all rights stay with the owner. Software by others keeps its own licences, listed
+in the [third-party notices](THIRD_PARTY_NOTICES.md).

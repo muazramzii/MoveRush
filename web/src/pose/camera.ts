@@ -1,3 +1,9 @@
+/** A camera that the player can choose. */
+export interface CameraName {
+  readonly id: string;
+  readonly name: string;
+}
+
 export type CameraProblem = 'denied' | 'missing' | 'busy' | 'insecure' | 'failed';
 
 export class CameraError extends Error {
@@ -43,7 +49,7 @@ export class Camera {
   }
 
   /** Names are only known once the player has allowed a camera. */
-  static async list(): Promise<{ id: string; name: string }[]> {
+  static async list(): Promise<CameraName[]> {
     const devices = await navigator.mediaDevices.enumerateDevices().catch(() => []);
     // Without permission the browser names none of them.
     return devices.filter(({ kind, label }) => kind === 'videoinput' && label).map(({ deviceId, label }) => ({ id: deviceId, name: label }));

@@ -5,11 +5,12 @@ import type { Pose } from './motion/body';
 import { MotionFlow } from './motion/flow';
 import { Challenge } from './online/challenge';
 import { motionSettings } from './motion/settings';
-import { Camera } from './pose/camera';
+import { Camera, type CameraName } from './pose/camera';
 import { PoseTracker } from './pose/tracker';
 import { Soundscape } from './sound/soundscape';
 import { Awake } from './ui/awake';
 import { Diagnostics } from './ui/diagnostics';
+import { toggleFullScreen } from './ui/full-screen';
 import { trackingOf } from './ui/hud';
 import { listenToKeys } from './ui/keys';
 import { Presenter } from './ui/presenter';
@@ -40,6 +41,7 @@ export class App {
   private readonly director: Director;
   private pose: Pose | null = null;
   private lastDraw = 0;
+  private cameras: readonly CameraName[] = [];
   private readonly traveller = new Traveller(openWorld, world => this.stage.setWorld(world));
 
   constructor(screen: HTMLElement, spoken: HTMLElement, canvas: HTMLCanvasElement, video: HTMLVideoElement) {
@@ -61,7 +63,7 @@ export class App {
       goOn: () => this.director.goOn(),
       keyboard: () => this.director.playWithKeys(),
       challenge: () => this.openChallenge(),
-      settings: () => void this.openSettings(),
+      settings: () => this.openSettings(),
       worlds: () => this.openWorlds(),
       runners: () => this.screens.runners(this.store.stamps.length, part => this.change(part)),
       home: () => this.goHome(),
@@ -101,6 +103,7 @@ export class App {
     });
     this.connect();
     listenToKeys(game, screen, {
+      KeyF: () => toggleFullScreen(),
       KeyH: () => this.stage.hitboxes.toggle(this.choices.hasDiagnostics),
       KeyM: () => this.mute(),
       KeyP: () => this.rest(),
@@ -129,6 +132,10 @@ export class App {
     };
     game.onEvent = event => this.hear(event);
     window.addEventListener('resize', () => this.stage.resize());
+    // Whoever leaves the full screen with Esc wants a break. The browser keeps that key for itself.
+    document.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement) game.pause();
+    });
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) game.pause();
       else void this.awake.hold();
@@ -189,19 +196,25 @@ export class App {
   }
 
   /** Settings can be opened from the menu and from a run that rests. */
-  private async openSettings(): Promise<void> {
-    const { name } = this.screens;
-    const cameras = await Camera.list();
-    // Whoever has gone on in the meantime does not want them any more.
-    if (this.screens.name !== name) return;
+  private openSettings(): void {
+    this.showSettings();
+    // The browser may take a second to look for cameras, and nobody should wait for that.
+    void Camera.list().then(cameras => {
+      const isNew = JSON.stringify(cameras) !== JSON.stringify(this.cameras);
+      this.cameras = cameras;
+      if (isNew && this.screens.name === 'settings') this.showSettings();
+    });
+  }
+
+  private showSettings(): void {
     const change = (part: Partial<Choices>) => {
       const { language } = this.choices;
       this.change(part);
       if (language === this.choices.language) return;
       this.screens.translate();
-      void this.openSettings();
+      this.showSettings();
     };
-    this.screens.settings(cameras, change, () => this.closeSettings());
+    this.screens.settings(this.cameras, change, () => this.closeSettings());
   }
 
   private closeSettings(): void {
