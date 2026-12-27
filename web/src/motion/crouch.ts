@@ -62,7 +62,8 @@ export class CrouchDetector {
   }
 
   /**
-   * On the way down already. Knees that bend for a jump stop earlier, so the speed is what tells them apart.
+   * On the way down already. Knees that bend a little for a jump stop earlier. Those that bend by 0.35 or more count as
+   * a duck until the jump.
    */
   foresee(body: Signals, { hips, shoulders }: Climb, time: number): boolean {
     if (this.isHeld) return false;
