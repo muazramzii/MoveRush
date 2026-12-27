@@ -101,10 +101,10 @@ There is no public one. The other limits are in the
 - Long names of worlds were cut off in English, the chosen world was out of sight, the numbers of a run were hard to
   read in front of clouds, and the settings took up to a second to open
   ([#54](https://github.com/muazramzii/MoveRush/pull/54)).
+- A step to the side was taken for a lean, so the step back and a second step were lost. A short standstill of the
+  computer no longer looks as if the player had left ([#56](https://github.com/muazramzii/MoveRush/pull/56)).
 
 ### Security
 
 - Editor pin moved to 6000.0.58f2 because of CVE-2025-59489
   ([#4](https://github.com/muazramzii/MoveRush/pull/4)).
-- A step to the side was taken for a lean, so the step back and a second step were lost. A short standstill of the
-  computer no longer looks as if the player had left ([#56](https://github.com/muazramzii/MoveRush/pull/56)).
