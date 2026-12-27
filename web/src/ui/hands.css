@@ -57,13 +57,13 @@
   grid-area: 1 / 1;
 }
 
-.hand-menu circle {
+.hand-menu .hold circle {
   fill: none;
   stroke: var(--forest);
   stroke-width: 10;
 }
 
-.hand-menu .held {
+.hand-menu .hold .held {
   stroke: var(--lime);
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
