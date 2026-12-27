@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DrawnPlayer, pulse, random, sum } from './drawn-player';
+import { DrawnPlayer, pulse, random, sum, TORSO } from './drawn-player';
 import { FlowSession } from './flow-session';
 
 const begin = (change: (player: DrawnPlayer) => void = () => undefined, rate = 30) => {
@@ -74,6 +74,25 @@ describe('steps to the side', () => {
     player.lean = sum(pulse(start + 2, 0.4, -0.6), pulse(start + 4, 0.4, 0.6));
     session.until(start + 6);
     expect(seen()).toEqual(['right', 'left', 'right']);
+  });
+
+  it('take the lines along that show where the next lane begins', () => {
+    const { player, session, start } = begin();
+    const middle = () => {
+      const [left, right] = session.flow.borders!;
+      return [(left + right) / 2 / TORSO, (right - left) / 2 / TORSO];
+    };
+    expect(middle()[0]).toBeCloseTo(0, 1);
+    expect(middle()[1]).toBeCloseTo(0.35, 1);
+    player.stepTo(start, 1);
+    session.until(start + 2);
+    expect(middle()[0]).toBeCloseTo(1, 1);
+    // Just before a line nothing happens, and just behind it the runner changes the lane.
+    player.lean = sum(pulse(start + 2.5, 0.4, 0.27), pulse(start + 4, 0.4, 0.45));
+    session.until(start + 3.8);
+    expect(session.gestures).toHaveLength(1);
+    session.until(start + 6);
+    expect(session.gestures).toHaveLength(2);
   });
 
   it('are no reason to measure the player again after a break', () => {
