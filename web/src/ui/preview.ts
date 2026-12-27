@@ -1,5 +1,6 @@
 import { Joint, type Pose } from '../motion/body';
 import type { Side } from '../motion/detectors';
+import { spread } from './spread';
 
 const BONES = [
   [Joint.LeftShoulder, Joint.RightShoulder],
@@ -81,7 +82,7 @@ export class Preview {
     const edges = borders && !isPlain ? [0, ...borders.map(x => width / 2 + x * HEIGHT), width] : null;
     if (edges) this.lines(edges, side + 1);
     if (pose) this.bones(pose, isGood, width);
-    if (edges) names.forEach((name, i) => this.label(name, (edges[i]! + edges[i + 1]!) / 2, i === side + 1));
+    if (edges) this.labels(names, edges, side + 1);
   }
 
   private bones(pose: Pose, isGood: boolean, width: number): void {
@@ -130,12 +131,20 @@ export class Preview {
     }
   }
 
-  private label(name: string, x: number, isHere: boolean): void {
+  /** Somebody at the side of the picture leaves little room for the names there. */
+  private labels(names: readonly string[], edges: readonly number[], here: number): void {
     const { pen } = this;
     pen.font = LABEL_FONT;
     pen.textAlign = 'center';
     pen.textBaseline = 'middle';
-    const width = pen.measureText(name).width + LABEL * 0.7;
+    const widths = names.map(name => pen.measureText(name).width + LABEL * 0.7);
+    const middles = names.map((_, i) => (edges[i]! + edges[i + 1]!) / 2);
+    const places = spread(middles, widths, edges.at(-1)!, LABEL * 0.12);
+    names.forEach((name, i) => this.label(name, places[i]!, widths[i]!, i === here));
+  }
+
+  private label(name: string, x: number, width: number, isHere: boolean): void {
+    const { pen } = this;
     const y = HEIGHT - LABEL * 0.9;
     pen.fillStyle = isHere ? LIME : 'rgba(16,43,43,0.8)';
     pen.beginPath();
