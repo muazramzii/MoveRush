@@ -227,7 +227,7 @@ export class Presenter {
     const cue = cueOf(run, game.input);
     const move = cue && MOVES[cue.command];
     const hasKeys = game.input === 'keyboard';
-    const name = move ? (hasKeys ? t.play.keys[move.key] : moveName(t, move.body, choices.jump, choices.lanes)) : '';
+    const name = move ? (hasKeys ? t.play.keys[move.key] : moveName(t, move.body, choices.jump, choices.steering)) : '';
     this.hud.tell(cue, cue?.command === Command.Duck && run.isLow ? t.play.stayLow : name, hasKeys);
   }
 

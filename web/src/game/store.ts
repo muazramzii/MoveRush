@@ -22,7 +22,8 @@ export interface Choices extends Volumes {
   outfit: LookChoice['outfit'];
   sensitivity: Sensitivity;
   jump: JumpStyle;
-  lanes: LaneStyle;
+  /** Was called `lanes` while leaning was the usual way, so that everybody gets the lines once. */
+  steering: LaneStyle;
   isAlwaysRunning: boolean;
   isMirrored: boolean;
   camera: string;
@@ -58,7 +59,7 @@ const OFFERED: Partial<Record<keyof Choices, readonly string[]>> = {
   outfit: ['own', ...OUTFIT_IDS],
   sensitivity: ['gentle', 'normal', 'firm'],
   jump: ['hop', 'hands'],
-  lanes: ['lean', 'position'],
+  steering: ['position', 'lean'],
   quality: ['auto', 'low', 'medium', 'high']
 };
 /** The best of all runs from the time when every run took two minutes. */
@@ -82,7 +83,7 @@ export class Store {
       outfit: 'own',
       sensitivity: 'normal',
       jump: 'hop',
-      lanes: 'lean',
+      steering: 'position',
       master: 8,
       music: 7,
       effects: 8,

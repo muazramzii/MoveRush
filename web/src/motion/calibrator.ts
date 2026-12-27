@@ -30,7 +30,7 @@ export class Calibrator {
   issue: PlaceIssue | null = 'no-body';
   progress = 0;
   baseline: Baseline | null = null;
-  lanes: LaneStyle = 'lean';
+  lanes: LaneStyle = 'position';
   private samples: Posture[] = [];
   private startedAt = 0;
   private lastAt = -Infinity;

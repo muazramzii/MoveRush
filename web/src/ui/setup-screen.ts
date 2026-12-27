@@ -75,12 +75,12 @@ export class SetupScreen {
       button(t.keyboard, wishes.keyboard),
       button(t.home, wishes.home, 'plain back')
     ]);
-    const pick = <K extends 'jump' | 'lanes'>(name: string, key: K, options: readonly (readonly [Choices[K], string])[]) =>
+    const pick = <K extends 'jump' | 'steering'>(name: string, key: K, options: readonly (readonly [Choices[K], string])[]) =>
       el('fieldset', {}, el('legend', {}, name), optionRow(options, choices[key], value => wishes.choose({ [key]: value })));
     this.extra.replaceChildren(
       el('ul', { class: 'tips' }, ...t.setup.space.map(tip => el('li', {}, tip))),
       pick(t.jumpStyle, 'jump', [['hop', t.hop], ['hands', t.hands]]),
-      pick(t.laneStyle, 'lanes', [['lean', t.lean], ['position', t.position]]),
+      pick(t.laneStyle, 'steering', [['position', t.position], ['lean', t.lean]]),
       el('p', { class: 'small' }, t.setup.care)
     );
   }
@@ -112,7 +112,7 @@ export class SetupScreen {
   practise({ practised, seen, seenCount }: MotionFlow): PracticeMove | null {
     const { t, choices, wishes } = this;
     const next = PRACTICE_MOVES.find(move => !practised.has(move)) ?? null;
-    const name = (move: PracticeMove) => moveName(t, move, choices.jump, choices.lanes);
+    const name = (move: PracticeMove) => moveName(t, move, choices.jump, choices.steering);
     const isNew = this.show('practice', t.practiceTitle, next ? name(next) : '', 0, () => [
       button(t.skip, wishes.skipPractice),
       button(t.recalibrate, wishes.recalibrate, 'plain'),
