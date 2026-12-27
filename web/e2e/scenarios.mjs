@@ -335,11 +335,11 @@ export async function handsFree({ open, out }) {
   await move(page, 'hands', 1.6);
   await phase(page, 'playing', 12000);
   // Without a camera nobody is asked to raise a hand.
-  await page.keyboard.press('Escape');
-  await goal('Sambung');
+  await phase(page, 'result', 60000);
+  await goal('Main lagi');
   await page.evaluate(() => window.drawn.unplug());
   await page.locator('.hand-menu').waitFor({ state: 'detached', timeout: 2000 });
-  assert.equal(await page.getByRole('button', { name: 'Sambung', exact: true }).isVisible(), true);
+  assert.equal(await page.getByRole('button', { name: 'Main lagi', exact: true }).isVisible(), true);
   assert.deepEqual(page.problems, []);
 }
 
