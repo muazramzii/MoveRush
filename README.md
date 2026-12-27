@@ -43,7 +43,11 @@ During a run a corner shows you, the two lines that change the lane, and every m
 | Jump | Small jump, or raise both hands | Up, `W` or `Space` |
 | Duck | Squat for as long as the gate lasts | Hold down or `S` |
 | Pause | Leave the picture | `Esc` or `P` |
+| Play again, press the marked button | Hold up both hands | `Enter` |
+| Mark another button or world | Swipe one hand to a side | Arrow keys |
 | Full screen, sound | | `F`, `M` |
+
+![Choosing a world by hand. The corner shows a drawn player and says what a swipe and raised hands do](Documentation/images/hands.jpg)
 
 | Way to play | Ends with |
 | --- | --- |
