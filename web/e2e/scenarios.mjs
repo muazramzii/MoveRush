@@ -194,7 +194,7 @@ export async function quickDuck({ open, out, isWithoutCard }) {
     }, [by, way]);
     assert.ok(delay !== null, `${way} after a step is seen`);
     delays.push(delay);
-    if (delays.length === 1) await page.screenshot({ path: `${out}quick-duck.png` });
+    if (delays.length === 5) await page.screenshot({ path: `${out}quick-duck.png` });
     await page.waitForTimeout(1500);
     assert.equal(await page.evaluate(() => window.moverush.game.session.run.targetLane), lane + Math.sign(by));
     assert.equal(await page.evaluate(() => window.moverush.game.session.run.isLow), false, 'up again');
