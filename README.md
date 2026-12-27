@@ -14,7 +14,7 @@ yet with people** ([what is proven](Documentation/STATUS.md)). There is no publi
 | ![The home screen](Documentation/images/home.jpg) | ![The third step of the camera setup, with a drawn player: the runner shows the movement](Documentation/images/setup.jpg) |
 | ![Choosing between the worlds](Documentation/images/worlds.jpg) | ![Choosing a runner, clothes, a skin tone and something for the head](Documentation/images/runners.jpg) |
 | ![The end of a run that earned a stamp](Documentation/images/result.jpg) | ![The leaderboard of the week. The names and numbers were made up for this picture](Documentation/images/board.jpg) |
-| ![The settings](Documentation/images/settings.jpg) | |
+| ![The settings](Documentation/images/settings.jpg) | ![The moment of a hit](Documentation/images/hit.jpg) |
 
 ![All eight worlds during a run: rice fields, a village, a city at dusk, old shops by a river, a beach, a forest, a street by the harbour and a river](Documentation/images/places.jpg)
 
