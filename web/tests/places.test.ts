@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Gesture } from '../src/motion/interpreter';
-import { DrawnPlayer, hop, pulse, random, sum, TORSO, type Curve } from './drawn-player';
+import { DrawnPlayer, hop, pulse, random, smooth, sum, TORSO, type Curve } from './drawn-player';
 import { FlowSession } from './flow-session';
 
 const begin = (rate = 30, seed = 1) => {
@@ -118,6 +118,37 @@ describe('a duck right after a change of lanes', () => {
     expect(seen()).toEqual(['right', 'crouch']);
     expect(low).toBeGreaterThan(1);
     expect(low).toBeLessThan(1.5);
+  });
+});
+
+describe('somebody who moves away from the camera', () => {
+  /** The camera hangs at the height of the hips, or lower or higher by a share of the picture. */
+  const away = (player: DrawnPlayer, start: number, size: number, seconds: number, camera: number) => {
+    const near = player.pose.bind(player);
+    player.pose = time => {
+      const { points, ...rest } = near(time);
+      const share = 1 + (size - 1) * smooth((time - start) / seconds);
+      return { ...rest, points: points.map(point => ({ ...point, x: point.x * share, y: (point.y - camera) * share + camera })) };
+    };
+  };
+
+  it.each([
+    [0.8, 2, 0],
+    [0.7, 2, 0],
+    [0.7, 10, 0],
+    [0.8, 2, -0.2],
+    [0.7, 2, -0.2],
+    [0.7, 10, -0.2]
+  ])('to a size of %f in %i s is not ducking, and gets up again after a duck (camera %f)', (size, seconds, camera) => {
+    const { player, session, start, seen } = begin();
+    away(player, start, size, seconds, camera);
+    session.until(start + seconds + 3);
+    expect(seen()).toEqual([]);
+    player.squat = pulse(session.now + 0.3, 0.6, 0.55);
+    session.until(session.now + 0.8);
+    expect([seen(), session.flow.isCrouching]).toEqual([['crouch'], true]);
+    session.until(session.now + 1.2);
+    expect(session.flow.isCrouching).toBe(false);
   });
 });
 

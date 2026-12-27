@@ -79,10 +79,13 @@ export class CrouchDetector {
   }
 }
 
-/** How far the shoulders are down, without what a lean to the side takes away. */
-function bowOf({ shoulderRise, lean }: Signals): number {
+/**
+ * How far the shoulders are down, without what a lean to the side takes away. They also sink in the picture when somebody
+ * moves away from the camera, but then the feet come up.
+ */
+function bowOf({ shoulderRise, lean, feetRise }: Signals): number {
   const upright = Math.sqrt(Math.max(1 - lean * lean, 0));
-  return -shoulderRise - (1 - upright);
+  return -shoulderRise - (1 - upright) - Math.max(feetRise, 0);
 }
 
 const clamp = (value: number, least: number, most: number) => Math.min(Math.max(value, least), most);
