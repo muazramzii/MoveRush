@@ -295,6 +295,48 @@ async function removeAccount(page) {
   await page.getByRole('button', { name: 'Log masuk untuk berlari' }).waitFor();
 }
 
+/** From one run to the next, and on to another world, without touching the computer. */
+export async function handsFree({ open, out }) {
+  const page = await open({ hasCamera: true, viewport: SCREEN });
+  await startWithCamera(page);
+  await press(page, 'Langkau latihan');
+  await press(page, 'Mula');
+  await phase(page, 'playing');
+  await phase(page, 'result', 60000);
+  const goal = text => page.locator('.hand-menu .raise b', { hasText: text }).waitFor({ timeout: 5000 });
+  const swipeTo = async (way, text) => {
+    await move(page, way);
+    await goal(text);
+    // The next swipe begins when the hand hangs down again.
+    await page.waitForTimeout(900);
+  };
+  await goal('Main lagi');
+  await page.screenshot({ path: `${out}hands-result.png` });
+  await swipeTo('swipeRight', 'Pilih dunia');
+  await swipeTo('swipeLeft', 'Main lagi');
+  await move(page, 'hands', 1.6);
+  await phase(page, 'playing', 12000);
+  await phase(page, 'result', 60000);
+  await swipeTo('swipeRight', 'Pilih dunia');
+  await move(page, 'hands', 1.6);
+  await page.getByRole('heading', { name: 'Sawah Sprint' }).waitFor({ timeout: 6000 });
+  await goal('Lari di sini');
+  await page.waitForTimeout(700);
+  await move(page, 'swipeRight');
+  await page.getByRole('heading', { name: 'Kampung Express' }).waitFor({ timeout: 5000 });
+  await page.waitForTimeout(900);
+  await page.screenshot({ path: `${out}hands-worlds.png` });
+  await move(page, 'hands', 1.6);
+  await phase(page, 'playing', 12000);
+  assert.equal(await page.evaluate(() => document.querySelector('video').srcObject?.active), true);
+  await page.keyboard.press('Escape');
+  await goal('Sambung');
+  await page.screenshot({ path: `${out}hands-paused.png` });
+  await move(page, 'hands', 1.6);
+  await phase(page, 'playing', 12000);
+  assert.deepEqual(page.problems, []);
+}
+
 /** A ranked run in front of the camera hands in the commands of the run and nothing about the body. */
 export async function rankedCamera({ open }) {
   const page = await open({ hasCamera: true });
