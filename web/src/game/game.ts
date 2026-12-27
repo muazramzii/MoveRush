@@ -76,8 +76,7 @@ export class Game {
   isAlwaysRunning = true;
   onEvent: (event: GameEvent) => void = () => undefined;
   readonly confirm: ConfirmGesture;
-  /** Somebody in front of the camera looks for the next run. */
-  isBrowsing = false;
+  private browses = false;
   private readonly swipe: SwipeGesture;
   private lastSeen = -Infinity;
   private isStarted = false;
@@ -96,6 +95,11 @@ export class Game {
     this.swipe = new SwipeGesture(settings);
   }
 
+  /** Somebody in front of the camera looks for the next run. */
+  get isBrowsing(): boolean {
+    return this.browses;
+  }
+
   get isRunOver(): boolean {
     return this.phase === 'crashed' || this.phase === 'result';
   }
@@ -105,7 +109,7 @@ export class Game {
     this.flow.endRun();
     this.input = input;
     this.session = new Session(seed, mode);
-    this.isStarted = this.isDucking = this.isBrowsing = false;
+    this.isStarted = this.isDucking = this.browses = false;
     this.lastUpdate = now;
     this.lastCount = 0;
     this.countdown = 0;
@@ -135,7 +139,7 @@ export class Game {
   quit(): void {
     this.flow.endRun();
     this.session = null;
-    this.isStarted = this.isDucking = this.isBrowsing = false;
+    this.isStarted = this.isDucking = this.browses = false;
     this.enter('idle');
   }
 
@@ -160,7 +164,7 @@ export class Game {
 
   /** The hands of the player press the buttons of the next screens. */
   browse(now: number): void {
-    this.isBrowsing = true;
+    this.browses = true;
     this.lastSeen = now;
   }
 
