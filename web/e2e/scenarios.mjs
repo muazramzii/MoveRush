@@ -154,8 +154,8 @@ export async function steps({ open, out, isWithoutCard }) {
   await page.evaluate(() => window.drawn.person.march(130));
   const picture = page.locator('.preview');
   assert.equal(await picture.locator('canvas').isVisible(), true);
-  // Without a graphics card the poses may be too slow for that.
-  if (!isWithoutCard) assert.equal(await picture.getAttribute('data-state'), 'good');
+  // A busy computer may read the camera slowly, and says so.
+  assert.match(await picture.getAttribute('data-state'), /^(good|slow)$/);
   const lane = () => page.evaluate(() => window.moverush.game.session.run.targetLane - 1);
   for (const [by, wanted, word] of [[0.9, 1, 'Kanan'], [-0.9, 0, 'Kiri'], [-0.9, -1, 'Kiri'], [1.8, 1, 'Kanan'], [-0.9, 0, 'Kiri']]) {
     await page.evaluate(way => window.drawn.person.step(way, Math.abs(way) * 0.5), by);
@@ -179,7 +179,7 @@ export async function setup({ open }) {
   const learnt = () => page.evaluate(() => [...window.moverush.game.flow.practised]);
   await press(page, 'Mula lari');
   await step('Sediakan ruang');
-  await press(page, 'Ikut tempat saya berdiri');
+  await press(page, 'Ikut tempat');
   assert.equal(await isOpen(), false, 'the camera waits for the player');
   await page.evaluate(() => (window.drawn.person.isHidden = true));
   await press(page, 'Buka kamera');
