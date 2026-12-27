@@ -14,7 +14,7 @@ export type Curve = (time: number) => number;
 type Pair = (time: number) => readonly [number, number];
 export type Spot = readonly [x: number, y: number];
 
-const smooth = (x: number) => {
+export const smooth = (x: number) => {
   const t = Math.min(1, Math.max(0, x));
   return t * t * (3 - 2 * t);
 };
@@ -42,6 +42,32 @@ export function hop(takeOff: number, height: number, bend = 0.25, landing = 0.25
     return [up - (flies ? 0 : before(time) + after(time)), up];
   };
 }
+
+/** A hand that hangs down. */
+export const HIP: Spot = [0.5, -0.05];
+type Stop = readonly [seconds: number, x: number, y: number];
+
+/** A hand on its way from place to place. Times are seconds after the one before. */
+export function path(start: number, ...stops: Stop[]): (time: number) => Spot {
+  return time => {
+    let [x, y] = [stops[0]![1], stops[0]![2]];
+    let from = start;
+    for (const [seconds, nextX, nextY] of stops) {
+      const share = seconds === 0 ? 1 : smooth((time - from) / seconds);
+      x += (nextX - x) * share;
+      y += (nextY - y) * share;
+      from += seconds;
+    }
+    return [x, y];
+  };
+}
+
+/** Lifts the right hand to one side, swipes, waits and lets it hang down again. */
+export const swipe = (start: number, side: 1 | -1, seconds: number, wide = 1) => {
+  const [near, far] = [-0.15, 1.05 + 0.2 * wide];
+  const [from, to] = side > 0 ? [near, far] : [far, near];
+  return path(start, [0, ...HIP], [0.4, from, 0.75], [0.1, from, 0.75], [seconds, to, 0.85], [0.15, to, 0.85], [0.4, ...HIP]);
+};
 
 /** Repeatable numbers from zero to one. */
 export function random(seed: number): () => number {

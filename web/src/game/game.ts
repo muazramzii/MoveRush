@@ -1,8 +1,10 @@
+import { seesTorso, type Pose } from '../motion/body';
 import { ConfirmGesture } from '../motion/confirm';
-import type { Pose } from '../motion/body';
+import type { Side } from '../motion/detectors';
 import type { MotionFlow, Stage } from '../motion/flow';
 import type { Gesture } from '../motion/interpreter';
 import type { MotionSettings } from '../motion/settings';
+import { SwipeGesture } from '../motion/swipe';
 import type { Mode } from '../sim/modes';
 import { Command } from '../sim/rules';
 import { Session } from '../sim/session';
@@ -32,7 +34,9 @@ export type GameEvent =
   | { readonly type: 'cleared'; readonly wasHit: boolean }
   /** A hit in training, which goes on. */
   | { readonly type: 'missed' }
-  | { readonly type: 'confirm' };
+  | { readonly type: 'confirm' }
+  /** One hand went to a side, on a screen with a choice. */
+  | { readonly type: 'swipe'; readonly side: Side };
 
 const COUNTDOWN = 3;
 const CRASH_SECONDS = 1.3;
@@ -72,6 +76,10 @@ export class Game {
   isAlwaysRunning = true;
   onEvent: (event: GameEvent) => void = () => undefined;
   readonly confirm: ConfirmGesture;
+  /** Somebody in front of the camera looks for the next run. */
+  isBrowsing = false;
+  private readonly swipe: SwipeGesture;
+  private lastSeen = -Infinity;
   private isStarted = false;
   private isAgreed = false;
   private isDucking = false;
@@ -82,9 +90,10 @@ export class Game {
 
   constructor(
     readonly flow: MotionFlow,
-    settings: MotionSettings
+    private readonly settings: MotionSettings
   ) {
     this.confirm = new ConfirmGesture(settings);
+    this.swipe = new SwipeGesture(settings);
   }
 
   get isRunOver(): boolean {
@@ -96,7 +105,7 @@ export class Game {
     this.flow.endRun();
     this.input = input;
     this.session = new Session(seed, mode);
-    this.isStarted = this.isDucking = false;
+    this.isStarted = this.isDucking = this.isBrowsing = false;
     this.lastUpdate = now;
     this.lastCount = 0;
     this.countdown = 0;
@@ -126,7 +135,7 @@ export class Game {
   quit(): void {
     this.flow.endRun();
     this.session = null;
-    this.isStarted = this.isDucking = false;
+    this.isStarted = this.isDucking = this.isBrowsing = false;
     this.enter('idle');
   }
 
@@ -144,8 +153,20 @@ export class Game {
     else this.flow.resume();
   }
 
+  /** Seconds since the player was in the picture. */
+  unseenFor(now: number): number {
+    return now - this.lastSeen;
+  }
+
+  /** The hands of the player press the buttons of the next screens. */
+  browse(now: number): void {
+    this.isBrowsing = true;
+    this.lastSeen = now;
+  }
+
   /** A pose of the player. */
   see(pose: Pose, now: number): void {
+    if (seesTorso(pose, this.settings)) this.lastSeen = now;
     const { run } = this.session ?? {};
     if (run) this.flow.runnerLane = (run.targetLane - 1) as -1 | 0 | 1;
     const gesture = this.flow.process(pose, now);
@@ -155,9 +176,15 @@ export class Game {
       this.press(COMMANDS[gesture]);
       return;
     }
-    const canConfirm = this.phase === 'result' || this.phase === 'paused' || this.isWaitingForPlayer;
-    if (!canConfirm) this.confirm.reset();
-    else if (this.confirm.add(pose)) this.onEvent({ type: 'confirm' });
+    const hasChoice = this.phase === 'result' || this.phase === 'paused' || this.isBrowsing;
+    if (!hasChoice && !this.isWaitingForPlayer) {
+      this.confirm.reset();
+      this.swipe.reset();
+      return;
+    }
+    const side = hasChoice ? this.swipe.add(pose) : 0;
+    if (side !== 0) this.onEvent({ type: 'swipe', side });
+    if (this.confirm.add(pose)) this.onEvent({ type: 'confirm' });
   }
 
   /** A key. In a run with the camera it helps to look for errors, and the run does not count any more. */
@@ -251,6 +278,7 @@ export class Game {
     const before = this.phase;
     this.phase = phase;
     this.confirm.reset();
+    this.swipe.reset();
     this.onEvent({ type: 'phase', phase, before });
   }
 }

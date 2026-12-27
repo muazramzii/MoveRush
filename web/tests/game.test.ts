@@ -1,61 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { Game, type GameEvent, type Phase } from '../src/game/game';
-import { MotionFlow } from '../src/motion/flow';
-import { motionSettings } from '../src/motion/settings';
-import { Course } from '../src/sim/course';
-import { Command, Hazard, RULES } from '../src/sim/rules';
-import { DrawnPlayer, hop, pulse, sum } from './drawn-player';
-
-const RATE = 60;
-
-/** A course that hits a runner who does nothing at its first row. */
-const deadly = (() => {
-  for (let seed = 0; ; seed++) if (new Course(seed).rows[0]!.hazards[1] !== Hazard.None) return seed;
-})();
-
-class Table {
-  readonly game: Game;
-  readonly events: GameEvent[] = [];
-  readonly phases: Phase[] = [];
-  now = 0;
-
-  constructor(readonly player = new DrawnPlayer()) {
-    const settings = motionSettings();
-    this.game = new Game(new MotionFlow(settings), settings);
-    this.game.onEvent = event => {
-      this.events.push(event);
-      if (event.type === 'phase') this.phases.push(event.phase);
-    };
-  }
-
-  /** Sixty drawn pictures a second, with a pose for every second one. */
-  until(end: number | (() => boolean), patience = 200): this {
-    const limit = typeof end === 'number' ? end : this.now + patience;
-    for (let i = 0; this.now < limit && !(typeof end === 'function' && end()); i++) {
-      if (i % 2 === 0) this.game.see(this.player.pose(this.now), this.now + 0.03);
-      this.game.update(this.now);
-      this.now += 1 / RATE;
-    }
-    return this;
-  }
-
-  phase(phase: Phase): this {
-    this.until(() => this.game.phase === phase);
-    expect(this.game.phase).toBe(phase);
-    return this;
-  }
-
-  /** Measured and practised, on the way into a run. */
-  withCamera(seed = deadly): this {
-    this.game.flow.setCamera(true);
-    this.game.play(seed, 'camera', this.now);
-    this.until(() => this.game.flow.stage === 'practice');
-    this.game.flow.endPractice();
-    expect(this.game.isWaitingForPlayer).toBe(true);
-    this.game.go();
-    return this.phase('playing');
-  }
-}
+import type { Game } from '../src/game/game';
+import { Command, RULES } from '../src/sim/rules';
+import { hop, pulse } from './drawn-player';
+import { deadly, Table } from './table';
 
 const snapshot = ({ session }: Game) => {
   const { run, trace, secondsLeft } = session!;
@@ -194,33 +141,6 @@ describe('a run with the keyboard', () => {
     table.phase('result');
     expect([run.tick, run.isCrashed]).toEqual([RULES.durationTicks, false]);
     expect(table.phases).not.toContain('crashed');
-  });
-});
-
-describe('both hands held up', () => {
-  const raised = (start: number, hold: number) => {
-    const up = pulse(start, hold, 0.8, 0.25);
-    return (time: number) => [up(time), up(time)] as const;
-  };
-
-  it('press the main button after a run', () => {
-    const table = new Table().withCamera().phase('result');
-    table.player.arms = raised(table.now + 0.5, 1.5);
-    table.until(table.now + 3);
-    expect(table.events.filter(event => event.type === 'confirm')).toHaveLength(1);
-  });
-
-  it('press nothing when they were already up, for a moment only, or alone', () => {
-    const table = new Table().withCamera();
-    table.player.arms = raised(table.now, 60);
-    table.phase('result').until(table.now + 4);
-    const start = table.now + 1;
-    const up = sum(pulse(start, 0.5, 0.8, 0.25), pulse(start + 2, 0.5, 0.8, 0.25));
-    table.player.arms = time => [up(time), up(time)];
-    table.until(start + 4);
-    table.player.arms = () => [0.8, 0];
-    table.until(start + 8);
-    expect(table.events.filter(event => event.type === 'confirm')).toHaveLength(0);
   });
 });
 

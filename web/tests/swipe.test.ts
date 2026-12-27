@@ -1,37 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { motionSettings } from '../src/motion/settings';
 import { SwipeGesture } from '../src/motion/swipe';
-import { DrawnPlayer, random, type Spot } from './drawn-player';
-
-type Stop = readonly [time: number, x: number, y: number];
-
-const HIP: Spot = [0.5, -0.05];
-const smooth = (x: number) => {
-  const t = Math.min(1, Math.max(0, x));
-  return t * t * (3 - 2 * t);
-};
-
-/** A hand on its way from place to place. Times are seconds after the one before. */
-function path(start: number, ...stops: Stop[]): (time: number) => Spot {
-  return time => {
-    let [x, y] = [stops[0]![1], stops[0]![2]];
-    let from = start;
-    for (const [seconds, nextX, nextY] of stops) {
-      const share = seconds === 0 ? 1 : smooth((time - from) / seconds);
-      x += (nextX - x) * share;
-      y += (nextY - y) * share;
-      from += seconds;
-    }
-    return [x, y];
-  };
-}
-
-/** Lifts the right hand to one side, swipes, waits and lets it hang down again. */
-const swipe = (start: number, side: 1 | -1, seconds: number, wide = 1) => {
-  const [near, far] = [-0.15, 1.05 + 0.2 * wide];
-  const [from, to] = side > 0 ? [near, far] : [far, near];
-  return path(start, [0, ...HIP], [0.4, from, 0.75], [0.1, from, 0.75], [seconds, to, 0.85], [0.15, to, 0.85], [0.4, ...HIP]);
-};
+import { DrawnPlayer, HIP, path, random, smooth, swipe, type Spot } from './drawn-player';
 
 const mirrored = (hand: (time: number) => Spot) => (time: number): Spot => {
   const [x, y] = hand(time);
